@@ -21,8 +21,8 @@
                 <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button>
             </li>
             <li>
-               <button class="btn btn-primary" @onclick='OpenExternalPopUp'>Browser</button> 
-            </li>
+            <button class="btn btn-primary" @onclick='OpenExternalPopUp'>Browser</button>
+        </li>
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
 
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
@@ -44,7 +44,7 @@
     private async Task OpenExternalPopUp()
     {
         const string features = "noopener,noreferrer,width=900,height=700";
-        await BrowserService.Open("https://www.google.com","_blank", features);
+        await BrowserService.Open("https://www.google.com", "_blank", features);
     }
 }
 
