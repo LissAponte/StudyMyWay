@@ -20,9 +20,15 @@
 
                 <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button>
             </li>
-            <li>
-            <button class="btn btn-primary" @onclick='OpenExternalPopUp'>Browser</button>
+            
+        <li>
+            <a class="btn btn-primary"
+               href="https://www.google.com" target="_blank" rel="noopener noreferrer"
+               onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
+                if (w) { w.opener = null; return false; }
+                return true;">Browser</a>
         </li>
+
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
 
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
@@ -40,13 +46,18 @@
 
 </main>
 
+
 @code {
-    private async Task OpenExternalPopUp()
+    private string? _browserMessage;
+
+    private void OpenExternalPopUp()
     {
-        const string features = "noopener,noreferrer,width=900,height=700";
-        await BrowserService.Open("https://www.google.com", "_blank", features);
+        _browserMessage = BrowserService.OpenInChrome("https://www.google.com")
+            ? null
+            : "Couldn't open a browser on this computer.";
     }
 }
+
 
 @* if new user *@
 

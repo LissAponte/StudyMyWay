@@ -8,9 +8,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
+    .AddCircuitOptions(o => o.DetailedErrors = true)
     .AddInteractiveWebAssemblyComponents();
 
 builder.Services.AddScoped<BrowserService>();
+//builder.Services.AddScoped<ProgressTrackerService>();
 
 var app = builder.Build();
 
