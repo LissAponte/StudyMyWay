@@ -1086,6 +1086,6 @@ C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\Study
 C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\sx6nftgjar-k8akda3bdk.gz
 C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\ni7wpnkxsv-8l4haz5lfq.gz
 C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\rkjhg1kont-7dh8077hi8.gz
-C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\64lcj9w5kw-p2iuzy9ciz.gz
-C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\izpgt0df2v-2ud1r85o2i.gz
-C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\i5dwub8aj1-1x7gwjgymi.gz
+C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\64lcj9w5kw-gggtt5xvji.gz
+C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\izpgt0df2v-jalw7b4diz.gz
+C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Client\obj\Debug\net8.0\compressed\i5dwub8aj1-vp241qtt2v.gz

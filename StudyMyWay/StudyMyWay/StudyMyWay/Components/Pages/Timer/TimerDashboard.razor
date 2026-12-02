@@ -24,7 +24,7 @@
         <form class="form-grid" @onsubmit="CreateAsync">
             <div class="field">
                 <label for="timer-title">Title</label>
-                <input id="timer-title" maxlength="60" placeholder="e.g. Pomodoro focus"
+                <input id="timer-title" maxlength="@Limits.TextBox" placeholder="e.g. Pomodoro focus"
                        @bind="_title" @bind:event="oninput" />
             </div>
             <div class="field">

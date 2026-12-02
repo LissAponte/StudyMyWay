@@ -57,6 +57,29 @@ namespace StudyMyWay.Components.Model
             return total;
         }
 
+        // Why a tracker can't be saved, or null if it's fine.
+        public static string? Check(string? title, DateTime? dueDate, DateTime today)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                return "Give the tracker a name.";
+            if (title.Trim().Length > Limits.TextBox)
+                return $"Keep the name to {Limits.TextBox} characters or fewer.";
+            return CheckDueDate(dueDate, today);
+        }
+
+        // A due date is optional, but must fall within 10 years before or after the current year.
+        public static string? CheckDueDate(DateTime? dueDate, DateTime today)
+        {
+            if (dueDate is not { } due) return null;
+            if (due < EarliestDueDate(today) || due > LatestDueDate(today))
+                return $"Pick a due date between {EarliestDueDate(today).Year} and {LatestDueDate(today).Year}.";
+            return null;
+        }
+
+        public static DateTime EarliestDueDate(DateTime today) => new(today.Year - Limits.DueDateYears, 1, 1);
+
+        public static DateTime LatestDueDate(DateTime today) => new(today.Year + Limits.DueDateYears, 12, 31);
+
         // e.g. "45s", "12m 05s", "2h 15m"
         public static string FormatDuration(TimeSpan t) =>
             t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m"

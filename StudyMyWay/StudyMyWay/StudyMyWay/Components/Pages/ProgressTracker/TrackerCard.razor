@@ -89,7 +89,7 @@
 
         <form class="task-add" @onsubmit="AddTaskAsync">
             <input aria-label="New to-do item for @Tracker.Title" placeholder="Add a to-do item…"
-                   maxlength="120" @bind="_newTask" @bind:event="oninput" />
+                   maxlength="@Limits.TextBox" @bind="_newTask" @bind:event="oninput" />
             <button type="submit" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_newTask)">Add</button>
         </form>
     </div>

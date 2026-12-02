@@ -51,7 +51,7 @@
             </div>
             <div class="field">
                 <label for="note-search">Search</label>
-                <input id="note-search" type="search" placeholder="Search titles and text…"
+                <input id="note-search" type="search" maxlength="@Limits.TextBox" placeholder="Search titles and text…"
                        @bind="_search" @bind:event="oninput" />
             </div>
             <button class="btn btn-primary" @onclick="NewNote">New note</button>
@@ -74,10 +74,15 @@
         }
         else
         {
-            <h4 class="section-title">
-                @(_roomFilter == AllRooms ? "All notes" : _roomFilter == NoRoom ? "Not in a room" : RoomFor(_roomFilter)?.Name)
-                <span class="count">@shown.Count</span>
-            </h4>
+            <div class="section-head">
+                <h4 class="section-title">
+                    @(_roomFilter == AllRooms ? "All notes" : _roomFilter == NoRoom ? "Not in a room" : RoomFor(_roomFilter)?.Name)
+                    <span class="count">@shown.Count</span>
+                </h4>
+                <div class="section-actions">
+                    <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">Delete all notes</button>
+                </div>
+            </div>
             <div class="note-grid">
                 @foreach (var note in shown)
                 {
@@ -90,6 +95,15 @@
     }
 </main>
 
+<ConfirmDeleteDialog Open="_confirmDeleteAll"
+                     Title="Delete all notes?"
+                     Description="This permanently deletes every note, in every study room, not just the ones shown."
+                     ConfirmText="Delete all notes"
+                     KeepText="Keep notes"
+                     LoadSummary="CountNotesAsync"
+                     OnConfirm="DeleteAllNotesAsync"
+                     OnCancel="() => _confirmDeleteAll = false" />
+
 @code {
     private const string AllRooms = "all";
     private const string NoRoom = "none";
@@ -98,6 +112,7 @@
     private List<StudyRoom> _rooms = new();
     private Dictionary<string, StudyRoom> _roomsById = new();
     private bool _loading = true;
+    private bool _confirmDeleteAll;
     private string? _error;
 
     private string _roomFilter = AllRooms;
@@ -150,4 +165,22 @@
     }
 
     private void OnDeleted(StudyNote note) => _notes.Remove(note);
+
+    private async Task<DeleteSummary> CountNotesAsync()
+    {
+        var notes = await Notes.GetAllAsync();
+        return new DeleteSummary(new[]
+        {
+            new DeleteCount(notes.Count, "note", "notes"),
+            new DeleteCount(notes.Count(n => n.StudyRoomId is not null), "in a study room", "in study rooms"),
+            new DeleteCount(notes.Count(n => n.StudyRoomId is null), "not in a room", "not in a room"),
+        });
+    }
+
+    private async Task DeleteAllNotesAsync(bool _)
+    {
+        await Notes.DeleteAllAsync();
+        _notes.Clear();
+        _confirmDeleteAll = false;
+    }
 }

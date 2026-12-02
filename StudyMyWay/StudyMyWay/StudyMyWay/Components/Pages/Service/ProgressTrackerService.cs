@@ -24,7 +24,26 @@ namespace StudyMyWay.Components.Pages.Service
             return Sort(trackers);
         }
 
-        public Task CreateAsync(AssignmentTracker tracker) => _trackers.InsertOneAsync(tracker);
+        // Checks the name, the due date and that the room has space before saving.
+        // Throws LimitException with a message for the user when something isn't allowed.
+        public async Task CreateAsync(AssignmentTracker tracker)
+        {
+            var problem = AssignmentTracker.Check(tracker.Title, tracker.DueDate, DateTime.Today);
+            if (problem is null && tracker.StudyRoomId is { } roomId)
+            {
+                var inRoom = await _trackers.CountDocumentsAsync(t => t.StudyRoomId == roomId);
+                problem = CheckRoomHasSpace((int)inRoom);
+            }
+            if (problem is not null) throw new LimitException(problem);
+
+            await _trackers.InsertOneAsync(tracker);
+        }
+
+        // A study room holds at most 20 trackers.
+        public static string? CheckRoomHasSpace(int trackersInRoom) =>
+            trackersInRoom >= Limits.TrackersPerRoom
+                ? $"This study room already has {Limits.TrackersPerRoom} trackers, the most a room can hold. Delete one first or pick another room."
+                : null;
 
         public Task SaveAsync(AssignmentTracker tracker) =>
             _trackers.ReplaceOneAsync(t => t.Id == tracker.Id, tracker);

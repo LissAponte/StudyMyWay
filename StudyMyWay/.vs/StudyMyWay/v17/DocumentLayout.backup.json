@@ -56,7 +56,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 11,
+          "SelectedChildIndex": 9,
           "Children": [
             {
               "$type": "Document",
@@ -86,24 +86,7 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{e1b7d1f8-9b3c-49b1-8f4f-bfc63a88835d}"
-            },
-            {
-              "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Note.razor",
-              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
-              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
-              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
-              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
-              "ViewState": "AgIAACEAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-01T21:25:09.036Z",
-              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -152,7 +135,7 @@
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Program.cs",
               "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Program.cs",
               "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Program.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAEBVwBwAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAoAAAAAAAAAAABhwBwAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-01T20:32:50.849Z",
               "EditorCaption": ""
@@ -178,9 +161,26 @@
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\_Imports.razor",
               "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\_Imports.razor",
               "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\_Imports.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-12-01T21:32:03.188Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e1b7d1f8-9b3c-49b1-8f4f-bfc63a88835d}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Note.razor",
+              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
+              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
+              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
+              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
+              "ViewState": "AgIAABwAAAAAAAAAAABhwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-01T21:25:09.036Z",
               "EditorCaption": ""
             },
             {
@@ -191,7 +191,7 @@
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\TrackerCard.razor",
               "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\TrackerCard.razor",
               "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\TrackerCard.razor",
-              "ViewState": "AgIAAN0AAAAAAAAAAIBJwBQAAAA3AAAAAAAAAA==",
+              "ViewState": "AgIAANgAAAAAAAAAAABhwBQAAAA3AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-12-01T20:23:05.789Z",
               "EditorCaption": ""
@@ -230,7 +230,7 @@
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\ProgressTrackerDashboard.razor",
               "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\ProgressTrackerDashboard.razor",
               "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\ProgressTrackerDashboard.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAG8AAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-09T04:21:44.89Z",
               "EditorCaption": ""

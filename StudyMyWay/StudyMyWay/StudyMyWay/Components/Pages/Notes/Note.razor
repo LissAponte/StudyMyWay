@@ -59,7 +59,7 @@
                 <div class="form-grid">
                     <div class="field">
                         <label for="note-title">Title</label>
-                        <input id="note-title" maxlength="120" placeholder="e.g. Lecture 7 – derivatives"
+                        <input id="note-title" maxlength="@Limits.TextBox" placeholder="e.g. Lecture 7 derivatives"
                                @bind="_title" @bind:event="oninput" />
                     </div>
                     <div class="field">
@@ -71,11 +71,18 @@
                                 <option value="@r.Id">@r.Name</option>
                             }
                         </select>
+                        @if (RoomIsFull)
+                        {
+                            <span class="form-error">@CurrentRoom!.Name already has @Limits.NotesPerRoom notes. Pick another room or delete a note there first.</span>
+                        }
                     </div>
                     <div class="field field-wide">
                         <label for="note-content">Note</label>
-                        <textarea id="note-content" rows="16" placeholder="Write your note here…"
-                                  @bind="_content" @bind:event="oninput"></textarea>
+                        <textarea id="note-content" rows="12" maxlength="@Limits.NoteContent" placeholder="Write your note here…"
+                                  aria-describedby="note-count" @bind="_content" @bind:event="oninput"></textarea>
+                        <span id="note-count" class="char-count @(_content.Length >= Limits.NoteContent ? "is-full" : "")">
+                            @_content.Length / @Limits.NoteContent characters
+                        </span>
                     </div>
                 </div>
 
@@ -103,6 +110,11 @@
                     else if (!_isNew)
                     {
                         <span class="muted">Last edited @_note.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+                    }
+
+                    @if (MissingPart is not null && (_isNew || IsDirty))
+                    {
+                        <span class="muted">@MissingPart</span>
                     }
 
                     @if (_saveError is not null)
@@ -162,9 +174,17 @@
     private bool IsDirty => _note is not null &&
         (_title != _note.Title || _content != _note.Content || _roomId != (_note.StudyRoomId ?? ""));
 
-    private bool CanSave => !_saving &&
-        (!string.IsNullOrWhiteSpace(_title) || !string.IsNullOrWhiteSpace(_content)) &&
-        (_isNew || IsDirty);
+    // Notes in each room, so a full room can be flagged before the user writes a note for it.
+    private Dictionary<string, int> _roomNoteCounts = new();
+
+    // The room picked here is full. A note that's already saved in that room can still be edited.
+    private bool RoomIsFull => CurrentRoom is { } room && (_isNew || room.Id != _note?.StudyRoomId) &&
+        _roomNoteCounts.GetValueOrDefault(room.Id) >= Limits.NotesPerRoom;
+
+    // A note needs both a title and some text before it can be saved.
+    private string? MissingPart => StudyNote.Check(_title, _content);
+
+    private bool CanSave => !_saving && MissingPart is null && !RoomIsFull && (_isNew || IsDirty);
 
     private string BackUrl => CurrentRoom is { } room ? $"/study-room/{room.Id}/notes" : "/note-dashboard";
     private string BackLabel => CurrentRoom is { } room ? $"Back to {room.Name} notes" : "Back to notes";
@@ -179,6 +199,7 @@
         try
         {
             _rooms = await Rooms.GetAllAsync();
+            _roomNoteCounts = await Notes.CountByRoomAsync();
 
             if (Id == "new")
             {
@@ -237,6 +258,12 @@
                 await Notes.SaveAsync(_note);
             }
             _savedAt = DateTime.UtcNow;
+        }
+        catch (LimitException ex)
+        {
+            // e.g. the room filled up in another tab
+            (_note.Title, _note.Content, _note.StudyRoomId) = before;
+            _saveError = ex.Message;
         }
         catch (Exception)
         {

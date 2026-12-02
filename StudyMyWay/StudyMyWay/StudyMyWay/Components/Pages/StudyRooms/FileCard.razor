@@ -9,7 +9,7 @@
         <form class="file-edit" @onsubmit="SaveEditAsync">
             <div class="field">
                 <label for="file-title-@File.Id">Title</label>
-                <input id="file-title-@File.Id" maxlength="120" @bind="_title" @bind:event="oninput" />
+                <input id="file-title-@File.Id" maxlength="@Limits.TextBox" @bind="_title" @bind:event="oninput" />
             </div>
             <div class="field">
                 <label for="file-room-@File.Id">Study room</label>

@@ -49,7 +49,7 @@ namespace StudyMyWay.Components.Pages.Service
             var file = new RoomFile
             {
                 StudyRoomId = roomId,
-                Title = Path.GetFileNameWithoutExtension(fileName).Trim(),
+                Title = Limits.Clip(Path.GetFileNameWithoutExtension(fileName)),
                 OriginalFileName = fileName,
                 Extension = ext,
                 SizeBytes = size,

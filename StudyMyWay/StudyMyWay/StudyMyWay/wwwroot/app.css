@@ -1647,3 +1647,47 @@ body {
         width: 100%;
     }
 }
+
+/* ---------- Text stays inside its box ----------
+   A long word or name with no spaces wraps instead of spilling out of its card.
+   :where() keeps this weak, so places that cut text short with "…" still do. */
+body :where(h1, h2, h3, h4, h5, h6, p, li, a, span, strong, em, label, legend, td, th, small, div) {
+    overflow-wrap: anywhere;
+}
+
+.room-chip {
+    max-width: 100%;
+}
+
+/* Buttons and big numbers keep short words whole ("Add", "0%") and only
+   break a word that can't fit on a line by itself. */
+button,
+.btn,
+.tracker-value,
+.stat-value,
+.timer-clock {
+    overflow-wrap: break-word;
+}
+
+.tracker-value {
+    flex-shrink: 0;
+}
+
+input,
+textarea,
+select {
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* "123 / 500 characters" under the note text box */
+.char-count {
+    align-self: flex-end;
+    font-size: 0.8rem;
+    color: var(--rose-400);
+}
+
+.char-count.is-full {
+    color: #8f1d1d;
+    font-weight: 600;
+}

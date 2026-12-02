@@ -9,7 +9,7 @@
         <form class="timer-edit" @onsubmit="SaveEditAsync">
             <div class="field">
                 <label for="edit-title-@Timer.Id">Title</label>
-                <input id="edit-title-@Timer.Id" maxlength="60" @bind="_editTitle" @bind:event="oninput" />
+                <input id="edit-title-@Timer.Id" maxlength="@Limits.TextBox" @bind="_editTitle" @bind:event="oninput" />
             </div>
             <div class="field">
                 <label for="edit-minutes-@Timer.Id">Length (minutes)</label>
