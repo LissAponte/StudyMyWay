@@ -1,25 +1,86 @@
 ﻿@page "/loginAcc"
+@attribute [AllowAnonymous]
+@inject SignInManager<AppUser> SignIn
+@inject UserManager<AppUser> Users
 @inject NavigationManager Nav
-@rendermode InteractiveServer
+
+@* A plain server-rendered form (no @rendermode): logging in has to set a cookie,
+   which only works during a normal page request. *@
+
+<PageTitle>Log in</PageTitle>
 
 <main class="auth-page">
     <section class="panel auth-card">
         <h3>Please login here!</h3>
 
-        <div class="field">
-            <label for="login-user">Username or email</label>
-            <input id="login-user" name="username/email" autocomplete="username" placeholder="Username/Email..." />
-        </div>
-        <div class="field">
-            <label for="login-password">Password</label>
-            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Password..." />
-        </div>
-        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/initial-login")'>Login</button>
+        @if (LoggedOut)
+        {
+            <p class="form-success" role="status">You're logged out. See you next time!</p>
+        }
+
+        <EditForm Model="Input" FormName="login" OnValidSubmit="LoginAsync" method="post">
+            <DataAnnotationsValidator />
+
+            <div class="field">
+                <label for="login-user">Username or email</label>
+                <InputText id="login-user" @bind-Value="Input.UserNameOrEmail" autocomplete="username"
+                           maxlength="@AccountRules.MaxEmailLength" placeholder="Username/Email..." />
+                <ValidationMessage For="() => Input.UserNameOrEmail" />
+            </div>
+            <div class="field">
+                <label for="login-password">Password</label>
+                <InputText id="login-password" type="password" @bind-Value="Input.Password"
+                           autocomplete="current-password" placeholder="Password..." />
+                <ValidationMessage For="() => Input.Password" />
+            </div>
+            <label class="check-row">
+                <InputCheckbox @bind-Value="Input.RememberMe" />
+                Keep me logged in on this computer
+            </label>
+
+            @if (_error is not null)
+            {
+                <p class="form-error" role="alert">@_error</p>
+            }
+
+            <button type="submit" class="btn btn-primary">Login</button>
+        </EditForm>
 
         <p>If you don't have an account go to Register instead!</p>
-        <button class="btn btn-quiet" @onclick='() => Nav.NavigateTo("/registerAcc")'>Back to register!</button>
+        <a class="btn btn-quiet" href="registerAcc">Register</a>
     </section>
 </main>
-@code {
 
+@code {
+    [SupplyParameterFromForm]
+    private LoginForm Input { get; set; } = new();
+
+    // Set when the user was sent here from a page that needs a login.
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "loggedOut")]
+    private bool LoggedOut { get; set; }
+
+    private string? _error;
+
+    private async Task LoginAsync()
+    {
+        var login = Input.UserNameOrEmail.Trim();
+        var user = await Users.FindByNameAsync(login) ?? await Users.FindByEmailAsync(login);
+
+        // Same message either way, so nobody can find out which usernames exist.
+        var result = user is null
+            ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+            : await SignIn.PasswordSignInAsync(user, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        if (!result.Succeeded)
+        {
+            _error = "Wrong username/email or password.";
+            Input.Password = "";
+            return;
+        }
+
+        Nav.NavigateTo(AccountRules.SafeReturnUrl(ReturnUrl));
+    }
 }

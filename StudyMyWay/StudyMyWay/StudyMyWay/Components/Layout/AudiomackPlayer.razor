@@ -1,0 +1,33 @@
+@* Audiomack player with back / skip buttons.
+   Put this file in the same folder as MusicBar.razor (e.g. Components/Layout or Components). *@
+
+<div class="audiomack-player">
+    <iframe src="@audiomackSongs[current]" width="100%" height="252"
+            scrolling="no" frameborder="0" allow="autoplay"></iframe>
+
+    <div class="d-flex justify-content-center gap-2 mt-2">
+        <button type="button" class="btn btn-outline-secondary" @onclick="Prev"
+                title="Previous song" aria-label="Previous song">
+            <i class="bi bi-skip-backward-fill"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="Next"
+                title="Next song" aria-label="Next song">
+            <i class="bi bi-skip-forward-fill"></i>
+        </button>
+    </div>
+</div>
+
+@code {
+    // Audiomack embed URLs (from Share → Embed on each song).
+    // Replace these with your real songs.
+    private List<string> audiomackSongs =
+    [
+        "https://audiomack.com/embed/artist-name/song/song-one",
+        "https://audiomack.com/embed/artist-name/song/song-two"
+    ];
+
+    private int current;
+
+    private void Next() => current = (current + 1) % audiomackSongs.Count;
+    private void Prev() => current = (current - 1 + audiomackSongs.Count) % audiomackSongs.Count;
+}

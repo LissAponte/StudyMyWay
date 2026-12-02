@@ -11,10 +11,12 @@ namespace StudyMyWay.Components.Pages.Service
         private readonly NoteService _notes;
         private readonly TimerService _timers;
         private readonly RoomFileService _files;
+        private readonly CurrentUser _user;
 
         public StudyRoomService(IMongoDatabase database, ProgressTrackerService trackers, NoteService notes,
-                                TimerService timers, RoomFileService files)
+                                TimerService timers, RoomFileService files, CurrentUser user)
         {
+            _user = user;
             _rooms = database.GetCollection<StudyRoom>("StudyRooms");
             _trackers = trackers;
             _notes = notes;
@@ -24,7 +26,9 @@ namespace StudyMyWay.Components.Pages.Service
 
         public async Task<List<StudyRoom>> GetAllAsync()
         {
-            var rooms = await _rooms.Find(_ => true).ToListAsync();
+            var me = await _user.GetIdAsync();
+            if (me is null) return new();
+            var rooms = await _rooms.Find(r => r.OwnerId == me).ToListAsync();
             return rooms.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
@@ -34,13 +38,16 @@ namespace StudyMyWay.Components.Pages.Service
             if (string.IsNullOrWhiteSpace(id) || !ObjectId.TryParse(id, out _))
                 return null;
 
-            return await _rooms.Find(r => r.Id == id).FirstOrDefaultAsync();
+            var me = await _user.GetIdAsync();
+            if (me is null) return null;
+            return await _rooms.Find(r => r.Id == id && r.OwnerId == me).FirstOrDefaultAsync();
         }
 
         public async Task<StudyRoom> CreateAsync(string name, string? description, string color)
         {
             var room = new StudyRoom
             {
+                OwnerId = await _user.RequireIdAsync(),
                 Name = name.Trim(),
                 Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
                 Color = StudyRoomColors.Safe(color),
@@ -82,6 +89,10 @@ namespace StudyMyWay.Components.Pages.Service
         // Its notes are deleted too, or kept as "No room" notes if deleteNotes is false.
         public async Task DeleteAsync(string id, bool deleteNotes)
         {
+            // Only the signed-in user's own room, and only what's in it.
+            var room = await GetAsync(id);
+            if (room is null) return;
+
             await _trackers.DeleteForRoomAsync(id);
             await _files.DeleteForRoomAsync(id);
             await _timers.DeleteForRoomAsync(id);
@@ -89,7 +100,7 @@ namespace StudyMyWay.Components.Pages.Service
                 await _notes.DeleteForRoomAsync(id);
             else
                 await _notes.UnassignRoomAsync(id);
-            await _rooms.DeleteOneAsync(r => r.Id == id);
+            await _rooms.DeleteOneAsync(r => r.Id == id && r.OwnerId == room.OwnerId);
         }
     }
 

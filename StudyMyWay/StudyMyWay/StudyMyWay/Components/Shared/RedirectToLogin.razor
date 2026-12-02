@@ -1,0 +1,11 @@
+﻿@inject NavigationManager Nav
+
+@* Shown instead of a page that needs a login: sends the user to Login, then back here. *@
+
+@code {
+    protected override void OnInitialized()
+    {
+        var returnUrl = "/" + Nav.ToBaseRelativePath(Nav.Uri);
+        Nav.NavigateTo($"loginAcc?ReturnUrl={Uri.EscapeDataString(returnUrl)}", forceLoad: true);
+    }
+}

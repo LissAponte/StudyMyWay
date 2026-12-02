@@ -12,6 +12,9 @@ namespace StudyMyWay.Components.Model
         [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
+        // The account this belongs to (AppUser.Id). Each user only ever sees their own.
+        public string? OwnerId { get; set; }
+
         // Same field name the StudyRooms collection already uses, so older rooms still load.
         [BsonElement("Study_Room_Name")]
         public string Name { get; set; } = "";

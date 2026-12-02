@@ -13,6 +13,9 @@ namespace StudyMyWay.Components.Model
         [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
+        // The account this belongs to (AppUser.Id). Each user only ever sees their own.
+        public string? OwnerId { get; set; }
+
         public string Title { get; set; } = "";
 
         public int DurationSeconds { get; set; } = 25 * 60;

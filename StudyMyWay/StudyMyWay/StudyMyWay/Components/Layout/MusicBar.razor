@@ -1,0 +1,122 @@
+﻿@* Background music bar shown on every page while music is loaded (see the Music page).
+   It plays the provider's own player (Spotify, Apple Music or Audiomack). Moving between
+   pages keeps this component and its player in place, so the music keeps going.
+   Collapsing only hides the player; it keeps playing. Closing it stops the music.
+   Audiomack's single-song player has no next/previous buttons of its own, so the bar adds
+   back/skip buttons that move through your saved Audiomack songs. *@
+@implements IDisposable
+@inject MusicService Music
+
+@if (_current is { } link)
+{
+    <aside class="music-bar @(_collapsed ? "is-collapsed" : "")" aria-label="Background music">
+        <div class="music-head">
+            <button type="button" class="music-toggle" aria-expanded="@(_collapsed ? "false" : "true")"
+                    @onclick="() => _collapsed = !_collapsed">
+                <span aria-hidden="true">♪</span>
+                <span class="music-name">@link.Title</span>
+                <span class="music-chevron" aria-hidden="true">@(_collapsed ? "▴" : "▾")</span>
+            </button>
+
+            @if (CanSkip)
+            {
+                <button type="button" class="music-skip" aria-label="Previous song" title="Previous song"
+                        @onclick="() => SkipAsync(-1)">
+                    ⏮
+                </button>
+                <button type="button" class="music-skip" aria-label="Next song" title="Next song"
+                        @onclick="() => SkipAsync(1)">
+                    ⏭
+                </button>
+            }
+
+            <a class="music-change" href="music">Change</a>
+            <button type="button" class="music-close" aria-label="Stop music and close the player" title="Stop music"
+                    @onclick="StopAsync">
+                ✕
+            </button>
+        </div>
+        <div class="music-frame" style="height: @(_collapsed ? 0 : link.PlayerHeight)px">
+            @if (link.Provider == MusicProvider.AppleMusic)
+            {
+                <iframe @key="link.Id" src="@link.EmbedUrl" title="Apple Music player: @link.Title" height="@link.PlayerHeight"
+                        allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+                        sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+                        loading="lazy"></iframe>
+            }
+            else
+            {
+                <iframe @key="link.Id" src="@link.EmbedUrl" title="@link.ProviderName player: @link.Title" height="@link.PlayerHeight"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"></iframe>
+            }
+        </div>
+    </aside>
+}
+
+@code {
+    private MusicLink? _current;
+    private bool _collapsed;
+
+    // Saved Audiomack songs, in the order the Music page lists them.
+    private List<MusicLink> _audiomackQueue = [];
+
+    // Only show back/skip for Audiomack, and only when there's more than one song to move between.
+    private bool CanSkip => _current?.Provider == MusicProvider.Audiomack && _audiomackQueue.Count > 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Music.Changed += OnMusicChanged;
+        try
+        {
+            _current = await Music.GetCurrentAsync();
+            await LoadQueueAsync();
+        }
+        catch (Exception)
+        {
+            // No music bar if MongoDB can't be reached; the page itself shows the error.
+        }
+    }
+
+    private async void OnMusicChanged()
+    {
+        await InvokeAsync(async () =>
+        {
+            var next = await Music.GetCurrentAsync();
+            if (next?.Id != _current?.Id) _collapsed = false;   // a new pick opens the player
+            _current = next;
+            await LoadQueueAsync();                             // songs may have been added/removed
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadQueueAsync()
+    {
+        // Same order as the Music page: newest first.
+        var saved = await Music.GetAllAsync();
+        _audiomackQueue = saved.Where(l => l.Provider == MusicProvider.Audiomack).ToList();
+    }
+
+    private async Task SkipAsync(int step)
+    {
+        if (!CanSkip || _current is null) return;
+
+        var count = _audiomackQueue.Count;
+        var index = _audiomackQueue.FindIndex(l => l.Id == _current.Id);
+        if (index < 0) index = 0;
+
+        // Wraps around: skipping past the last song goes back to the first, and vice versa.
+        var next = _audiomackQueue[(index + step + count) % count];
+
+        // Loads the song into the bar; MusicService raises Changed, which refreshes the player.
+        await Music.PlayAsync(next.Id);
+    }
+
+    private async Task StopAsync()
+    {
+        _current = null;
+        await Music.StopAsync();
+    }
+
+    public void Dispose() => Music.Changed -= OnMusicChanged;
+}

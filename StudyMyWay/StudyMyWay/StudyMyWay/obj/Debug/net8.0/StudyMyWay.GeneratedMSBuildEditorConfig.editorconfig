@@ -24,8 +24,16 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Layout/AudiomackPlayer.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcQXVkaW9tYWNrUGxheWVyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Layout/FloatingTimers.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcRmxvYXRpbmdUaW1lcnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Layout/MusicBar.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTXVzaWNCYXIucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Component.razor]
@@ -82,6 +90,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Login.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Music/MusicPage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xNdXNpY1xNdXNpY1BhZ2UucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Notes/Note.razor]
@@ -144,12 +156,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xUaW1lclxUaW1lckRhc2hib2FyZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Routes.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Shared/ConfirmDeleteDialog.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcQ29uZmlybURlbGV0ZURpYWxvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Shared/RedirectToLogin.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcUmVkaXJlY3RUb0xvZ2luLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/_Imports.razor]

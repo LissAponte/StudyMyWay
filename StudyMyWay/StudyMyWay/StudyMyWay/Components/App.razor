@@ -7,6 +7,8 @@
     <base href="/" />
     @* <link rel="stylesheet" href="bootstrap/bootstrap.min.css" /> *@
 
+    @* Light/dark mode: runs before the page is drawn so it never flashes the wrong colors. *@
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="StudyMyWay.styles.css" />
     <HeadOutlet />
@@ -16,6 +18,10 @@
     <Routes />
     
     <script src="_framework/blazor.web.js"></script>
+    <script>
+        // Moving between pages swaps the page content in place; re-apply light/dark mode afterwards.
+        Blazor.addEventListener('enhancedload', function () { window.studyMyWayTheme.apply(); });
+    </script>
 </body>
 
 </html>

@@ -1,0 +1,186 @@
+﻿@page "/music"
+@implements IDisposable
+@inject NavigationManager Nav
+@inject MusicService Music
+@rendermode InteractiveServer
+
+<PageTitle>Music</PageTitle>
+
+<main>
+    <header class="title">
+        <h3>Music</h3>
+        <p class="subtitle">Background music while you study. Paste a link from Spotify, Apple Music or Audiomack.</p>
+    </header>
+
+    <ul class="page-nav">
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+    </ul>
+
+    <section class="panel">
+        <h4 class="panel-title">Add music</h4>
+        <form class="form-grid" @onsubmit="AddAsync">
+            <div class="field field-wide">
+                <label for="music-url">Link</label>
+                <input id="music-url" type="url" inputmode="url" maxlength="@MusicLink.MaxUrlLength"
+                       placeholder="e.g. https://open.spotify.com/playlist/…" aria-describedby="music-how"
+                       @bind="_url" @bind:event="oninput" />
+                <small id="music-how" class="hint">In Spotify, Apple Music or Audiomack, open a playlist, album or song and use Share → Copy link.</small>
+            </div>
+            <div class="field">
+                <label for="music-title">Name (optional)</label>
+                <input id="music-title" maxlength="@Limits.TextBox" placeholder="e.g. Lo-fi focus"
+                       @bind="_title" @bind:event="oninput" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" disabled="@(_saving || string.IsNullOrWhiteSpace(_url))">Save and play</button>
+                @if (_formError is not null)
+                {
+                    <span class="form-error" role="alert">@_formError</span>
+                }
+            </div>
+        </form>
+        <p class="hint">
+            Full songs play when you're signed in to that service in this browser (Spotify, or an Apple Music subscription).
+            Otherwise the player may only play short previews. Audiomack is free.
+        </p>
+    </section>
+
+    @if (_error is not null)
+    {
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_links is null)
+    {
+        <p class="loading">Loading your music…</p>
+    }
+    else if (_links.Count == 0)
+    {
+        <section class="empty-state">
+            <p>No music saved yet. Paste a link above and it will start in the music bar.</p>
+        </section>
+    }
+    else
+    {
+        <h4 class="section-title">Your music <span class="count">@_links.Count</span></h4>
+        <ul class="music-list">
+            @foreach (var link in _links)
+            {
+                <li @key="link.Id" class="music-card @(link.IsCurrent ? "is-current" : "")">
+                    <span class="music-badge music-@link.Provider.ToString().ToLowerInvariant()">@link.ProviderName</span>
+
+                    @if (_renamingId == link.Id)
+                    {
+                        <form class="music-rename" @onsubmit="() => SaveNameAsync(link)">
+                            <label class="visually-hidden" for="rename-@link.Id">New name</label>
+                            <input id="rename-@link.Id" maxlength="@Limits.TextBox" @bind="_newName" @bind:event="oninput" />
+                            <button type="submit" class="btn btn-small btn-primary" disabled="@string.IsNullOrWhiteSpace(_newName)">Save</button>
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _renamingId = null">Cancel</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="music-info">
+                            <strong>@link.Title</strong>
+                            <small>@link.ProviderName @link.Kind@(link.IsCurrent ? " · in the music bar" : "")</small>
+                        </div>
+                        <div class="music-actions">
+                            @if (link.IsCurrent)
+                            {
+                                <button type="button" class="btn btn-small btn-quiet" @onclick="StopAsync">Stop</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-small btn-primary" @onclick="() => PlayAsync(link)">Play</button>
+                            }
+                            <a class="btn-link" href="@link.Url" target="_blank" rel="noopener noreferrer">Open in @link.ProviderName</a>
+                            <button type="button" class="btn-link" @onclick="() => StartRename(link)">Rename</button>
+                            <button type="button" class="btn-link" @onclick="() => DeleteAsync(link)">Delete</button>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</main>
+
+@code {
+    private List<MusicLink>? _links;
+    private string? _error;
+    private string _url = "";
+    private string _title = "";
+    private bool _saving;
+    private string? _formError;
+    private string? _renamingId;
+    private string _newName = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Music.Changed += OnMusicChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _links = await Music.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load your music. Make sure MongoDB is running on localhost:27017.";
+        }
+    }
+
+    // The music bar was closed or changed: show which link is playing.
+    private async void OnMusicChanged() => await InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+
+    private async Task AddAsync()
+    {
+        if (_saving || string.IsNullOrWhiteSpace(_url)) return;
+        _saving = true;
+        _formError = null;
+        try
+        {
+            var link = await Music.AddAsync(_url, _title);
+            await Music.PlayAsync(link.Id);
+            _url = _title = "";
+        }
+        catch (LimitException ex)
+        {
+            _formError = ex.Message;    // not a Spotify/Apple Music/Audiomack link, or too many saved
+        }
+        catch (Exception)
+        {
+            _formError = "Couldn't save the link. Is MongoDB running?";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private Task PlayAsync(MusicLink link) => Music.PlayAsync(link.Id);
+
+    private Task StopAsync() => Music.StopAsync();
+
+    private void StartRename(MusicLink link)
+    {
+        _renamingId = link.Id;
+        _newName = link.Title;
+    }
+
+    private async Task SaveNameAsync(MusicLink link)
+    {
+        if (string.IsNullOrWhiteSpace(_newName)) return;
+        await Music.RenameAsync(link.Id, _newName);
+        _renamingId = null;
+    }
+
+    private Task DeleteAsync(MusicLink link) => Music.DeleteAsync(link.Id);
+
+    public void Dispose() => Music.Changed -= OnMusicChanged;
+}

@@ -1,5 +1,24 @@
 ﻿@inherits LayoutComponentBase
 
+@* Top bar on every page: light/dark toggle (wwwroot/theme.js), music, and who's logged in. *@
+<div class="user-bar">
+    <button type="button" class="btn btn-small btn-quiet theme-toggle" title="Switch to dark mode">
+        <span class="theme-toggle-icon" aria-hidden="true">&#x263E;</span>
+        <span class="theme-toggle-label">Dark mode</span>
+    </button>
+    <AuthorizeView>
+        <a class="btn btn-small btn-quiet" href="music"><span aria-hidden="true">♪</span> Music</a>
+        <span>Logged in as <strong>@context.User.Identity?.Name</strong></span>
+        <form method="post" action="logout">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn-small btn-quiet">Log out</button>
+        </form>
+    </AuthorizeView>
+</div>
+
+@* Background music keeps playing while you move between pages; see MusicBar.razor *@
+<MusicBar @rendermode="InteractiveServer" />
+
 @Body
 
 @* Timers stay visible on every page; see FloatingTimers.razor *@

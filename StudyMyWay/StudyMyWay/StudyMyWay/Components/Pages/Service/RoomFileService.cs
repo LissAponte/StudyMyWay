@@ -10,16 +10,20 @@ namespace StudyMyWay.Components.Pages.Service
     {
         private readonly IMongoCollection<RoomFile> _files;
         private readonly GridFSBucket _bucket;
+        private readonly CurrentUser _user;
 
-        public RoomFileService(IMongoDatabase database)
+        public RoomFileService(IMongoDatabase database, CurrentUser user)
         {
+            _user = user;
             _files = database.GetCollection<RoomFile>("RoomFiles");
             _bucket = new GridFSBucket(database, new GridFSBucketOptions { BucketName = "roomfiles" });
         }
 
         public async Task<List<RoomFile>> GetForRoomAsync(string roomId)
         {
-            var files = await _files.Find(f => f.StudyRoomId == roomId).ToListAsync();
+            var me = await _user.GetIdAsync();
+            if (me is null) return new();
+            var files = await _files.Find(f => f.OwnerId == me && f.StudyRoomId == roomId).ToListAsync();
             return files.OrderByDescending(f => f.UpdatedAt).ToList();
         }
 
@@ -27,7 +31,9 @@ namespace StudyMyWay.Components.Pages.Service
         {
             if (string.IsNullOrWhiteSpace(id) || !ObjectId.TryParse(id, out _))
                 return null;
-            return await _files.Find(f => f.Id == id).FirstOrDefaultAsync();
+            var me = await _user.GetIdAsync();
+            if (me is null) return null;
+            return await _files.Find(f => f.Id == id && f.OwnerId == me).FirstOrDefaultAsync();
         }
 
         // Returns an error message, or null if the file can be accepted.
@@ -45,9 +51,11 @@ namespace StudyMyWay.Components.Pages.Service
 
         public async Task<RoomFile> UploadAsync(string roomId, string fileName, Stream content)
         {
+            var me = await _user.RequireIdAsync();
             var (gridFsId, size, ext) = await StoreAsync(fileName, content);
             var file = new RoomFile
             {
+                OwnerId = me,
                 StudyRoomId = roomId,
                 Title = Limits.Clip(Path.GetFileNameWithoutExtension(fileName)),
                 OriginalFileName = fileName,
@@ -61,15 +69,20 @@ namespace StudyMyWay.Components.Pages.Service
         }
 
         // Rename or move to another room.
-        public Task SaveAsync(RoomFile file)
+        public async Task SaveAsync(RoomFile file)
         {
+            var me = await _user.RequireIdAsync();
+            file.OwnerId = me;
             file.UpdatedAt = DateTime.UtcNow;
-            return _files.ReplaceOneAsync(f => f.Id == file.Id, file);
+            await _files.ReplaceOneAsync(f => f.Id == file.Id && f.OwnerId == me, file);
         }
 
         // Upload a new version; the title and room stay the same.
         public async Task ReplaceContentAsync(RoomFile file, string fileName, Stream content)
         {
+            // Only the owner's own file (the old contents get deleted below).
+            var mine = await GetAsync(file.Id) ?? throw new UnauthorizedAccessException("That file isn't yours.");
+            file.GridFsId = mine.GridFsId;
             var oldGridFsId = file.GridFsId;
             var (gridFsId, size, ext) = await StoreAsync(fileName, content);
 
@@ -83,8 +96,11 @@ namespace StudyMyWay.Components.Pages.Service
 
         public async Task DeleteAsync(RoomFile file)
         {
-            await DeleteContentAsync(file.GridFsId);
-            await _files.DeleteOneAsync(f => f.Id == file.Id);
+            // Look it up again by owner, so nobody can delete another user's file contents.
+            var mine = await GetAsync(file.Id);
+            if (mine is null) return;
+            await DeleteContentAsync(mine.GridFsId);
+            await _files.DeleteOneAsync(f => f.Id == mine.Id && f.OwnerId == mine.OwnerId);
         }
 
         public async Task<int> DeleteForRoomAsync(string roomId)

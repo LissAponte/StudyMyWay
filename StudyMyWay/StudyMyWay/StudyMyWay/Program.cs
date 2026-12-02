@@ -1,5 +1,8 @@
 using StudyMyWay.Components;
 using MongoDB.Driver;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Identity;
+using StudyMyWay.Components.Model;
 using StudyMyWay.Components.Pages.Service;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +20,45 @@ var mongoDatabaseName = builder.Configuration["MongoDb:Database"] ?? "studymyway
 builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoConnection));
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongoDatabaseName));
 
+// ---------- Accounts: ASP.NET Core Identity, with users stored in MongoDB ----------
+// Identity hashes passwords and handles the login cookie; MongoUserStore saves users
+// in the "Users" collection. Every service below only shows the logged-in user's data.
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<CurrentUser>();
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+    })
+    .AddIdentityCookies();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/loginAcc";          // where pages that need a login send you
+    options.AccessDeniedPath = "/loginAcc";
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+    options.SlidingExpiration = true;
+});
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddIdentityCore<AppUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.User.AllowedUserNameCharacters =
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._";
+        options.Password.RequiredLength = AccountRules.MinPasswordLength;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = false;
+        options.SignIn.RequireConfirmedAccount = false;
+    })
+    .AddUserStore<MongoUserStore>()
+    .AddSignInManager();
+
 builder.Services.AddScoped<BrowserService>();
 builder.Services.AddScoped<ProgressTrackerService>();
 builder.Services.AddScoped<StudyRoomService>();
@@ -24,6 +66,7 @@ builder.Services.AddScoped<NoteService>();
 builder.Services.AddScoped<TimerService>();
 builder.Services.AddScoped<TimerAlertService>();
 builder.Services.AddScoped<RoomFileService>();
+builder.Services.AddScoped<MusicService>();
 
 var app = builder.Build();
 
@@ -42,6 +85,8 @@ else
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
@@ -73,6 +118,17 @@ app.MapGet("/files/{id}", async (string id, bool? download, RoomFileService file
     http.Response.Headers.XContentTypeOptions = "nosniff";
 
     return Results.Stream(content, file.ContentType);
-});
+}).RequireAuthorization();   // and RoomFileService only finds the logged-in user's own files
+
+// The "Log out" button in MainLayout posts here. The form carries an antiforgery token,
+// so another website can't log you out by posting to this address.
+app.MapPost("/logout", async (HttpContext http, SignInManager<AppUser> signIn) =>
+{
+    if (http.Features.Get<IAntiforgeryValidationFeature>() is { IsValid: false })
+        return Results.BadRequest();
+
+    await signIn.SignOutAsync();
+    return Results.LocalRedirect("~/loginAcc?loggedOut=true");
+}).WithMetadata(new RequireAntiforgeryTokenAttribute());
 
 app.Run();
