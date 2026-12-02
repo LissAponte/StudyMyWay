@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "1H5+c/+UJl8=",
+  "dgSpecHash": "VkSgD9qCaYw=",
   "success": true,
   "projectFilePath": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay.csproj",
   "expectedPackageFiles": [
@@ -48,5 +48,18 @@
     "C:\\Users\\japonterivera\\.nuget\\packages\\system.security.principal.windows\\5.0.0\\system.security.principal.windows.5.0.0.nupkg.sha512",
     "C:\\Users\\japonterivera\\.nuget\\packages\\zstdsharp.port\\0.7.3\\zstdsharp.port.0.7.3.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Microsoft.AspNetCore.Components.WebAssembly.Server' 8.0.22 has a known high severity vulnerability, https://github.com/advisories/GHSA-qjpx-jqm5-h2c4",
+      "projectPath": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay.csproj",
+      "libraryId": "Microsoft.AspNetCore.Components.WebAssembly.Server",
+      "targetGraphs": [
+        "net8.0"
+      ]
+    }
+  ]
 }

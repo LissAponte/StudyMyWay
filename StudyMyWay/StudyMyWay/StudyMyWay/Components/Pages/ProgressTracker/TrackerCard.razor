@@ -1,0 +1,246 @@
+﻿@* One assignment's progress: goal, due date, to-do list, time spent. Saves every change to MongoDB. *@
+@implements IDisposable
+@inject ProgressTrackerService Trackers
+
+<article class="tracker-card @(Tracker.IsComplete ? "is-complete" : "")">
+    <div class="tracker-head">
+        <div>
+            <h4 class="tracker-title">@Tracker.Title</h4>
+            <div class="tracker-meta">
+                @if (RoomName is not null)
+                {
+                    <a class="room-chip" href="study-room/@Tracker.StudyRoomId"
+                       style="--room-color: @StudyRoomColors.Safe(RoomColor)">@RoomName</a>
+                }
+                @if (Tracker.DueDate is { } due)
+                {
+                    <span class="due-chip @DueClass(due)">@DueText(due)</span>
+                }
+                @if (Tracker.IsComplete)
+                {
+                    <span class="done-chip">Done</span>
+                }
+            </div>
+        </div>
+        <div class="tracker-value">@Tracker.Percent%</div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Tracker.Goal))
+    {
+        <p class="tracker-goal"><strong>Goal:</strong> @Tracker.Goal</p>
+    }
+
+    <div class="tracker-bar" role="progressbar" aria-label="@Tracker.Title progress"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Tracker.Percent">
+        <div class="tracker-bar-fill" style="width:@(Tracker.Percent)%"></div>
+    </div>
+
+    <div class="tracker-time">
+        <span>
+            Time spent: <strong>@AssignmentTracker.FormatDuration(Tracker.TimeSpent(DateTime.UtcNow))</strong>
+            @if (Tracker.IsWorking)
+            {
+                <span class="working-now">working now</span>
+            }
+        </span>
+        @if (Tracker.IsWorking)
+        {
+            <button type="button" class="btn btn-small" @onclick="StopWorkAsync">Stop</button>
+        }
+        else if (Tracker.IsComplete)
+        {
+            <span class="timer-stopped">@(_autoStopped ? "All done · timer stopped" : "All done")</span>
+        }
+        else
+        {
+            <button type="button" class="btn btn-small btn-quiet" @onclick="StartWorkAsync">Start working</button>
+        }
+    </div>
+
+    <div class="tracker-tasks">
+        <h5>To-do list @if (Tracker.Tasks.Count > 0) { <span class="muted">(@Tracker.Tasks.Count(t => t.Done) of @Tracker.Tasks.Count done)</span> }</h5>
+
+        @if (Tracker.Tasks.Count == 0)
+        {
+            <div class="manual-progress">
+                <label for="manual-@Tracker.Id">Done so far</label>
+                <input id="manual-@Tracker.Id" type="range" min="0" max="100" step="5"
+                       @bind="Tracker.ManualPercent" @bind:after="SaveAsync" />
+            </div>
+            <p class="hint">Add to-do items and progress will update as you check them off.</p>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in Tracker.Tasks)
+                {
+                    <li class="task @(task.Done ? "is-done" : "")" @key="task.Id">
+                        <label>
+                            <input type="checkbox" checked="@task.Done"
+                                   @onchange="e => ToggleTaskAsync(task, e.Value is true)" />
+                            <span>@task.Text</span>
+                        </label>
+                        <button type="button" class="icon-btn" aria-label="Remove @task.Text"
+                                @onclick="() => RemoveTaskAsync(task)">✕</button>
+                    </li>
+                }
+            </ul>
+        }
+
+        <form class="task-add" @onsubmit="AddTaskAsync">
+            <input aria-label="New to-do item for @Tracker.Title" placeholder="Add a to-do item…"
+                   maxlength="120" @bind="_newTask" @bind:event="oninput" />
+            <button type="submit" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_newTask)">Add</button>
+        </form>
+    </div>
+
+    <div class="tracker-footer">
+        @if (_error is not null)
+        {
+            <span class="form-error">@_error</span>
+        }
+        @if (_confirmDelete)
+        {
+            <span>Delete this tracker?</span>
+            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
+            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+        }
+        else
+        {
+            <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete tracker</button>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public AssignmentTracker Tracker { get; set; } = default!;
+
+    // Shown as a chip when the card is listed outside its room.
+    [Parameter] public string? RoomName { get; set; }
+    [Parameter] public string? RoomColor { get; set; }
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback<AssignmentTracker> OnDeleted { get; set; }
+
+    private string _newTask = "";
+    private bool _confirmDelete;
+    private string? _error;
+    private System.Threading.Timer? _tick;
+    private bool _autoStopped;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // A tracker saved as finished while still "working" (e.g. from before this rule) gets stopped now.
+        if (Tracker.IsComplete && Tracker.IsWorking)
+            await SaveAsync();
+        UpdateTicker();
+    }
+
+    // While a work session is running, refresh the time once a second.
+    private void UpdateTicker()
+    {
+        if (Tracker.IsWorking && _tick is null)
+            _tick = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 1000, 1000);
+        else if (!Tracker.IsWorking && _tick is not null)
+        {
+            _tick.Dispose();
+            _tick = null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            _error = null;
+
+            // Finishing the last to-do (or moving the slider to 100%) stops the time.
+            if (Tracker.StopIfComplete(DateTime.UtcNow))
+            {
+                _autoStopped = true;
+                UpdateTicker();
+            }
+            else if (!Tracker.IsComplete)
+            {
+                _autoStopped = false;
+            }
+
+            await Trackers.SaveAsync(Tracker);
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't save. Is MongoDB running?";
+        }
+    }
+
+    private async Task StartWorkAsync()
+    {
+        Tracker.StartWork(DateTime.UtcNow);
+        UpdateTicker();
+        await SaveAsync();
+    }
+
+    private async Task StopWorkAsync()
+    {
+        Tracker.StopWork(DateTime.UtcNow);
+        UpdateTicker();
+        await SaveAsync();
+    }
+
+    private async Task AddTaskAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newTask)) return;
+        Tracker.Tasks.Add(new TrackerTask { Text = _newTask.Trim() });
+        _newTask = "";
+        await SaveAsync();
+    }
+
+    private async Task ToggleTaskAsync(TrackerTask task, bool done)
+    {
+        task.Done = done;
+        task.DoneAt = done ? DateTime.UtcNow : null;
+        await SaveAsync();
+    }
+
+    private async Task RemoveTaskAsync(TrackerTask task)
+    {
+        Tracker.Tasks.Remove(task);
+        await SaveAsync();
+    }
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Trackers.DeleteAsync(Tracker.Id);
+            await OnDeleted.InvokeAsync(Tracker);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete. Is MongoDB running?";
+        }
+    }
+
+    private static string DueText(DateTime due)
+    {
+        var days = DaysUntil(due);
+        if (days < 0) return $"Overdue · {due:MMM d}";
+        if (days == 0) return "Due today";
+        if (days == 1) return "Due tomorrow";
+        return $"Due {due:ddd, MMM d}";
+    }
+
+    private string DueClass(DateTime due)
+    {
+        if (Tracker.IsComplete) return "";
+        var days = DaysUntil(due);
+        if (days < 0) return "is-overdue";
+        if (days <= 2) return "is-soon";
+        return "";
+    }
+
+    private static int DaysUntil(DateTime due) => (due.Date - DateTime.Today).Days;
+
+    public void Dispose() => _tick?.Dispose();
+}

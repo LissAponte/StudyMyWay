@@ -1,54 +1,91 @@
 ﻿@page "/"
 @inject NavigationManager Nav
-@inject StudyMyWay.Components.Pages.Service.BrowserService BrowserService;
+@inject StudyMyWay.Components.Pages.Service.BrowserService BrowserService
+@inject StudyRoomService Rooms
 @rendermode InteractiveServer
-@using System.Threading.Tasks;
 
 <PageTitle>Homepage</PageTitle>
 
-<main>
+<main class="dashboard">
+
 
     <header class="title">
-
         <h3>Homepage</h3>
-
     </header>
 
-    
-        <ul>
+    <nav class="dashboard-nav" aria-label="Main menu">
+        <ul class="dashboard-menu">
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
             <li>
-
-                <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button>
+                <a class="btn btn-primary"
+                   href="https://www.google.com" target="_blank" rel="noopener noreferrer"
+                   onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
+                            if (w) { w.opener = null; return false; }
+                            return true;">Browser</a>
             </li>
-            
-        <li>
-            <a class="btn btn-primary"
-               href="https://www.google.com" target="_blank" rel="noopener noreferrer"
-               onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
-                if (w) { w.opener = null; return false; }
-                return true;">Browser</a>
-        </li>
-
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
-
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
-
         </ul>
+    </nav>
 
+    <section class="dashboard-content" aria-label="Your study rooms">
+        <h4 class="panel-title">Your study rooms</h4>
 
-
-
-
-    <container>
-        <p>No study rooms have been created yet</p>
-    </container>
+        @if (_error is not null)
+        {
+            <p class="form-error">@_error</p>
+        }
+        else if (_rooms is null)
+        {
+            <p class="loading">Loading…</p>
+        }
+        else if (_rooms.Count == 0)
+        {
+            <p>No study rooms have been created yet.</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Create a study room</button>
+        }
+        else
+        {
+            <ul class="room-links">
+                @foreach (var room in _rooms)
+                {
+                    <li @key="room.Id">
+                        <a class="room-link" href="study-room/@room.Id" style="--room-color: @StudyRoomColors.Safe(room.Color)">
+                            <span class="room-swatch" aria-hidden="true"></span>
+                            <span>
+                                <strong>@room.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(room.Description))
+                                {
+                                    <small>@room.Description</small>
+                                }
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 
 </main>
 
 
 @code {
+    private List<StudyRoom>? _rooms;
+    private string? _error;
     private string? _browserMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _rooms = await Rooms.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load your study rooms. Make sure MongoDB is running on localhost:27017.";
+        }
+    }
 
     private void OpenExternalPopUp()
     {

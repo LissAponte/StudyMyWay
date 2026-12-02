@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("StudyMyWay.Client")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6bd3102c95add5ba4fd8923c893977db6e16f864")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+020a595c80c156a1e95ed0c1f4dedc7bfe61f1dc")]
 [assembly: System.Reflection.AssemblyProductAttribute("StudyMyWay.Client")]
 [assembly: System.Reflection.AssemblyTitleAttribute("StudyMyWay.Client")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

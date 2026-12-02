@@ -1,0 +1,230 @@
+﻿@* Floating timer panel shown on every page. Timers that already have a full card on the current page
+   (all of them on the Timers page, a room's own timers on that room's page) are left to those cards.
+   It lists running and paused timers, counts down live, and alerts when one is finished. *@
+@implements IDisposable
+@inject TimerService Timers
+@inject TimerAlertService Alerts
+@inject NavigationManager Nav
+
+@if (VisibleActive.Count > 0 || VisibleFinished.Count > 0)
+{
+    <aside class="floating-timers @(_collapsed ? "is-collapsed" : "") @(VisibleFinished.Count > 0 ? "has-finished" : "")"
+           aria-label="Running timers">
+        <div class="ft-head">
+            <button type="button" class="ft-toggle" aria-expanded="@(_collapsed ? "false" : "true")" @onclick="() => _collapsed = !_collapsed">
+                <span class="ft-icon" aria-hidden="true">⏱</span>
+                @if (_collapsed && VisibleFinished.Count > 0)
+                {
+                    <span>Time's up: @VisibleFinished[0].Title</span>
+                }
+                else if (_collapsed && VisibleActive.Count > 0)
+                {
+                    <span>@VisibleActive[0].Title · <strong class="ft-mini-clock">@StudyTimer.FormatClock(VisibleActive[0].Remaining(DateTime.UtcNow))</strong></span>
+                }
+                else
+                {
+                    <span>Timers</span>
+                }
+                <span class="ft-chevron" aria-hidden="true">@(_collapsed ? "▴" : "▾")</span>
+            </button>
+            <a class="ft-all" href="timer-dashboard">All timers</a>
+        </div>
+
+        @if (!_collapsed)
+        {
+            <ul class="ft-list">
+                @foreach (var timer in VisibleFinished)
+                {
+                    <li class="ft-item is-finished" @key='timer.Id + "-done"'>
+                        <div class="ft-info">
+                            <span class="ft-title">@timer.Title</span>
+                            <span class="ft-done" role="alert">Time's up!</span>
+                        </div>
+                        <div class="ft-buttons">
+                            <button type="button" class="btn btn-small" @onclick="() => StartAgainAsync(timer)">Start again</button>
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => DismissAsync(timer)">Dismiss</button>
+                        </div>
+                    </li>
+                }
+                @foreach (var timer in VisibleActive)
+                {
+                    <li class="ft-item @(timer.IsPaused ? "is-paused" : "")" @key="timer.Id">
+                        <div class="ft-info">
+                            <span class="ft-title">@timer.Title</span>
+                            <span class="ft-clock" role="timer">@StudyTimer.FormatClock(timer.Remaining(DateTime.UtcNow))</span>
+                            @if (timer.IsPaused)
+                            {
+                                <span class="ft-paused">Paused</span>
+                            }
+                        </div>
+                        <div class="ft-buttons">
+                            @if (timer.IsRunning)
+                            {
+                                <button type="button" class="btn btn-small" @onclick="() => PauseAsync(timer)">Pause</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-small" @onclick="() => ResumeAsync(timer)">Resume</button>
+                            }
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => ResetAsync(timer)">Reset</button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+}
+
+@code {
+    private List<StudyTimer> _active = new();
+    private readonly List<StudyTimer> _finished = new();
+    private bool _collapsed;
+    private bool _onTimerPage;
+    private string? _pageRoomId;
+    private System.Threading.Timer? _tick;
+    private int _ticks;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        SetPage(Nav.Uri);
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Only start counting once the page is interactive (not during the first server render).
+        if (!firstRender) return;
+        await RefreshAsync();
+        _tick = new System.Threading.Timer(_ => InvokeAsync(TickAsync), null, 500, 500);
+        StateHasChanged();
+    }
+
+    // Work out which page is showing: the Timers page, a study room page (/study-room/{id}), or another page.
+    private void SetPage(string uri)
+    {
+        var path = new Uri(uri).AbsolutePath.TrimEnd('/');
+        _onTimerPage = path.Equals("/timer-dashboard", StringComparison.OrdinalIgnoreCase);
+
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        _pageRoomId = parts.Length == 2 && parts[0].Equals("study-room", StringComparison.OrdinalIgnoreCase) ? parts[1] : null;
+    }
+
+    // True when the current page already shows this timer as a full card.
+    private bool ShownOnPage(StudyTimer timer) =>
+        _onTimerPage || (_pageRoomId is not null && timer.StudyRoomId == _pageRoomId);
+
+    private List<StudyTimer> VisibleActive => _active.Where(t => !ShownOnPage(t)).ToList();
+    private List<StudyTimer> VisibleFinished => _finished.Where(t => !ShownOnPage(t)).ToList();
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        SetPage(e.Location);
+        InvokeAsync(StateHasChanged);
+    }
+
+    // Twice a second: redraw the clocks and catch timers hitting zero.
+    // Every few seconds also re-read the database, to pick up timers started on the Timers page.
+    private async Task TickAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            if (++_ticks % 6 == 0)
+                await RefreshAsync();
+
+            {
+                var now = DateTime.UtcNow;
+                // Timers with a card on this page are finished (and announced) by that card.
+                foreach (var timer in _active.Where(t => t.HasRunOut(now) && !ShownOnPage(t)).ToList())
+                {
+                    _active.Remove(timer);
+                    // Counted once in the database even if several tabs see it finish,
+                    // but every open panel shows the alert.
+                    await Timers.TryFinishAsync(timer, now);
+                    await ShowFinishedAsync(timer);
+                }
+            }
+            StateHasChanged();
+        }
+        catch (Exception)
+        {
+            // Database not reachable right now; try again on the next tick.
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            var latest = await Timers.GetActiveAsync();
+
+            // A timer that ran out and was finished somewhere else (another tab, the Timers page)
+            // drops out of the list; still show its alert here.
+            var now = DateTime.UtcNow;
+            {
+                foreach (var gone in _active.Where(t => t.HasRunOut(now) && !ShownOnPage(t) && latest.All(l => l.Id != t.Id)).ToList())
+                    await ShowFinishedAsync(gone);
+            }
+
+            _active = latest;
+            _finished.RemoveAll(f => _active.Any(a => a.Id == f.Id));
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    private async Task ShowFinishedAsync(StudyTimer timer)
+    {
+        if (_finished.Any(f => f.Id == timer.Id)) return;
+        _finished.Add(timer);
+        _collapsed = false;
+        await Alerts.AlertAsync(timer.Title);
+    }
+
+    private async Task PauseAsync(StudyTimer timer)
+    {
+        timer.Pause(DateTime.UtcNow);
+        await Timers.SaveAsync(timer);
+    }
+
+    private async Task ResumeAsync(StudyTimer timer)
+    {
+        timer.Start(DateTime.UtcNow);
+        await Timers.SaveAsync(timer);
+    }
+
+    private async Task ResetAsync(StudyTimer timer)
+    {
+        timer.Reset();
+        _active.Remove(timer);
+        await Timers.SaveAsync(timer);
+    }
+
+    private async Task StartAgainAsync(StudyTimer timer)
+    {
+        _finished.Remove(timer);
+        timer.Start(DateTime.UtcNow);
+        await Timers.SaveAsync(timer);
+        _active.Add(timer);
+        if (_finished.Count == 0) await Alerts.StopFlashAsync();
+    }
+
+    private async Task DismissAsync(StudyTimer timer)
+    {
+        _finished.Remove(timer);
+        if (_finished.Count == 0) await Alerts.StopFlashAsync();
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        _tick?.Dispose();
+    }
+}

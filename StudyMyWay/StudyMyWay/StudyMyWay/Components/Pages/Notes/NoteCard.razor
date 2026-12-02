@@ -1,0 +1,73 @@
+﻿@* A note preview: title, its study room, the start of the text, and edit/delete buttons. *@
+@inject NoteService Notes
+
+<article class="note-card">
+    <a class="note-card-main" href="note/@Note.Id">
+        <h4 class="note-title">@Note.DisplayTitle</h4>
+        @if (!string.IsNullOrWhiteSpace(Note.Content))
+        {
+            <p class="note-preview">@Note.Preview()</p>
+        }
+    </a>
+
+    <div class="note-meta">
+        @if (RoomName is not null)
+        {
+            <a class="room-chip" href="study-room/@Note.StudyRoomId/notes"
+               style="--room-color: @StudyRoomColors.Safe(RoomColor)">@RoomName</a>
+        }
+        else if (ShowNoRoom)
+        {
+            <span class="due-chip">No room</span>
+        }
+        <span class="note-date">Edited @Note.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+    </div>
+
+    <div class="note-actions">
+        @if (_error is not null)
+        {
+            <span class="form-error">@_error</span>
+        }
+        @if (_confirmDelete)
+        {
+            <span>Delete this note?</span>
+            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
+            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+        }
+        else
+        {
+            <a class="btn btn-small" href="note/@Note.Id">Edit</a>
+            <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public StudyNote Note { get; set; } = default!;
+
+    // Shown as a chip so you can see which study room the note is in.
+    [Parameter] public string? RoomName { get; set; }
+    [Parameter] public string? RoomColor { get; set; }
+
+    // On the all-notes page, say "No room" for notes outside any room.
+    [Parameter] public bool ShowNoRoom { get; set; }
+
+    [Parameter] public EventCallback<StudyNote> OnDeleted { get; set; }
+
+    private bool _confirmDelete;
+    private string? _error;
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Notes.DeleteAsync(Note.Id);
+            await OnDeleted.InvokeAsync(Note);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete. Is MongoDB running?";
+            _confirmDelete = false;
+        }
+    }
+}

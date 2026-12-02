@@ -1,24 +1,144 @@
 ﻿@page "/progress-tracker-dashboard"
 @inject NavigationManager Nav
+@inject ProgressTrackerService Trackers
+@inject StudyRoomService Rooms
 @rendermode InteractiveServer
-@* add css *@
 
+<PageTitle>Progress Tracker</PageTitle>
 
 <main>
     <header class="title">
-        <h3>Progress Tracker Dashboard</h3>
+        <h3>Progress Tracker</h3>
+        <p class="subtitle">Track each assignment on its own: a goal, a to-do list and the time you put in.</p>
     </header>
 
-    <ul>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Back to Homepage</button></li>
+    <ul class="page-nav">
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
     </ul>
-    
 
-    <container>
-        <p>No trackers have been created yet</p>
-    </container>
+    <section class="panel">
+        <h4 class="panel-title">New tracker</h4>
+        <NewTrackerForm Rooms="_rooms" OnCreated="OnCreated" />
+    </section>
+
+    @if (_error is not null)
+    {
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_loading)
+    {
+        <p class="loading">Loading trackers…</p>
+    }
+    else if (_trackers.Count == 0)
+    {
+        <section class="empty-state">
+            <p>No trackers have been created yet. Add an assignment above to start tracking it.</p>
+        </section>
+    }
+    else
+    {
+        var inProgress = _trackers.Where(t => !t.IsComplete).ToList();
+        var done = _trackers.Where(t => t.IsComplete).ToList();
+
+        <div class="section-head">
+            <h4 class="section-title">In progress <span class="count">@inProgress.Count</span></h4>
+            <div class="section-actions">
+                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">Delete all trackers</button>
+            </div>
+        </div>
+        @if (inProgress.Count == 0)
+        {
+            <p class="hint">Everything is done. Nice work!</p>
+        }
+        <div class="tracker-list">
+            @foreach (var t in inProgress)
+            {
+                <TrackerCard @key="t.Id" Tracker="t" RoomName="@RoomName(t)" RoomColor="@RoomColor(t)"
+                             OnChanged="StateHasChanged" OnDeleted="OnDeleted" />
+            }
+        </div>
+
+        @if (done.Count > 0)
+        {
+            <h4 class="section-title">Completed <span class="count">@done.Count</span></h4>
+            <div class="tracker-list">
+                @foreach (var t in done)
+                {
+                    <TrackerCard @key="t.Id" Tracker="t" RoomName="@RoomName(t)" RoomColor="@RoomColor(t)"
+                                 OnChanged="StateHasChanged" OnDeleted="OnDeleted" />
+                }
+            </div>
+        }
+    }
 </main>
 
-@code {
+<ConfirmDeleteDialog Open="_confirmDeleteAll"
+                     Title="Delete all progress trackers?"
+                     Description="This permanently deletes every tracker, in every study room, with their to-do lists and time worked."
+                     ConfirmText="Delete all trackers"
+                     KeepText="Keep trackers"
+                     LoadSummary="CountTrackersAsync"
+                     OnConfirm="DeleteAllTrackersAsync"
+                     OnCancel="() => _confirmDeleteAll = false" />
 
+@code {
+    private List<AssignmentTracker> _trackers = new();
+    private List<StudyRoom> _rooms = new();
+    private Dictionary<string, StudyRoom> _roomsById = new();
+    private bool _loading = true;
+    private bool _confirmDeleteAll;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _rooms = await Rooms.GetAllAsync();
+            _roomsById = _rooms.ToDictionary(r => r.Id);
+            _trackers = await Trackers.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load trackers. Make sure MongoDB is running on localhost:27017.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private string? RoomName(AssignmentTracker t) =>
+        t.StudyRoomId is { } id && _roomsById.TryGetValue(id, out var room) ? room.Name : null;
+
+    private string? RoomColor(AssignmentTracker t) =>
+        t.StudyRoomId is { } id && _roomsById.TryGetValue(id, out var room) ? room.Color : null;
+
+    private void OnCreated(AssignmentTracker tracker)
+    {
+        _trackers.Add(tracker);
+        _trackers = ProgressTrackerService.Sort(_trackers);
+    }
+
+    private void OnDeleted(AssignmentTracker tracker) => _trackers.Remove(tracker);
+
+    private async Task<DeleteSummary> CountTrackersAsync()
+    {
+        var trackers = await Trackers.GetAllAsync();
+        return new DeleteSummary(new[]
+        {
+            new DeleteCount(trackers.Count, "tracker", "trackers"),
+            new DeleteCount(trackers.Count(t => !t.IsComplete), "in progress", "in progress"),
+            new DeleteCount(trackers.Count(t => t.IsComplete), "completed", "completed"),
+        });
+    }
+
+    private async Task DeleteAllTrackersAsync(bool _)
+    {
+        await Trackers.DeleteAllAsync();
+        _trackers.Clear();
+        _confirmDeleteAll = false;
+    }
 }

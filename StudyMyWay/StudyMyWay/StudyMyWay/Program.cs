@@ -1,5 +1,4 @@
 using StudyMyWay.Components;
-using MongoDB.Bson;
 using MongoDB.Driver;
 using StudyMyWay.Components.Pages.Service;
 
@@ -11,8 +10,20 @@ builder.Services.AddRazorComponents()
     .AddCircuitOptions(o => o.DetailedErrors = true)
     .AddInteractiveWebAssemblyComponents();
 
+// MongoDB: connection string and database name live in appsettings.json
+var mongoConnection = builder.Configuration.GetConnectionString("MongoDb") ?? "mongodb://localhost:27017";
+var mongoDatabaseName = builder.Configuration["MongoDb:Database"] ?? "studymyway";
+
+builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoConnection));
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongoDatabaseName));
+
 builder.Services.AddScoped<BrowserService>();
-//builder.Services.AddScoped<ProgressTrackerService>();
+builder.Services.AddScoped<ProgressTrackerService>();
+builder.Services.AddScoped<StudyRoomService>();
+builder.Services.AddScoped<NoteService>();
+builder.Services.AddScoped<TimerService>();
+builder.Services.AddScoped<TimerAlertService>();
+builder.Services.AddScoped<RoomFileService>();
 
 var app = builder.Build();
 
@@ -38,13 +49,30 @@ app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(StudyMyWay.Client._Imports).Assembly);
 
-var dbClient = new MongoDB.Driver.MongoClient("mongodb://localhost:27017");
-IMongoDatabase database = dbClient.GetDatabase("studymyway");
+// Open or download a study room file (bytes stored in MongoDB GridFS).
+// PDFs and .txt open in the browser; Word files (and ?download=true) download.
+app.MapGet("/files/{id}", async (string id, bool? download, RoomFileService files, HttpContext http) =>
+{
+    var file = await files.GetAsync(id);
+    if (file is null) return Results.NotFound();
 
-// Will focus on db use later on, just want to make sure it connects first
-var collection = database.GetCollection<BsonDocument>("StudyRooms");
+    Stream content;
+    try
+    {
+        content = await files.OpenContentAsync(file);
+    }
+    catch (MongoDB.Driver.GridFS.GridFSFileNotFoundException)
+    {
+        return Results.NotFound();
+    }
 
-//var filter = Builders<BsonDocument>.Filter.Eq("Study_Room_Name","Math" );
-//var doc = collection.Find(filter).FirstOrDefault();
-//Console.WriteLine(doc.ToString());
+    var disposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue(
+        file.OpensInBrowser && download != true ? "inline" : "attachment");
+    disposition.SetHttpFileName(file.DownloadName);
+    http.Response.Headers.ContentDisposition = disposition.ToString();
+    http.Response.Headers.XContentTypeOptions = "nosniff";
+
+    return Results.Stream(content, file.ContentType);
+});
+
 app.Run();

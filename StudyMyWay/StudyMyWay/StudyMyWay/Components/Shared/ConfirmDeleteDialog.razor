@@ -1,0 +1,146 @@
+﻿@* Warning popup for the "Delete all …" buttons. Works like the delete-room popup:
+   shows what will be removed, optionally asks whether to keep or delete notes,
+   and only deletes after the user clicks the confirm button. *@
+
+@if (Open)
+{
+    <div class="modal-backdrop" @onclick="KeepAsync"></div>
+    <div class="modal" role="alertdialog" aria-modal="true"
+         aria-labelledby="confirm-delete-title" aria-describedby="confirm-delete-desc"
+         @onkeydown="OnKeyDown">
+        <h4 id="confirm-delete-title" class="modal-title">@Title</h4>
+
+        @if (_summary is null && _error is null)
+        {
+            <p class="loading">Checking what will be deleted…</p>
+        }
+        else if (_summary is not null)
+        {
+            <p id="confirm-delete-desc">@Description This can't be undone.</p>
+
+            <ul class="delete-list">
+                @foreach (var item in _summary.Items)
+                {
+                    <li><strong>@item.Count</strong> @item.Label</li>
+                }
+            </ul>
+
+            @if (_summary.Notes > 0)
+            {
+                <fieldset class="notes-choice">
+                    <legend>@(_summary.Notes == 1 ? "There is 1 note" : $"There are {_summary.Notes} notes") in these rooms. What should happen to @(_summary.Notes == 1 ? "it" : "them")?</legend>
+                    <div class="choice-buttons" role="group">
+                        <button type="button" class="choice @(_deleteNotes ? "" : "is-selected")" aria-pressed="@(_deleteNotes ? "false" : "true")"
+                                @onclick="() => _deleteNotes = false">
+                            <strong>Keep notes</strong>
+                            <span>They stay under Notes as "No room"</span>
+                        </button>
+                        <button type="button" class="choice @(_deleteNotes ? "is-selected is-danger" : "")" aria-pressed="@(_deleteNotes ? "true" : "false")"
+                                @onclick="() => _deleteNotes = true">
+                            <strong>Delete notes</strong>
+                            <span>Removed with the rooms</span>
+                        </button>
+                    </div>
+                </fieldset>
+            }
+        }
+
+        @if (_error is not null)
+        {
+            <p class="form-error">@_error</p>
+        }
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-quiet" @ref="_keepButton" @onclick="KeepAsync" disabled="@_deleting">@KeepText</button>
+            <button type="button" class="btn btn-danger" @onclick="ConfirmAsync" disabled="@(_deleting || _summary is null)">
+                @(_deleting ? "Deleting…" : ConfirmText)
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public string Title { get; set; } = "Delete everything?";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string ConfirmText { get; set; } = "Delete all";
+    [Parameter] public string KeepText { get; set; } = "Keep them";
+
+    // Counts what would be deleted; called each time the popup opens.
+    [Parameter, EditorRequired] public Func<Task<DeleteSummary>> LoadSummary { get; set; } = default!;
+
+    // Does the deleting. The bool says whether the user chose "Delete notes".
+    [Parameter, EditorRequired] public EventCallback<bool> OnConfirm { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private DeleteSummary? _summary;
+    private bool _deleteNotes;
+    private bool _deleting;
+    private string? _error;
+    private bool _wasOpen;
+    private bool _focusKeep;
+    private ElementReference _keepButton;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var justOpened = Open && !_wasOpen;
+        _wasOpen = Open;
+        if (!justOpened) return;
+
+        // Opening: start from the safe choices and count again.
+        _summary = null;
+        _deleteNotes = false;
+        _deleting = false;
+        _error = null;
+        _focusKeep = true;
+        try
+        {
+            _summary = await LoadSummary();
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't check what would be deleted. Is MongoDB running?";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Put keyboard focus on the safe button when the popup opens.
+        if (_focusKeep && Open)
+        {
+            _focusKeep = false;
+            try { await _keepButton.FocusAsync(); } catch (Exception) { }
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await KeepAsync();
+    }
+
+    private async Task KeepAsync()
+    {
+        if (_deleting) return;
+        await OnCancel.InvokeAsync();
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (_deleting || _summary is null) return;
+        _deleting = true;
+        _error = null;
+        try
+        {
+            await OnConfirm.InvokeAsync(_deleteNotes);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete everything. Is MongoDB running?";
+        }
+        finally
+        {
+            _deleting = false;
+        }
+    }
+}

@@ -1,0 +1,186 @@
+﻿@* One study room file: open, download, edit (rename / move / replace with a new version), delete. *@
+@inject RoomFileService Files
+
+<article class="file-card @(_editing ? "is-editing" : "")">
+    <span class="file-badge file-@File.Extension.TrimStart('.')" aria-hidden="true">@File.TypeLabel</span>
+
+    @if (_editing)
+    {
+        <form class="file-edit" @onsubmit="SaveEditAsync">
+            <div class="field">
+                <label for="file-title-@File.Id">Title</label>
+                <input id="file-title-@File.Id" maxlength="120" @bind="_title" @bind:event="oninput" />
+            </div>
+            <div class="field">
+                <label for="file-room-@File.Id">Study room</label>
+                <select id="file-room-@File.Id" @bind="_roomId">
+                    @foreach (var room in Rooms)
+                    {
+                        <option value="@room.Id">@room.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field field-wide">
+                <label for="file-replace-@File.Id">Replace with a new version (optional)</label>
+                <InputFile id="@($"file-replace-{File.Id}")" accept="@RoomFile.AcceptAttribute" OnChange="PickReplacement" />
+                @if (_replacement is not null)
+                {
+                    <span class="hint">Will replace "@File.OriginalFileName" with "@_replacement.Name" (@RoomFile.FormatSize(_replacement.Size)) when you save.</span>
+                }
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-small" disabled="@(!CanSave)">@(_saving ? "Saving…" : "Save")</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="CancelEdit" disabled="@_saving">Cancel</button>
+                @if (_error is not null)
+                {
+                    <span class="form-error">@_error</span>
+                }
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="file-main">
+            @if (File.OpensInBrowser)
+            {
+                <a class="file-title" href="files/@File.Id" target="_blank" rel="noopener">@File.Title</a>
+            }
+            else
+            {
+                <a class="file-title" href="files/@File.Id" download="@File.DownloadName" data-enhance-nav="false">@File.Title</a>
+            }
+            <span class="file-meta">
+                @File.OriginalFileName · @RoomFile.FormatSize(File.SizeBytes) · updated @File.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")
+            </span>
+            @if (_saved)
+            {
+                <span class="saved">Saved</span>
+            }
+        </div>
+
+        <div class="file-actions">
+            @if (_confirmDelete)
+            {
+                <span>Delete this file?</span>
+                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+            }
+            else
+            {
+                @if (File.OpensInBrowser)
+                {
+                    <a class="btn btn-small" href="files/@File.Id" target="_blank" rel="noopener">Open</a>
+                }
+                <a class="btn btn-small btn-quiet" href="files/@File.Id?download=true" download="@File.DownloadName" data-enhance-nav="false">Download</a>
+                <button type="button" class="btn-link" @onclick="BeginEdit">Edit</button>
+                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+            }
+            @if (_error is not null)
+            {
+                <span class="form-error">@_error</span>
+            }
+        </div>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public RoomFile File { get; set; } = default!;
+    [Parameter] public IReadOnlyList<StudyRoom> Rooms { get; set; } = Array.Empty<StudyRoom>();
+    [Parameter] public EventCallback<RoomFile> OnDeleted { get; set; }
+    [Parameter] public EventCallback<RoomFile> OnMoved { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool _editing;
+    private bool _saving;
+    private bool _saved;
+    private bool _confirmDelete;
+    private string? _error;
+
+    private string _title = "";
+    private string _roomId = "";
+    private IBrowserFile? _replacement;
+
+    private bool CanSave => !_saving && !string.IsNullOrWhiteSpace(_title) &&
+        (_title.Trim() != File.Title || _roomId != File.StudyRoomId || _replacement is not null);
+
+    private void BeginEdit()
+    {
+        _title = File.Title;
+        _roomId = File.StudyRoomId;
+        _replacement = null;
+        _error = null;
+        _saved = false;
+        _editing = true;
+    }
+
+    private void CancelEdit()
+    {
+        _editing = false;
+        _replacement = null;
+        _error = null;
+    }
+
+    private void PickReplacement(InputFileChangeEventArgs e)
+    {
+        _error = RoomFileService.CheckFile(e.File.Name, e.File.Size);
+        _replacement = _error is null ? e.File : null;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        if (!CanSave) return;
+        _saving = true;
+        _error = null;
+        var before = (File.Title, File.StudyRoomId);
+        var moved = _roomId != File.StudyRoomId;
+        try
+        {
+            File.Title = _title.Trim();
+            File.StudyRoomId = _roomId;
+
+            if (_replacement is not null)
+            {
+                await using var stream = _replacement.OpenReadStream(RoomFile.MaxSizeBytes);
+                await Files.ReplaceContentAsync(File, _replacement.Name, stream);
+            }
+            else
+            {
+                await Files.SaveAsync(File);
+            }
+
+            _editing = false;
+            _replacement = null;
+            _saved = true;
+            if (moved) await OnMoved.InvokeAsync(File);
+            else await OnChanged.InvokeAsync();
+        }
+        catch (InvalidDataException ex)
+        {
+            (File.Title, File.StudyRoomId) = before;
+            _error = ex.Message;
+        }
+        catch (Exception)
+        {
+            (File.Title, File.StudyRoomId) = before;
+            _error = "Couldn't save. Is MongoDB running?";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Files.DeleteAsync(File);
+            await OnDeleted.InvokeAsync(File);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete. Is MongoDB running?";
+            _confirmDelete = false;
+        }
+    }
+}

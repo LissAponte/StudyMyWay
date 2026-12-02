@@ -1,0 +1,145 @@
+﻿@* The Files section of a study room: upload, list, and per-file open/download/edit/delete. *@
+@inject RoomFileService Files
+
+<div class="section-head">
+    <h4 class="section-title">Files <span class="count">@_files.Count</span></h4>
+</div>
+
+<section class="panel file-upload">
+    <div class="upload-drop @(_uploading ? "is-busy" : "")">
+        <InputFile id="@($"upload-{RoomId}")" class="upload-input" multiple accept="@RoomFile.AcceptAttribute"
+                   OnChange="UploadAsync" disabled="@_uploading" aria-describedby="@($"upload-help-{RoomId}")" />
+        <span class="upload-icon" aria-hidden="true">📄</span>
+        @if (_uploading)
+        {
+            <strong>Uploading @_uploadProgress…</strong>
+        }
+        else
+        {
+            <strong>Choose files or drag them here</strong>
+        }
+        <span id="@($"upload-help-{RoomId}")" class="hint">PDF, Word (.doc, .docx) or .txt · up to @RoomFile.FormatSize(RoomFile.MaxSizeBytes) each · @MaxFilesAtOnce at a time</span>
+    </div>
+
+    @if (_messages.Count > 0)
+    {
+        <ul class="upload-messages" role="status">
+            @foreach (var (text, isError) in _messages)
+            {
+                <li class="@(isError ? "form-error" : "saved")">@text</li>
+            }
+        </ul>
+    }
+</section>
+
+@if (_loadError is not null)
+{
+    <p class="form-error panel">@_loadError</p>
+}
+else if (_files.Count == 0)
+{
+    <section class="empty-state">
+        <p>No files in this room yet.</p>
+    </section>
+}
+else
+{
+    <div class="file-list">
+        @foreach (var file in _files)
+        {
+            <FileCard @key="file.Id" File="file" Rooms="Rooms" OnDeleted="OnFileGone" OnMoved="OnFileGone" OnChanged="Changed" />
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string RoomId { get; set; } = "";
+    [Parameter] public IReadOnlyList<StudyRoom> Rooms { get; set; } = Array.Empty<StudyRoom>();
+    [Parameter] public EventCallback<int> OnCountChanged { get; set; }
+
+    private const int MaxFilesAtOnce = 10;
+
+    private List<RoomFile> _files = new();
+    private string? _loadError;
+    private bool _uploading;
+    private string _uploadProgress = "";
+    private readonly List<(string Text, bool IsError)> _messages = new();
+    private string? _loadedRoomId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedRoomId == RoomId) return;
+        _loadedRoomId = RoomId;
+        try
+        {
+            _loadError = null;
+            _files = await Files.GetForRoomAsync(RoomId);
+            await OnCountChanged.InvokeAsync(_files.Count);
+        }
+        catch (Exception)
+        {
+            _loadError = "Couldn't load files. Make sure MongoDB is running on localhost:27017.";
+        }
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        _messages.Clear();
+
+        IReadOnlyList<IBrowserFile> picked;
+        try
+        {
+            picked = e.GetMultipleFiles(MaxFilesAtOnce);
+        }
+        catch (InvalidOperationException)
+        {
+            _messages.Add(($"You can upload up to {MaxFilesAtOnce} files at a time.", true));
+            return;
+        }
+
+        _uploading = true;
+        var done = 0;
+        for (var i = 0; i < picked.Count; i++)
+        {
+            var browserFile = picked[i];
+            _uploadProgress = picked.Count == 1 ? browserFile.Name : $"{i + 1} of {picked.Count}";
+            StateHasChanged();
+
+            var problem = RoomFileService.CheckFile(browserFile.Name, browserFile.Size);
+            if (problem is not null)
+            {
+                _messages.Add((problem, true));
+                continue;
+            }
+
+            try
+            {
+                await using var stream = browserFile.OpenReadStream(RoomFile.MaxSizeBytes);
+                var saved = await Files.UploadAsync(RoomId, browserFile.Name, stream);
+                _files.Insert(0, saved);
+                done++;
+            }
+            catch (InvalidDataException ex)
+            {
+                _messages.Add(($"{browserFile.Name}: {ex.Message}", true));
+            }
+            catch (Exception)
+            {
+                _messages.Add(($"Couldn't upload \"{browserFile.Name}\". Is MongoDB running?", true));
+            }
+        }
+
+        if (done > 0)
+            _messages.Insert(0, (done == 1 ? "1 file uploaded." : $"{done} files uploaded.", false));
+        _uploading = false;
+        await Changed();
+    }
+
+    private async Task OnFileGone(RoomFile file)
+    {
+        _files.RemoveAll(f => f.Id == file.Id);
+        await Changed();
+    }
+
+    private Task Changed() => OnCountChanged.InvokeAsync(_files.Count);
+}

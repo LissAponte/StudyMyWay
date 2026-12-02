@@ -1,2 +1,2 @@
 wwwroot\app.css
-wwwroot\js\Browser.js
+wwwroot\js\timer-alert.js

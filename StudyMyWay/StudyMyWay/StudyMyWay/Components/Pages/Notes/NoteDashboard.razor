@@ -1,18 +1,20 @@
 ﻿@page "/note-dashboard"
 @inject NavigationManager Nav
+@inject NoteService Notes
+@inject StudyRoomService Rooms
 @rendermode InteractiveServer
-@* add css *@
 
-
+<PageTitle>Notes</PageTitle>
 
 <main>
 
     <header class="title">
-        <h3>NoteDashboard</h3>
+        <h3>Notes</h3>
+        <p class="subtitle">All your notes in one place. Each note shows the study room it belongs to.</p>
     </header>
 
-    <ul>
-        <li>  <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
+    <ul class="page-nav">
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
         <li>
             <a class="btn btn-primary"
                href="https://www.google.com" target="_blank" rel="noopener noreferrer"
@@ -20,17 +22,132 @@
                 if (w) { w.opener = null; return false; }
                 return true;">Browser</a>
         </li>
-
-        <li>  <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
-        <li> <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
-        <li> <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
     </ul>
 
-    <container>
-        <p>No notes have been created yet</p>
-    </container>
+    @if (_error is not null)
+    {
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_loading)
+    {
+        <p class="loading">Loading notes…</p>
+    }
+    else
+    {
+        <section class="panel note-toolbar">
+            <div class="field">
+                <label for="note-room-filter">Study room</label>
+                <select id="note-room-filter" @bind="_roomFilter">
+                    <option value="@AllRooms">All rooms</option>
+                    <option value="@NoRoom">Not in a room</option>
+                    @foreach (var room in _rooms)
+                    {
+                        <option value="@room.Id">@room.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="note-search">Search</label>
+                <input id="note-search" type="search" placeholder="Search titles and text…"
+                       @bind="_search" @bind:event="oninput" />
+            </div>
+            <button class="btn btn-primary" @onclick="NewNote">New note</button>
+        </section>
+
+        var shown = FilteredNotes();
+
+        @if (_notes.Count == 0)
+        {
+            <section class="empty-state">
+                <p>No notes have been created yet.</p>
+                <button class="btn btn-primary" @onclick="NewNote">Write your first note</button>
+            </section>
+        }
+        else if (shown.Count == 0)
+        {
+            <section class="empty-state">
+                <p>No notes match. Try another room or search.</p>
+            </section>
+        }
+        else
+        {
+            <h4 class="section-title">
+                @(_roomFilter == AllRooms ? "All notes" : _roomFilter == NoRoom ? "Not in a room" : RoomFor(_roomFilter)?.Name)
+                <span class="count">@shown.Count</span>
+            </h4>
+            <div class="note-grid">
+                @foreach (var note in shown)
+                {
+                    var room = RoomFor(note.StudyRoomId);
+                    <NoteCard @key="note.Id" Note="note" RoomName="@room?.Name" RoomColor="@room?.Color"
+                              ShowNoRoom="true" OnDeleted="OnDeleted" />
+                }
+            </div>
+        }
+    }
 </main>
 
 @code {
+    private const string AllRooms = "all";
+    private const string NoRoom = "none";
 
+    private List<StudyNote> _notes = new();
+    private List<StudyRoom> _rooms = new();
+    private Dictionary<string, StudyRoom> _roomsById = new();
+    private bool _loading = true;
+    private string? _error;
+
+    private string _roomFilter = AllRooms;
+    private string _search = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _rooms = await Rooms.GetAllAsync();
+            _roomsById = _rooms.ToDictionary(r => r.Id);
+            _notes = await Notes.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load notes. Make sure MongoDB is running on localhost:27017.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private StudyRoom? RoomFor(string? roomId) =>
+        roomId is not null && _roomsById.TryGetValue(roomId, out var room) ? room : null;
+
+    private List<StudyNote> FilteredNotes()
+    {
+        IEnumerable<StudyNote> notes = _notes;
+
+        if (_roomFilter == NoRoom)
+            notes = notes.Where(n => RoomFor(n.StudyRoomId) is null);
+        else if (_roomFilter != AllRooms)
+            notes = notes.Where(n => n.StudyRoomId == _roomFilter);
+
+        var search = _search.Trim();
+        if (search.Length > 0)
+            notes = notes.Where(n =>
+                n.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                n.Content.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+        return notes.ToList();
+    }
+
+    // Start the new note in the room being filtered on, if there is one.
+    private void NewNote()
+    {
+        var url = RoomFor(_roomFilter) is { } room ? $"/note/new?room={room.Id}" : "/note/new";
+        Nav.NavigateTo(url);
+    }
+
+    private void OnDeleted(StudyNote note) => _notes.Remove(note);
 }

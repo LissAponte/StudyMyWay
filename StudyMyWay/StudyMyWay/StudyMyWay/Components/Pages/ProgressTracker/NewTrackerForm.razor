@@ -1,0 +1,89 @@
+﻿@* Form for adding a tracker. Pass Rooms to let the user pick a room, or FixedRoomId to always use one room. *@
+@inject ProgressTrackerService Trackers
+
+<form class="form-grid" @onsubmit="AddAsync">
+    <div class="field field-wide">
+        <label for="tracker-title">Assignment or task</label>
+        <input id="tracker-title" maxlength="80" placeholder="e.g. Chapter 4 problem set"
+               @bind="_title" @bind:event="oninput" />
+    </div>
+
+    @if (FixedRoomId is null)
+    {
+        <div class="field">
+            <label for="tracker-room">Study room</label>
+            <select id="tracker-room" @bind="_roomId">
+                <option value="">No room</option>
+                @foreach (var room in Rooms)
+                {
+                    <option value="@room.Id">@room.Name</option>
+                }
+            </select>
+        </div>
+    }
+
+    <div class="field">
+        <label for="tracker-due">Due date (optional)</label>
+        <input id="tracker-due" type="date" @bind="_due" />
+    </div>
+
+    <div class="field field-wide">
+        <label for="tracker-goal">Goal (optional)</label>
+        <input id="tracker-goal" maxlength="140" placeholder="e.g. Finish odd problems and check answers"
+               @bind="_goal" />
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(_title) || _saving)">Add tracker</button>
+        @if (_error is not null)
+        {
+            <span class="form-error">@_error</span>
+        }
+    </div>
+</form>
+
+@code {
+    [Parameter] public IReadOnlyList<StudyRoom> Rooms { get; set; } = Array.Empty<StudyRoom>();
+    [Parameter] public string? FixedRoomId { get; set; }
+    [Parameter] public EventCallback<AssignmentTracker> OnCreated { get; set; }
+
+    private string _title = "";
+    private string _roomId = "";
+    private DateTime? _due;
+    private string? _goal;
+    private bool _saving;
+    private string? _error;
+
+    private async Task AddAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_title) || _saving) return;
+
+        var roomId = FixedRoomId ?? (_roomId == "" ? null : _roomId);
+        var tracker = new AssignmentTracker
+        {
+            Title = _title.Trim(),
+            StudyRoomId = roomId,
+            DueDate = _due?.Date,
+            Goal = string.IsNullOrWhiteSpace(_goal) ? null : _goal.Trim(),
+        };
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            await Trackers.CreateAsync(tracker);
+            _title = "";
+            _due = null;
+            _goal = null;
+            await OnCreated.InvokeAsync(tracker);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't save the tracker. Is MongoDB running?";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

@@ -1,11 +1,88 @@
-﻿@page "/note/{studyRoomName}"
+﻿@page "/study-room/{RoomId}/notes"
 @inject NavigationManager Nav
+@inject NoteService Notes
+@inject StudyRoomService Rooms
 @rendermode InteractiveServer
-@* add css *@
 
+<PageTitle>@(_room is null ? "Room Notes" : $"{_room.Name} notes")</PageTitle>
 
-<h3>NotePerStudyRoom</h3>
+<main>
+    @if (_error is not null)
+    {
+        <header class="title"><h3>Room notes</h3></header>
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_loading)
+    {
+        <p class="loading">Loading notes…</p>
+    }
+    else if (_room is null)
+    {
+        <header class="title"><h3>Room not found</h3></header>
+        <section class="empty-state">
+            <p>This study room doesn't exist or was deleted.</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>All notes</button>
+        </section>
+    }
+    else
+    {
+        <header class="title room-header" style="--room-color: @StudyRoomColors.Safe(_room.Color)">
+            <span class="room-swatch" aria-hidden="true"></span>
+            <h3>@_room.Name notes</h3>
+        </header>
+
+        <ul class="page-nav">
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/study-room/{_room.Id}")'>Back to room</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>All notes</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/note/new?room={_room.Id}")'>New note in @_room.Name</button></li>
+        </ul>
+
+        @if (_notes.Count == 0)
+        {
+            <section class="empty-state">
+                <p>No notes have been created for this room yet.</p>
+            </section>
+        }
+        else
+        {
+            <h4 class="section-title">Notes <span class="count">@_notes.Count</span></h4>
+            <div class="note-grid">
+                @foreach (var note in _notes)
+                {
+                    <NoteCard @key="note.Id" Note="note" RoomName="@_room.Name" RoomColor="@_room.Color"
+                              OnDeleted="OnDeleted" />
+                }
+            </div>
+        }
+    }
+</main>
 
 @code {
+    [Parameter] public string RoomId { get; set; } = "";
 
+    private StudyRoom? _room;
+    private List<StudyNote> _notes = new();
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            _room = await Rooms.GetAsync(RoomId);
+            _notes = _room is null ? new() : await Notes.GetForRoomAsync(_room.Id);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load notes. Make sure MongoDB is running on localhost:27017.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OnDeleted(StudyNote note) => _notes.Remove(note);
 }

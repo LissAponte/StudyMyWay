@@ -1,0 +1,149 @@
+﻿@* Warning popup before a study room is deleted. Shows what will be removed, lets the user
+   choose whether to delete or keep the room's notes, then "Delete room" or "Keep study room". *@
+@inject StudyRoomService Rooms
+
+@if (Room is not null)
+{
+    <div class="modal-backdrop" @onclick="KeepAsync"></div>
+    <div class="modal" role="alertdialog" aria-modal="true"
+         aria-labelledby="delete-room-title" aria-describedby="delete-room-desc"
+         @onkeydown="OnKeyDown">
+        <h4 id="delete-room-title" class="modal-title">Delete "@Room.Name"?</h4>
+
+        @if (_contents is null && _error is null)
+        {
+            <p class="loading">Checking what's in this room…</p>
+        }
+        else if (_contents is not null)
+        {
+            <p id="delete-room-desc">
+                This permanently deletes the study room@(_contents.IsEmpty ? "." : " and everything below. This can't be undone.")
+            </p>
+
+            @if (!_contents.IsEmpty)
+            {
+                <ul class="delete-list">
+                    <li><strong>@_contents.Files</strong> @Plural(_contents.Files, "file", "files")</li>
+                    <li><strong>@_contents.Trackers</strong> @Plural(_contents.Trackers, "tracker", "trackers")</li>
+                    <li><strong>@_contents.Timers</strong> @Plural(_contents.Timers, "timer", "timers")</li>
+                </ul>
+            }
+
+            @if (_contents.Notes > 0)
+            {
+                <fieldset class="notes-choice">
+                    <legend>This room has @_contents.Notes @Plural(_contents.Notes, "note", "notes"). What should happen to @(_contents.Notes == 1 ? "it" : "them")?</legend>
+                    <div class="choice-buttons" role="group">
+                        <button type="button" class="choice @(_deleteNotes ? "" : "is-selected")" aria-pressed="@(_deleteNotes ? "false" : "true")"
+                                @onclick="() => _deleteNotes = false">
+                            <strong>Keep notes</strong>
+                            <span>They stay under Notes as "No room"</span>
+                        </button>
+                        <button type="button" class="choice @(_deleteNotes ? "is-selected is-danger" : "")" aria-pressed="@(_deleteNotes ? "true" : "false")"
+                                @onclick="() => _deleteNotes = true">
+                            <strong>Delete notes</strong>
+                            <span>Removed with the room</span>
+                        </button>
+                    </div>
+                </fieldset>
+            }
+        }
+
+        @if (_error is not null)
+        {
+            <p class="form-error">@_error</p>
+        }
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-quiet" @ref="_keepButton" @onclick="KeepAsync" disabled="@_deleting">Keep study room</button>
+            <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@(_deleting || _contents is null)">
+                @(_deleting ? "Deleting…" : "Delete room")
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    // Set to a room to open the popup; null hides it.
+    [Parameter] public StudyRoom? Room { get; set; }
+    [Parameter] public EventCallback<StudyRoom> OnDeleted { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private RoomContents? _contents;
+    private bool _deleteNotes;
+    private bool _deleting;
+    private string? _error;
+    private string? _openFor;
+    private bool _focusKeep;
+    private ElementReference _keepButton;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Room is null)
+        {
+            _openFor = null;
+            return;
+        }
+        if (_openFor == Room.Id) return;
+
+        // Opening for a room: start from the safe choices.
+        _openFor = Room.Id;
+        _contents = null;
+        _deleteNotes = false;
+        _deleting = false;
+        _error = null;
+        _focusKeep = true;
+        try
+        {
+            _contents = await Rooms.GetContentsAsync(Room.Id);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't check this room. Is MongoDB running?";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Put keyboard focus on the safe button when the popup opens.
+        if (_focusKeep && Room is not null)
+        {
+            _focusKeep = false;
+            try { await _keepButton.FocusAsync(); } catch (Exception) { }
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await KeepAsync();
+    }
+
+    private async Task KeepAsync()
+    {
+        if (_deleting) return;
+        await OnCancel.InvokeAsync();
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (Room is null || _deleting) return;
+        _deleting = true;
+        _error = null;
+        try
+        {
+            var room = Room;
+            await Rooms.DeleteAsync(room.Id, _deleteNotes);
+            await OnDeleted.InvokeAsync(room);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete the room. Is MongoDB running?";
+        }
+        finally
+        {
+            _deleting = false;
+        }
+    }
+
+    private static string Plural(int n, string one, string many) => n == 1 ? one : many;
+}

@@ -1,22 +1,29 @@
 ﻿@page "/registerAcc"
 @inject NavigationManager Nav
 @rendermode InteractiveServer
-@* add css *@
 
-<div name="main">
-    <container name="1">
+<main class="auth-page">
+    <section class="panel auth-card">
         <h3>Please register here!</h3>
-        
-        <textarea name="username" placeholder="Username..."></textarea>
-        <textarea name="email" placeholder="Email..."></textarea>
-        <textarea name="password" placeholder="Password..."></textarea>
-        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/initial-register")'>Register</button>"
 
+        <div class="field">
+            <label for="register-user">Username</label>
+            <input id="register-user" name="username" autocomplete="username" placeholder="Username..." />
+        </div>
+        <div class="field">
+            <label for="register-email">Email</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" placeholder="Email..." />
+        </div>
+        <div class="field">
+            <label for="register-password">Password</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Password..." />
+        </div>
+        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/initial-register")'>Register</button>
 
         <p>If you already have an account go to Login instead!</p>
-        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/loginAcc")'>Login</button>
-    </container>
-    </div>
+        <button class="btn btn-quiet" @onclick='() => Nav.NavigateTo("/loginAcc")'>Login</button>
+    </section>
+</main>
 
 @code {
     //code logic for auth will be handled in week 8 or 9

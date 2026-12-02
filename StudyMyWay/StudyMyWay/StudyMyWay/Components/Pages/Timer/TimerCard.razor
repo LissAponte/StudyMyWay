@@ -1,0 +1,253 @@
+﻿@* One saved timer: countdown, start/pause/reset, and edit/delete. Every change is saved to MongoDB. *@
+@implements IDisposable
+@inject TimerService Timers
+@inject TimerAlertService Alerts
+
+<article class="timer-card @StateClass">
+    @if (_editing)
+    {
+        <form class="timer-edit" @onsubmit="SaveEditAsync">
+            <div class="field">
+                <label for="edit-title-@Timer.Id">Title</label>
+                <input id="edit-title-@Timer.Id" maxlength="60" @bind="_editTitle" @bind:event="oninput" />
+            </div>
+            <div class="field">
+                <label for="edit-minutes-@Timer.Id">Length (minutes)</label>
+                <input id="edit-minutes-@Timer.Id" type="number" min="1" max="600" @bind="_editMinutes" @bind:event="oninput" />
+            </div>
+            <div class="field">
+                <label for="edit-room-@Timer.Id">Study room</label>
+                <select id="edit-room-@Timer.Id" @bind="_editRoomId">
+                    <option value="">No room</option>
+                    @foreach (var room in Rooms)
+                    {
+                        <option value="@room.Id">@room.Name</option>
+                    }
+                </select>
+            </div>
+            @if (Timer.IsRunning || Timer.IsPaused)
+            {
+                <p class="hint">Changing the length resets this timer.</p>
+            }
+            <div class="timer-actions">
+                <button type="submit" class="btn btn-small" disabled="@(!EditIsValid)">Save</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _editing = false">Cancel</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="timer-head">
+            <h4 class="timer-title">@Timer.Title</h4>
+            <span class="timer-length">@StudyTimer.FormatLength(Timer.DurationSeconds)</span>
+        </div>
+        @if (ShowRoom && RoomFor(Timer.StudyRoomId) is { } room)
+        {
+            <a class="room-chip timer-room" href="study-room/@room.Id" style="--room-color: @StudyRoomColors.Safe(room.Color)">@room.Name</a>
+        }
+
+        <div class="timer-clock" role="timer" aria-live="off">@StudyTimer.FormatClock(Timer.Remaining(DateTime.UtcNow))</div>
+
+        <div class="tracker-bar" aria-hidden="true">
+            <div class="tracker-bar-fill" style="width:@(Timer.PercentElapsed(DateTime.UtcNow))%"></div>
+        </div>
+
+        <p class="timer-status" aria-live="polite">@StatusText</p>
+
+        <div class="timer-actions">
+            @if (Timer.IsRunning)
+            {
+                <button type="button" class="btn btn-small" @onclick="PauseAsync">Pause</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-small" @onclick="StartAsync">@(Timer.IsPaused ? "Resume" : "Start")</button>
+            }
+            @if (Timer.IsRunning || Timer.IsPaused)
+            {
+                <button type="button" class="btn btn-small btn-quiet" @onclick="ResetAsync">Reset</button>
+            }
+        </div>
+
+        <div class="timer-footer">
+            @if (_error is not null)
+            {
+                <span class="form-error">@_error</span>
+            }
+            @if (_confirmDelete)
+            {
+                <span>Delete this timer?</span>
+                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+            }
+            else
+            {
+                <button type="button" class="btn-link" @onclick="BeginEdit">Edit</button>
+                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+            }
+        </div>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public StudyTimer Timer { get; set; } = default!;
+    [Parameter] public EventCallback<StudyTimer> OnDeleted { get; set; }
+
+    // All study rooms, for the room picker and the room tag.
+    [Parameter] public IReadOnlyList<StudyRoom> Rooms { get; set; } = Array.Empty<StudyRoom>();
+
+    // Hide the room tag (e.g. on that room's own page).
+    [Parameter] public bool ShowRoom { get; set; } = true;
+
+    // Called after the timer is edited (title, length or room changed).
+    [Parameter] public EventCallback<StudyTimer> OnEdited { get; set; }
+
+    private System.Threading.Timer? _tick;
+    private bool _justFinished;
+    private bool _confirmDelete;
+    private string? _error;
+
+    private bool _editing;
+    private string _editTitle = "";
+    private string _editRoomId = "";
+    private int _editMinutes;
+
+    private string StateClass =>
+        Timer.IsRunning ? "is-running" : Timer.IsPaused ? "is-paused" : _justFinished ? "is-finished" : "";
+
+    private string StatusText
+    {
+        get
+        {
+            if (Timer.IsRunning) return "Running";
+            if (Timer.IsPaused) return "Paused";
+            if (_justFinished) return "Time's up!";
+            var used = Timer.TimesCompleted == 1 ? "Used once" : $"Used {Timer.TimesCompleted} times";
+            return Timer.LastFinishedAt is { } last
+                ? $"{used} · last finished {last.ToLocalTime():MMM d, h:mm tt}"
+                : "Ready";
+        }
+    }
+
+    private bool EditIsValid => !string.IsNullOrWhiteSpace(_editTitle) && _editMinutes is >= 1 and <= 600;
+
+    protected override void OnParametersSet() => UpdateTicker();
+
+    // Re-draw once a second while running; mark the timer finished when it hits zero.
+    private void UpdateTicker()
+    {
+        if (Timer.IsRunning && _tick is null)
+            _tick = new System.Threading.Timer(_ => InvokeAsync(TickAsync), null, 250, 250);
+        else if (!Timer.IsRunning && _tick is not null)
+        {
+            _tick.Dispose();
+            _tick = null;
+        }
+    }
+
+    private async Task TickAsync()
+    {
+        if (Timer.HasRunOut(DateTime.UtcNow))
+        {
+            _justFinished = true;
+            try
+            {
+                // Counted once even if the floating panel in another tab also sees it finish.
+                await Timers.TryFinishAsync(Timer, DateTime.UtcNow);
+                await Alerts.AlertAsync(Timer.Title);
+            }
+            catch (Exception)
+            {
+                _error = "Couldn't save. Is MongoDB running?";
+            }
+            UpdateTicker();
+        }
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            _error = null;
+            await Timers.SaveAsync(Timer);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't save. Is MongoDB running?";
+        }
+    }
+
+    private async Task StartAsync()
+    {
+        if (_justFinished) await Alerts.StopFlashAsync();
+        _justFinished = false;
+        Timer.Start(DateTime.UtcNow);
+        UpdateTicker();
+        await SaveAsync();
+    }
+
+    private async Task PauseAsync()
+    {
+        Timer.Pause(DateTime.UtcNow);
+        UpdateTicker();
+        await SaveAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        if (_justFinished) await Alerts.StopFlashAsync();
+        _justFinished = false;
+        Timer.Reset();
+        UpdateTicker();
+        await SaveAsync();
+    }
+
+    private void BeginEdit()
+    {
+        _editTitle = Timer.Title;
+        _editMinutes = Math.Max(1, (int)Math.Round(Timer.DurationSeconds / 60.0));
+        _editRoomId = Timer.StudyRoomId ?? "";
+        _confirmDelete = false;
+        _editing = true;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        if (!EditIsValid) return;
+
+        Timer.Title = _editTitle.Trim();
+        Timer.StudyRoomId = _editRoomId == "" ? null : _editRoomId;
+        var newSeconds = _editMinutes * 60;
+        if (newSeconds != Timer.DurationSeconds)
+        {
+            Timer.DurationSeconds = newSeconds;
+            Timer.Reset();
+            _justFinished = false;
+            UpdateTicker();
+        }
+        _editing = false;
+        await SaveAsync();
+        await OnEdited.InvokeAsync(Timer);
+    }
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            _tick?.Dispose();
+            _tick = null;
+            await Timers.DeleteAsync(Timer.Id);
+            await OnDeleted.InvokeAsync(Timer);
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete. Is MongoDB running?";
+            _confirmDelete = false;
+        }
+    }
+
+    private StudyRoom? RoomFor(string? roomId) => roomId is null ? null : Rooms.FirstOrDefault(r => r.Id == roomId);
+
+    public void Dispose() => _tick?.Dispose();
+}

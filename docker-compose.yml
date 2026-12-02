@@ -1,0 +1,15 @@
+# Runs the MongoDB database for StudyMyWay.
+# Start:  docker compose up -d     (run from this folder)
+# Stop:   docker compose down      (your data is kept in the mongo-data volume)
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: studymyway-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"   # matches the connection string in appsettings.json
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:

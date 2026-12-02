@@ -1,9 +1,275 @@
-﻿@page "/note/{id}"
+﻿@page "/note/{Id}"
 @inject NavigationManager Nav
+@inject NoteService Notes
+@inject StudyRoomService Rooms
 @rendermode InteractiveServer
-@* add css *@
-<h3>Note</h3>
+
+@* Add a note (/note/new, or /note/new?room=<roomId> to start it in a room) or edit one (/note/<id>). *@
+
+<PageTitle>@(_isNew ? "New note" : _note?.DisplayTitle ?? "Note")</PageTitle>
+
+<main>
+    @if (_error is not null)
+    {
+        <header class="title"><h3>Note</h3></header>
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_loading)
+    {
+        <p class="loading">Loading note…</p>
+    }
+    else if (_note is null)
+    {
+        <header class="title"><h3>Note not found</h3></header>
+        <section class="empty-state">
+            <p>This note doesn't exist or was deleted.</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>All notes</button>
+        </section>
+    }
+    else
+    {
+        <header class="title">
+            <h3>@(_isNew ? "New note" : "Edit note")</h3>
+            @if (CurrentRoom is { } room)
+            {
+                <p class="subtitle">
+                    In <a class="room-chip" href="study-room/@room.Id/notes"
+                          style="--room-color: @StudyRoomColors.Safe(room.Color)">@room.Name</a>
+                </p>
+            }
+        </header>
+
+        <ul class="page-nav">
+            @if (_confirmLeave)
+            {
+                <li class="confirm-inline">
+                    <span>You have unsaved changes.</span>
+                    <button type="button" class="btn btn-small btn-danger" @onclick="Leave">Leave without saving</button>
+                    <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmLeave = false">Keep editing</button>
+                </li>
+            }
+            else
+            {
+                <li><button class="btn btn-primary" @onclick="TryLeave">@BackLabel</button></li>
+            }
+        </ul>
+
+        <section class="panel">
+            <form class="note-editor" @onsubmit="SaveAsync">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="note-title">Title</label>
+                        <input id="note-title" maxlength="120" placeholder="e.g. Lecture 7 – derivatives"
+                               @bind="_title" @bind:event="oninput" />
+                    </div>
+                    <div class="field">
+                        <label for="note-room">Study room</label>
+                        <select id="note-room" @bind="_roomId">
+                            <option value="">No room</option>
+                            @foreach (var r in _rooms)
+                            {
+                                <option value="@r.Id">@r.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field field-wide">
+                        <label for="note-content">Note</label>
+                        <textarea id="note-content" rows="16" placeholder="Write your note here…"
+                                  @bind="_content" @bind:event="oninput"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions editor-actions">
+                    <button type="submit" class="btn btn-primary" disabled="@(!CanSave)">
+                        @(_isNew ? "Save note" : "Save changes")
+                    </button>
+
+                    @if (_saving)
+                    {
+                        <span class="muted">Saving…</span>
+                    }
+                    else if (IsDirty)
+                    {
+                        <span class="unsaved">Unsaved changes</span>
+                    }
+                    else if (_savedAt is { } saved)
+                    {
+                        <span class="saved">Saved at @saved.ToLocalTime().ToString("h:mm tt")</span>
+                    }
+                    else if (JustCreated)
+                    {
+                        <span class="saved">Note saved</span>
+                    }
+                    else if (!_isNew)
+                    {
+                        <span class="muted">Last edited @_note.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+                    }
+
+                    @if (_saveError is not null)
+                    {
+                        <span class="form-error">@_saveError</span>
+                    }
+
+                    @if (!_isNew)
+                    {
+                        <span class="editor-delete">
+                            @if (_confirmDelete)
+                            {
+                                <span>Delete this note?</span>
+                                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
+                                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete note</button>
+                            }
+                        </span>
+                    }
+                </div>
+            </form>
+        </section>
+    }
+</main>
 
 @code {
+    [Parameter] public string Id { get; set; } = "";
 
+    // /note/new?room=<id> starts the note in that room.
+    [SupplyParameterFromQuery(Name = "room")] public string? Room { get; set; }
+
+    // Set after a new note is first saved, because switching to the note's own URL reloads this page.
+    [SupplyParameterFromQuery(Name = "saved")] public bool JustCreated { get; set; }
+
+    private StudyNote? _note;
+    private bool _isNew;
+    private List<StudyRoom> _rooms = new();
+    private bool _loading = true;
+    private string? _error;
+
+    // Edits are kept here until Save, so leaving without saving changes nothing.
+    private string _title = "";
+    private string _content = "";
+    private string _roomId = "";
+
+    private bool _saving;
+    private DateTime? _savedAt;
+    private string? _saveError;
+    private bool _confirmDelete;
+    private bool _confirmLeave;
+
+    private StudyRoom? CurrentRoom => _rooms.FirstOrDefault(r => r.Id == _roomId);
+
+    private bool IsDirty => _note is not null &&
+        (_title != _note.Title || _content != _note.Content || _roomId != (_note.StudyRoomId ?? ""));
+
+    private bool CanSave => !_saving &&
+        (!string.IsNullOrWhiteSpace(_title) || !string.IsNullOrWhiteSpace(_content)) &&
+        (_isNew || IsDirty);
+
+    private string BackUrl => CurrentRoom is { } room ? $"/study-room/{room.Id}/notes" : "/note-dashboard";
+    private string BackLabel => CurrentRoom is { } room ? $"Back to {room.Name} notes" : "Back to notes";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // After saving a new note the URL changes to its id; nothing to reload then.
+        if (_note is not null && _note.Id == Id) return;
+
+        _loading = true;
+        _error = null;
+        try
+        {
+            _rooms = await Rooms.GetAllAsync();
+
+            if (Id == "new")
+            {
+                _isNew = true;
+                _note = new StudyNote
+                {
+                    StudyRoomId = _rooms.Any(r => r.Id == Room) ? Room : null,
+                };
+            }
+            else
+            {
+                _isNew = false;
+                _note = await Notes.GetAsync(Id);
+            }
+
+            if (_note is not null)
+            {
+                _title = _note.Title;
+                _content = _note.Content;
+                _roomId = _note.StudyRoomId ?? "";
+            }
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load this note. Make sure MongoDB is running on localhost:27017.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_note is null || !CanSave) return;
+
+        _saving = true;
+        _saveError = null;
+        var before = (_note.Title, _note.Content, _note.StudyRoomId);
+        try
+        {
+            _note.Title = _title.Trim();
+            _note.Content = _content;
+            _note.StudyRoomId = _roomId == "" ? null : _roomId;
+            _title = _note.Title;
+
+            if (_isNew)
+            {
+                await Notes.CreateAsync(_note);
+                _isNew = false;
+                // Switch the address bar to this note's own URL.
+                Nav.NavigateTo($"/note/{_note.Id}?saved=true", replace: true);
+            }
+            else
+            {
+                await Notes.SaveAsync(_note);
+            }
+            _savedAt = DateTime.UtcNow;
+        }
+        catch (Exception)
+        {
+            (_note.Title, _note.Content, _note.StudyRoomId) = before;
+            _saveError = "Couldn't save. Is MongoDB running?";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_note is null) return;
+        try
+        {
+            await Notes.DeleteAsync(_note.Id);
+            var roomId = _note.StudyRoomId;
+            Nav.NavigateTo(roomId is null ? "/note-dashboard" : $"/study-room/{roomId}/notes");
+        }
+        catch (Exception)
+        {
+            _saveError = "Couldn't delete. Is MongoDB running?";
+            _confirmDelete = false;
+        }
+    }
+
+    private void TryLeave()
+    {
+        if (IsDirty) _confirmLeave = true;
+        else Leave();
+    }
+
+    private void Leave() => Nav.NavigateTo(BackUrl);
 }
