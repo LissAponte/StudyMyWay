@@ -92,7 +92,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Document",
@@ -106,32 +106,6 @@
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-10T01:38:41.076Z",
               "IsPinned": true
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "MainLayout.razor",
-              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-02T19:47:46.105Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "MusicBar.razor",
-              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
-              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
-              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
-              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
-              "ViewState": "AgIAAGEAAAAAAAAAAAAAAHkAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-02T19:46:02.339Z",
-              "EditorCaption": ""
             },
             {
               "$type": "Bookmark",
@@ -152,6 +126,31 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{e1b7d1f8-9b3c-49b1-8f4f-bfc63a88835d}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "MainLayout.razor",
+              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-02T19:47:46.105Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MusicBar.razor",
+              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
+              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
+              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
+              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
+              "ViewState": "AgIAAGEAAAAAAAAAAADwv3kAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-02T19:46:02.339Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -235,8 +234,7 @@
               "RelativeToolTip": "StudyMyWay\\StudyMyWay\\wwwroot\\app.css",
               "ViewState": "AgIAADcBAAAAAAAAAAAgwDwBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-09T04:23:14.753Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-09T04:23:14.753Z"
             },
             {
               "$type": "Document",
