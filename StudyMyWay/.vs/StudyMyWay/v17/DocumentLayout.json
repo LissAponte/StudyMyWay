@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{18959C45-4455-456B-BB7C-2EED7BD2CBD3}|StudyMyWay\\StudyMyWay\\StudyMyWay.csproj|c:\\users\\japonterivera\\workspace\\capstone\\studymyway\\studymyway\\studymyway\\studymyway\\studymyway\\components\\model\\studytimer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{18959C45-4455-456B-BB7C-2EED7BD2CBD3}|StudyMyWay\\StudyMyWay\\StudyMyWay.csproj|solutionrelative:studymyway\\studymyway\\components\\model\\studytimer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{18959C45-4455-456B-BB7C-2EED7BD2CBD3}|StudyMyWay\\StudyMyWay\\StudyMyWay.csproj|c:\\users\\japonterivera\\workspace\\capstone\\studymyway\\studymyway\\studymyway\\studymyway\\studymyway\\components\\layout\\musicbar.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{18959C45-4455-456B-BB7C-2EED7BD2CBD3}|StudyMyWay\\StudyMyWay\\StudyMyWay.csproj|solutionrelative:studymyway\\studymyway\\components\\layout\\musicbar.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
@@ -92,11 +96,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "Home_1.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\Downloads\\Home_1.razor",
               "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\Downloads\\Home_1.razor",
@@ -106,6 +110,19 @@
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-10T01:38:41.076Z",
               "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "StudyTimer.cs",
+              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T02:26:21.594Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Bookmark",
@@ -124,24 +141,8 @@
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{e1b7d1f8-9b3c-49b1-8f4f-bfc63a88835d}"
-            },
-            {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "MainLayout.razor",
-              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-02T19:47:46.105Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
               "Title": "MusicBar.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
@@ -154,7 +155,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 2,
+              "Title": "MainLayout.razor",
+              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MainLayout.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-02T19:47:46.105Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
               "Title": "MongoUserStore.cs",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Service\\MongoUserStore.cs",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Service\\MongoUserStore.cs",
@@ -166,7 +179,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "Register.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Register.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Register.razor",
@@ -178,7 +191,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "Login.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Login.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Login.razor",
@@ -190,7 +203,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "InitialRegistration.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\InitialRegistration.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\InitialRegistration.razor",
@@ -202,7 +215,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "InitialPage.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\InitialPage.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\InitialPage.razor",
@@ -214,7 +227,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "InitialLogin.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\InitialLogin.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\InitialLogin.razor",
@@ -226,7 +239,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "app.css",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\wwwroot\\app.css",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\wwwroot\\app.css",
@@ -238,7 +251,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "DeleteRoomDialog.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\StudyRooms\\DeleteRoomDialog.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\StudyRooms\\DeleteRoomDialog.razor",
@@ -250,7 +263,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 16,
               "Title": "NoteCard.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\NoteCard.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\NoteCard.razor",
@@ -262,7 +275,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 17,
               "Title": "NoteDashboard.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\NoteDashboard.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\NoteDashboard.razor",
@@ -274,7 +287,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 15,
               "Title": "NotePerStudyRoom.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\NotePerStudyRoom.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\NotePerStudyRoom.razor",
@@ -286,7 +299,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 18,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Program.cs",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Program.cs",
@@ -298,7 +311,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 12,
               "Title": "ProgressTrackerDashboard_1.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\Downloads\\ProgressTrackerDashboard_1.razor",
               "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\Downloads\\ProgressTrackerDashboard_1.razor",
@@ -310,7 +323,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 14,
               "Title": "_Imports.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\_Imports.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\_Imports.razor",
@@ -322,7 +335,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 13,
               "Title": "Note.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Notes\\Note.razor",
@@ -334,7 +347,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 21,
               "Title": "TrackerCard.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\TrackerCard.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\TrackerCard.razor",
@@ -346,7 +359,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 19,
               "Title": "Home.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\Home.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\Home.razor",
@@ -358,7 +371,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 20,
               "Title": "ProgressTrackerDashboard.razor",
               "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\ProgressTrackerDashboard.razor",
               "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Pages\\ProgressTracker\\ProgressTrackerDashboard.razor",

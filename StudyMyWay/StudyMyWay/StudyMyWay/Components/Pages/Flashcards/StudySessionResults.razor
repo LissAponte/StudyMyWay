@@ -1,5 +1,51 @@
-﻿<h3>StudySessionResults</h3>
+@* The end of a quiz: the score, the cards that were missed, and what to do next. *@
+
+<section class="panel quiz-results">
+    <p class="quiz-score">@Percent%</p>
+    <p>@Correct of @Results.Count correct</p>
+
+    @if (SaveError is not null)
+    {
+        <p class="form-error" role="alert">@SaveError</p>
+    }
+
+    @if (Missed.Count > 0)
+    {
+        <h4 class="panel-title">To study</h4>
+        <ul class="needs-list missed-list">
+            @foreach (var r in Missed)
+            {
+                <li @key="r.Card.Id">
+                    <strong>@r.Card.Question</strong>
+                    <small>You said: @(string.IsNullOrWhiteSpace(r.Given) ? "—" : r.Given)</small>
+                    <small>Answer: @r.Card.Answer</small>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>You got every card right!</p>
+    }
+
+    <div class="study-controls">
+        <button type="button" class="btn btn-small" @onclick="OnQuizAgain">Quiz again</button>
+        @if (Missed.Count > 0)
+        {
+            <button type="button" class="btn btn-small" @onclick="OnRetryMissed">Retry missed (@Missed.Count)</button>
+        }
+        <button type="button" class="btn btn-small btn-quiet" @onclick="OnDone">Done</button>
+    </div>
+</section>
 
 @code {
+    [Parameter, EditorRequired] public IReadOnlyList<QuizResult> Results { get; set; } = Array.Empty<QuizResult>();
+    [Parameter] public string? SaveError { get; set; }
+    [Parameter] public EventCallback OnQuizAgain { get; set; }
+    [Parameter] public EventCallback OnRetryMissed { get; set; }
+    [Parameter] public EventCallback OnDone { get; set; }
 
+    private int Correct => Results.Count(r => r.Correct);
+    private int Percent => Results.Count == 0 ? 0 : (int)Math.Round(100.0 * Correct / Results.Count);
+    private List<QuizResult> Missed => Results.Where(r => !r.Correct).ToList();
 }

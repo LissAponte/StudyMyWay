@@ -1,5 +1,287 @@
-﻿<h3>StudySession</h3>
+@page "/flashcards/deck/{DeckId}/{Mode}"
+@inject NavigationManager Nav
+@inject DeckService Decks
+@rendermode InteractiveServer
+
+<PageTitle>@(IsQuiz ? "Quiz" : "Review"): @(_deck?.Title ?? "Deck")</PageTitle>
+
+<main>
+    @if (_loading)
+    {
+        <p class="loading">Loading deck…</p>
+    }
+    else if (_deck is null)
+    {
+        <header class="title"><h3>Deck not found</h3></header>
+        <section class="empty-state">
+            <p>This deck doesn't exist or was deleted.</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>All decks</button>
+        </section>
+    }
+    else if (_cards.Count == 0)
+    {
+        <header class="title"><h3>@_deck.Title</h3></header>
+        <section class="empty-state">
+            <p>This deck has no cards yet.</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}")'>Add cards</button>
+        </section>
+    }
+    else
+    {
+        <header class="title room-header" style="--room-color: @StudyRoomColors.Safe(_deck.Color)">
+            <span class="room-swatch" aria-hidden="true"></span>
+            <h3>@_deck.Title</h3>
+            <p class="subtitle">@(IsQuiz ? "Quiz" : "Review") · card @(Math.Min(_index + 1, _cards.Count)) of @_cards.Count</p>
+        </header>
+
+        <ul class="page-nav">
+            <li><button class="btn btn-primary" @onclick="Done">@(string.IsNullOrWhiteSpace(Room) ? "Back to deck" : "Back to room")</button></li>
+            @if (IsQuiz)
+            {
+                <li><button class="btn btn-primary" @onclick='() => SwitchMode("review")'>Review instead</button></li>
+            }
+            else
+            {
+                <li><button class="btn btn-primary" @onclick='() => SwitchMode("quiz")'>Quiz instead</button></li>
+            }
+        </ul>
+
+        <div class="tracker-bar study-progress" role="progressbar" aria-label="Progress through the deck"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ProgressPercent">
+            <div class="tracker-bar-fill" style="width:@(ProgressPercent)%"></div>
+        </div>
+
+        @if (!IsQuiz)
+        {
+            @* Review: flip through the cards. Nothing is scored. *@
+            <button type="button" class="flashcard-face @(_showAnswer ? "is-answer" : "")"
+                    style="--room-color: @StudyRoomColors.Safe(_deck.Color)"
+                    @onclick="() => _showAnswer = !_showAnswer" aria-live="polite">
+                <span class="face-label">@(_showAnswer ? "Answer" : "Question")</span>
+                <span class="face-text">@(_showAnswer ? Current.Answer : Current.Question)</span>
+                <span class="hint">Click to flip</span>
+            </button>
+
+            <div class="study-controls">
+                <button type="button" class="btn btn-small" disabled="@(_index == 0)" @onclick="Previous">← Previous</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _showAnswer = !_showAnswer">@(_showAnswer ? "Show question" : "Show answer")</button>
+                <button type="button" class="btn btn-small" disabled="@(_index >= _cards.Count - 1)" @onclick="Next">Next →</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="Shuffle">Shuffle</button>
+            </div>
+        }
+        else if (_done)
+        {
+            <StudySessionResults Results="_results" SaveError="@_saveError"
+                                 OnQuizAgain="() => StartQuiz(_deck!.Cards)"
+                                 OnRetryMissed="() => StartQuiz(_results.Where(r => !r.Correct).Select(r => r.Card))"
+                                 OnDone="Done" />
+        }
+        else
+        {
+            @* Quiz: type an answer, then compare it with the card. *@
+            <section class="panel">
+                <span class="face-label">Question</span>
+                <p class="quiz-question">@Current.Question</p>
+
+                <div class="field">
+                    <label for="quiz-answer">Your answer</label>
+                    <input id="quiz-answer" autocomplete="off" maxlength="@Limits.CardText"
+                           @ref="_answerInput" @bind="_answer" @bind:event="oninput"
+                           @onkeydown="OnAnswerKeyAsync" readonly="@_checked" />
+                </div>
+
+                @if (!_checked)
+                {
+                    <div class="study-controls">
+                        <button type="button" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_answer)" @onclick="Check">Check</button>
+                        <button type="button" class="btn btn-small btn-quiet" @onclick="GiveUp">I don't know</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="quiz-verdict @(_lastCorrect ? "is-right" : "is-wrong")" role="status">
+                        <strong>@(_lastCorrect ? "Correct!" : "Not quite")</strong>
+                        <div class="quiz-compare">
+                            <div>
+                                <span class="hint">Your answer</span>
+                                <p>@(string.IsNullOrWhiteSpace(_answer) ? "—" : _answer)</p>
+                            </div>
+                            <div>
+                                <span class="hint">Correct answer</span>
+                                <p>@Current.Answer</p>
+                            </div>
+                        </div>
+                        @if (!_lastCorrect && !string.IsNullOrWhiteSpace(_answer))
+                        {
+                            <button type="button" class="btn-link" @onclick="() => _lastCorrect = true">I was right, count it</button>
+                        }
+                    </div>
+                    <div class="study-controls">
+                        <button type="button" class="btn btn-small" @onclick="NextQuestionAsync">@(_index >= _cards.Count - 1 ? "See results" : "Next →")</button>
+                    </div>
+                }
+                <p class="hint">Press Enter to @(_checked ? "continue" : "check").</p>
+            </section>
+        }
+    }
+</main>
 
 @code {
+    [Parameter] public string DeckId { get; set; } = "";
 
+    // "review" or "quiz".
+    [Parameter] public string Mode { get; set; } = "review";
+
+    // Set when the deck was opened from a study room, so "Back" returns there.
+    [SupplyParameterFromQuery(Name = "room")] public string? Room { get; set; }
+
+    private FlashcardDeck? _deck;
+    private List<Flashcard> _cards = new();
+    private int _index;
+    private bool _loading = true;
+
+    // Review
+    private bool _showAnswer;
+
+    // Quiz
+    private readonly List<QuizResult> _results = new();
+    private string _answer = "";
+    private bool _checked;
+    private bool _lastCorrect;
+    private bool _done;
+    private string? _saveError;
+    private ElementReference _answerInput;
+    private bool _focusPending;
+
+    private bool IsQuiz => string.Equals(Mode, "quiz", StringComparison.OrdinalIgnoreCase);
+    private Flashcard Current => _cards[Math.Clamp(_index, 0, _cards.Count - 1)];
+
+    private int ProgressPercent => _cards.Count == 0 ? 0
+        : IsQuiz ? (int)Math.Round(100.0 * (_done ? _cards.Count : _index) / _cards.Count)
+                 : (int)Math.Round(100.0 * (_index + 1) / _cards.Count);
+
+    private string RoomQuery => string.IsNullOrWhiteSpace(Room) ? "" : $"?room={Uri.EscapeDataString(Room)}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        try { _deck = await Decks.GetAsync(DeckId); }
+        catch (Exception) { _deck = null; }
+        _loading = false;
+
+        if (_deck is null) return;
+        if (IsQuiz) StartQuiz(_deck.Cards);
+        else StartReview();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusPending || !IsQuiz || _done || _deck is null) return;
+        _focusPending = false;
+        try { await _answerInput.FocusAsync(); } catch { /* the box isn't on screen */ }
+    }
+
+    // ---------- Review ----------
+
+    private void StartReview()
+    {
+        _cards = _deck!.Cards.ToList();
+        _index = 0;
+        _showAnswer = false;
+    }
+
+    private void Previous()
+    {
+        if (_index > 0) { _index--; _showAnswer = false; }
+    }
+
+    private void Next()
+    {
+        if (_index < _cards.Count - 1) { _index++; _showAnswer = false; }
+    }
+
+    private void Shuffle()
+    {
+        _cards = _cards.OrderBy(_ => Random.Shared.Next()).ToList();
+        _index = 0;
+        _showAnswer = false;
+    }
+
+    // ---------- Quiz ----------
+
+    private void StartQuiz(IEnumerable<Flashcard> cards)
+    {
+        _cards = cards.OrderBy(_ => Random.Shared.Next()).ToList();
+        _index = 0;
+        _results.Clear();
+        _answer = "";
+        _checked = false;
+        _lastCorrect = false;
+        _done = false;
+        _saveError = null;
+        _focusPending = true;
+    }
+
+    private void Check()
+    {
+        if (_checked || string.IsNullOrWhiteSpace(_answer)) return;
+        _lastCorrect = DeckService.IsCorrect(Current.Answer, _answer);
+        _checked = true;
+    }
+
+    private void GiveUp()
+    {
+        _answer = "";
+        _lastCorrect = false;
+        _checked = true;
+    }
+
+    private async Task NextQuestionAsync()
+    {
+        if (!_checked) return;
+        _results.Add(new QuizResult(Current, _answer.Trim(), _lastCorrect));
+
+        if (_index >= _cards.Count - 1)
+        {
+            _done = true;
+            await SaveQuizAsync();
+            return;
+        }
+
+        _index++;
+        _answer = "";
+        _checked = false;
+        _lastCorrect = false;
+        _focusPending = true;
+    }
+
+    // Saved only when the quiz is finished, so leaving halfway doesn't count.
+    private async Task SaveQuizAsync()
+    {
+        if (_deck is null) return;
+        try
+        {
+            await Decks.RecordQuizAsync(_deck.Id, _results.Select(r => new QuizAnswer(r.Card.Id, r.Correct)).ToList());
+            _saveError = null;
+        }
+        catch (Exception)
+        {
+            _saveError = "Your score couldn't be saved. Is MongoDB running?";
+        }
+    }
+
+    private async Task OnAnswerKeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter") return;
+        if (_checked) await NextQuestionAsync();
+        else Check();
+    }
+
+    // ---------- Navigation ----------
+
+    private void SwitchMode(string mode) => Nav.NavigateTo($"/flashcards/deck/{DeckId}/{mode}{RoomQuery}");
+
+    private void Done() => Nav.NavigateTo(string.IsNullOrWhiteSpace(Room)
+        ? $"/flashcards/deck/{DeckId}"
+        : $"/study-room/{Uri.EscapeDataString(Room)}");
 }

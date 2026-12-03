@@ -1,5 +1,331 @@
-﻿<h3>Deck</h3>
+@page "/flashcards/deck/{DeckId}"
+@implements IDisposable
+@inject NavigationManager Nav
+@inject DeckService Decks
+@inject StudyRoomService Rooms
+@rendermode InteractiveServer
+
+<PageTitle>@(_deck?.Title ?? "Deck")</PageTitle>
+
+<main>
+    @if (_error is not null)
+    {
+        <header class="title"><h3>Deck</h3></header>
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_loading)
+    {
+        <p class="loading">Loading deck…</p>
+    }
+    else if (_deck is null)
+    {
+        <header class="title"><h3>Deck not found</h3></header>
+        <section class="empty-state">
+            <p>This deck doesn't exist or was deleted.</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>All decks</button>
+        </section>
+    }
+    else
+    {
+        var stats = DeckStats.From(_deck, _progress);
+
+        <header class="title room-header" style="--room-color: @StudyRoomColors.Safe(_deck.Color)">
+            <span class="room-swatch" aria-hidden="true"></span>
+            <h3>@_deck.Title</h3>
+            @if (!string.IsNullOrWhiteSpace(_deck.Description))
+            {
+                <p class="subtitle">@_deck.Description</p>
+            }
+        </header>
+
+        <ul class="page-nav">
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>All decks</button></li>
+            <li><button class="btn btn-primary" disabled="@(_deck.Cards.Count == 0)" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}/review")'>Review</button></li>
+            <li><button class="btn btn-primary" disabled="@(_deck.Cards.Count == 0)" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}/quiz")'>Quiz</button></li>
+            <li><button class="btn btn-primary" @onclick="StartEdit">Edit deck</button></li>
+        </ul>
+
+        @if (_editing)
+        {
+            <section class="panel">
+                <h4 class="panel-title">Edit deck</h4>
+                <form class="form-grid" @onsubmit="SaveDeckAsync">
+                    <div class="field">
+                        <label for="edit-title">Title</label>
+                        <input id="edit-title" maxlength="@Limits.TextBox" @bind="_editTitle" @bind:event="oninput" />
+                    </div>
+                    <div class="field">
+                        <label for="edit-description">Description (optional)</label>
+                        <input id="edit-description" maxlength="@Limits.TextBox" @bind="_editDescription" @bind:event="oninput" />
+                    </div>
+                    <fieldset class="field field-wide swatches">
+                        <legend>Color</legend>
+                        @foreach (var (hex, label) in StudyRoomColors.All)
+                        {
+                            <label class="swatch" style="--room-color: @hex">
+                                <input type="radio" name="edit-color" value="@hex"
+                                       checked="@(_editColor == hex)" @onchange="() => _editColor = hex" />
+                                <span class="swatch-dot" aria-hidden="true"></span>
+                                <span class="swatch-label">@label</span>
+                            </label>
+                        }
+                    </fieldset>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(_editTitle)">Save</button>
+                        <button type="button" class="btn btn-quiet" @onclick="() => _editing = false">Cancel</button>
+                        @if (_editError is not null)
+                        {
+                            <span class="form-error" role="alert">@_editError</span>
+                        }
+                    </div>
+                </form>
+            </section>
+        }
+
+        <section class="stats" aria-label="Deck summary">
+            <div class="stat"><span class="stat-value">@_deck.Cards.Count</span><span class="stat-label">of @Limits.CardsPerDeck cards</span></div>
+            <div class="stat"><span class="stat-value">@(stats.Answered > 0 ? $"{stats.Percent}%" : "—")</span><span class="stat-label">correct answers</span></div>
+            <div class="stat"><span class="stat-value">@(stats.LastQuiz is { } last ? $"{last.Correct}/{last.Total}" : "—")</span><span class="stat-label">last quiz</span></div>
+            <div class="stat"><span class="stat-value">@stats.NeedsStudy.Count</span><span class="stat-label">need study</span></div>
+        </section>
+
+        <div class="section-head">
+            <h4 class="section-title">Needs study <span class="count">@stats.NeedsStudy.Count</span></h4>
+        </div>
+        @if (stats.Answered == 0)
+        {
+            <section class="empty-state">
+                <p>Take a quiz to see your score and which cards need more study.</p>
+            </section>
+        }
+        else if (stats.NeedsStudy.Count == 0)
+        {
+            <section class="empty-state">
+                <p>Nothing needs extra study right now. Nice work!</p>
+            </section>
+        }
+        else
+        {
+            <ul class="needs-list">
+                @foreach (var item in stats.NeedsStudy)
+                {
+                    <li @key="item.Card.Id">
+                        <span>@item.Card.Question</span>
+                        <small>@item.Correct of @item.Seen right</small>
+                    </li>
+                }
+            </ul>
+        }
+        @if (stats.Answered > 0 && stats.Unseen > 0)
+        {
+            <p class="hint">@stats.Unseen @(stats.Unseen == 1 ? "card hasn't" : "cards haven't") been in a quiz yet.</p>
+        }
+
+        <div class="section-head">
+            <h4 class="section-title">In study rooms <span class="count">@InRooms.Count</span></h4>
+        </div>
+        <div class="deck-rooms">
+            @if (_rooms.Count == 0)
+            {
+                <span class="hint">You don't have any study rooms yet. <a href="study-room-dashboard">Make one</a> to add this deck to it.</span>
+            }
+            else
+            {
+                @if (InRooms.Count == 0)
+                {
+                    <span class="hint">Not in any study room yet.</span>
+                }
+                @foreach (var room in InRooms)
+                {
+                    <span class="room-chip" @key="room.Id" style="--room-color: @StudyRoomColors.Safe(room.Color)">
+                        <a href="study-room/@room.Id">@room.Name</a>
+                        <button type="button" class="chip-remove" aria-label="Remove from @room.Name" title="Remove from @room.Name"
+                                @onclick="() => RemoveFromRoomAsync(room)">×</button>
+                    </span>
+                }
+                @if (AddableRooms.Any())
+                {
+                    <div class="deck-add">
+                        <label class="visually-hidden" for="add-room">Study room</label>
+                        <select id="add-room" @bind="_roomPick">
+                            <option value="">Add to a study room…</option>
+                            @foreach (var room in AddableRooms)
+                            {
+                                <option value="@room.Id">@room.Name</option>
+                            }
+                        </select>
+                        <button type="button" class="btn btn-small" disabled="@string.IsNullOrEmpty(_roomPick)" @onclick="AddToRoomAsync">Add</button>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="section-head">
+            <h4 class="section-title">Cards <span class="count">@_deck.Cards.Count</span></h4>
+        </div>
+
+        @if (_deck.Cards.Count < Limits.CardsPerDeck)
+        {
+            <section class="panel">
+                <h4 class="panel-title">New card</h4>
+                <form class="form-grid" @onsubmit="AddCardAsync">
+                    <div class="field">
+                        <label for="new-question">Question</label>
+                        <textarea id="new-question" rows="3" maxlength="@Limits.CardText" @bind="_question" @bind:event="oninput"></textarea>
+                        <span class="char-count @(_question.Length >= Limits.CardText ? "is-full" : "")">@_question.Length / @Limits.CardText</span>
+                    </div>
+                    <div class="field">
+                        <label for="new-answer">Answer</label>
+                        <textarea id="new-answer" rows="3" maxlength="@Limits.CardText" @bind="_answer" @bind:event="oninput"></textarea>
+                        <span class="char-count @(_answer.Length >= Limits.CardText ? "is-full" : "")">@_answer.Length / @Limits.CardText</span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"
+                                disabled="@(_savingCard || string.IsNullOrWhiteSpace(_question) || string.IsNullOrWhiteSpace(_answer))">Add card</button>
+                        <span class="hint">@(Limits.CardsPerDeck - _deck.Cards.Count) of @Limits.CardsPerDeck left</span>
+                        @if (_cardError is not null)
+                        {
+                            <span class="form-error" role="alert">@_cardError</span>
+                        }
+                    </div>
+                </form>
+            </section>
+        }
+        else
+        {
+            <p class="hint">This deck is full (@Limits.CardsPerDeck cards). Delete a card to add another.</p>
+        }
+
+        @if (_deck.Cards.Count == 0)
+        {
+            <section class="empty-state">
+                <p>No cards yet. Add a question and its answer above.</p>
+            </section>
+        }
+        else
+        {
+            <div class="file-list">
+                @foreach (var card in _deck.Cards)
+                {
+                    <Card @key="card.Id" DeckId="@_deck.Id" Flashcard="card" />
+                }
+            </div>
+        }
+    }
+</main>
 
 @code {
+    [Parameter] public string DeckId { get; set; } = "";
 
+    private FlashcardDeck? _deck;
+    private DeckProgress? _progress;
+    private List<StudyRoom> _rooms = new();
+    private bool _loading = true;
+    private string? _error;
+
+    private bool _editing;
+    private string _editTitle = "";
+    private string _editDescription = "";
+    private string _editColor = StudyRoomColors.Default;
+    private string? _editError;
+
+    private string _question = "";
+    private string _answer = "";
+    private bool _savingCard;
+    private string? _cardError;
+
+    private string _roomPick = "";
+
+    private List<StudyRoom> InRooms => _deck is null ? new() : _rooms.Where(r => _deck.RoomIds.Contains(r.Id)).ToList();
+    private IEnumerable<StudyRoom> AddableRooms => _deck is null ? Enumerable.Empty<StudyRoom>() : _rooms.Where(r => !_deck.RoomIds.Contains(r.Id));
+
+    protected override void OnInitialized() => Decks.Changed += OnDecksChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        await LoadAsync();
+        _rooms = _deck is null ? new() : await SafeRoomsAsync();
+        _loading = false;
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _deck = await Decks.GetAsync(DeckId);
+            _progress = _deck is null ? null : await Decks.GetProgressAsync(_deck.Id);
+            _error = null;
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load this deck. Make sure MongoDB is running on localhost:27017.";
+        }
+    }
+
+    private async Task<List<StudyRoom>> SafeRoomsAsync()
+    {
+        try { return await Rooms.GetAllAsync(); }
+        catch (Exception) { return new(); }
+    }
+
+    // A card was edited or deleted (in a Card below) or a quiz was saved: show the new state.
+    private async void OnDecksChanged() => await InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+
+    private void StartEdit()
+    {
+        if (_deck is null) return;
+        _editTitle = _deck.Title;
+        _editDescription = _deck.Description ?? "";
+        _editColor = StudyRoomColors.Safe(_deck.Color);
+        _editError = null;
+        _editing = true;
+    }
+
+    private async Task SaveDeckAsync()
+    {
+        if (_deck is null) return;
+        try
+        {
+            await Decks.UpdateAsync(_deck.Id, _editTitle, _editDescription, _editColor);
+            _editing = false;
+        }
+        catch (LimitException ex) { _editError = ex.Message; }
+        catch (Exception) { _editError = "Couldn't save. Is MongoDB running?"; }
+    }
+
+    private async Task AddCardAsync()
+    {
+        if (_deck is null || _savingCard) return;
+        _savingCard = true;
+        _cardError = null;
+        try
+        {
+            await Decks.AddCardAsync(_deck.Id, _question, _answer);
+            _question = _answer = "";
+        }
+        catch (LimitException ex) { _cardError = ex.Message; }
+        catch (Exception) { _cardError = "Couldn't save the card. Is MongoDB running?"; }
+        finally { _savingCard = false; }
+    }
+
+    private async Task AddToRoomAsync()
+    {
+        if (_deck is null || string.IsNullOrEmpty(_roomPick)) return;
+        try
+        {
+            await Decks.AddToRoomAsync(_deck.Id, _roomPick);
+            _roomPick = "";
+        }
+        catch (Exception) { _error = "Couldn't add the deck to that room. Is MongoDB running?"; }
+    }
+
+    private async Task RemoveFromRoomAsync(StudyRoom room)
+    {
+        if (_deck is null) return;
+        try { await Decks.RemoveFromRoomAsync(_deck.Id, room.Id); }
+        catch (Exception) { _error = "Couldn't remove the deck from that room. Is MongoDB running?"; }
+    }
+
+    public void Dispose() => Decks.Changed -= OnDecksChanged;
 }

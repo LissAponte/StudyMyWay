@@ -1,4 +1,4 @@
-using StudyMyWay.Components;
+﻿using StudyMyWay.Components;
 using MongoDB.Driver;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
@@ -67,6 +67,7 @@ builder.Services.AddScoped<TimerService>();
 builder.Services.AddScoped<TimerAlertService>();
 builder.Services.AddScoped<RoomFileService>();
 builder.Services.AddScoped<MusicService>();
+builder.Services.AddScoped<DeckService>();
 
 var app = builder.Build();
 

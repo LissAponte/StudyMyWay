@@ -2012,3 +2012,219 @@ body:has(.music-bar) {
     font-size: 1rem;
     line-height: 1;
 }
+
+/* ---------- Flashcards ---------- */
+.deck-badge {
+    background: var(--room-color);
+}
+
+.deck-rooms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+    .deck-rooms .room-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 2px var(--space-sm);
+        font-size: 0.9rem;
+    }
+
+        .deck-rooms .room-chip a {
+            color: inherit;
+        }
+
+.chip-remove {
+    padding: 0 2px;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+    .chip-remove:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 1px;
+    }
+
+.deck-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+    .deck-add select {
+        flex: 1;
+        width: auto;
+        min-width: 12rem;
+    }
+
+.deck-rooms .deck-add {
+    margin-top: 0;
+}
+
+.needs-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+    .needs-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: var(--space-md);
+        padding: var(--space-sm) var(--space-md);
+        color: var(--soon-text);
+        background: var(--soon-bg);
+        border-radius: var(--radius-sm);
+        overflow-wrap: anywhere;
+    }
+
+    .needs-list small {
+        flex: none;
+        font-weight: 600;
+    }
+
+.missed-list {
+    margin-bottom: var(--space-md);
+    text-align: left;
+}
+
+    .missed-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+        .missed-list li small {
+            font-weight: 400;
+        }
+
+.flashcard-item .file-title,
+.flashcard-item .file-meta {
+    white-space: pre-wrap;
+}
+
+.study-progress {
+    margin-bottom: var(--space-lg);
+}
+
+.study-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.flashcard-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: 16rem;
+    padding: var(--space-lg);
+    font: inherit;
+    color: var(--text);
+    text-align: center;
+    background: var(--field);
+    border: 2px solid var(--border);
+    border-top: 10px solid var(--room-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--elevation-1);
+    cursor: pointer;
+}
+
+    .flashcard-face:hover {
+        box-shadow: var(--elevation-2);
+    }
+
+    .flashcard-face:focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 3px;
+    }
+
+    .flashcard-face.is-answer {
+        background: var(--muted);
+    }
+
+.face-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+}
+
+.face-text {
+    font-size: 1.35rem;
+    font-weight: 600;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.quiz-question {
+    margin-top: var(--space-xs);
+    font-size: 1.25rem;
+    font-weight: 600;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.quiz-verdict {
+    margin-top: var(--space-md);
+    padding: var(--space-md);
+    background: var(--field);
+    border: 2px solid var(--border-soft);
+    border-left-width: 8px;
+    border-radius: var(--radius-sm);
+}
+
+    .quiz-verdict.is-right {
+        border-color: var(--success);
+    }
+
+    .quiz-verdict.is-wrong {
+        border-color: var(--danger);
+    }
+
+.quiz-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    margin: var(--space-sm) 0;
+}
+
+    .quiz-compare p {
+        margin: var(--space-xs) 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+.quiz-results {
+    text-align: center;
+}
+
+.quiz-score {
+    margin-bottom: var(--space-sm);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+@media (max-width: 600px) {
+    .quiz-compare {
+        grid-template-columns: 1fr;
+    }
+}

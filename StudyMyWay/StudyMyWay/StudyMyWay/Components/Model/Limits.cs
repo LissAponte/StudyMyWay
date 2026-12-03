@@ -16,6 +16,13 @@
         // Due dates must fall within this many years before or after the current year.
         public const int DueDateYears = 10;
 
+        // Flashcards: cards in one deck, length of a question or answer, and decks per account.
+        public const int CardsPerDeck = 20;
+
+        public const int CardText = 200;
+
+        public const int DecksPerUser = 50;
+
         // Shortens text to a limit, e.g. a file title made from a long file name.
         public static string Clip(string text, int max = TextBox)
         {

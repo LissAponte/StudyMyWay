@@ -1,5 +1,213 @@
-﻿<h3>FlashcardsDashboard</h3>
+@page "/flashcards"
+@implements IDisposable
+@inject NavigationManager Nav
+@inject DeckService Decks
+@rendermode InteractiveServer
+
+<PageTitle>Flashcards</PageTitle>
+
+<main>
+    <header class="title">
+        <h3>Flashcards</h3>
+        <p class="subtitle">Make a deck of up to @Limits.CardsPerDeck cards, review it, then quiz yourself to see what still needs work.</p>
+    </header>
+
+    <ul class="page-nav">
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+    </ul>
+
+    <section class="panel">
+        <h4 class="panel-title">New deck</h4>
+        <form class="form-grid" @onsubmit="CreateAsync">
+            <div class="field">
+                <label for="deck-title">Title</label>
+                <input id="deck-title" maxlength="@Limits.TextBox" placeholder="e.g. Biology terms"
+                       @bind="_title" @bind:event="oninput" />
+            </div>
+            <div class="field">
+                <label for="deck-description">Description (optional)</label>
+                <input id="deck-description" maxlength="@Limits.TextBox" placeholder="e.g. Chapter 3 vocabulary"
+                       @bind="_description" @bind:event="oninput" />
+            </div>
+            <fieldset class="field field-wide swatches">
+                <legend>Color</legend>
+                @foreach (var (hex, label) in StudyRoomColors.All)
+                {
+                    <label class="swatch" style="--room-color: @hex">
+                        <input type="radio" name="deck-color" value="@hex"
+                               checked="@(_color == hex)" @onchange="() => _color = hex" />
+                        <span class="swatch-dot" aria-hidden="true"></span>
+                        <span class="swatch-label">@label</span>
+                    </label>
+                }
+            </fieldset>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">Create deck</button>
+                @if (_formError is not null)
+                {
+                    <span class="form-error" role="alert">@_formError</span>
+                }
+                else if (_decks is not null && _decks.Count >= Limits.DecksPerUser)
+                {
+                    <span class="hint">You have @Limits.DecksPerUser decks, the most allowed. Delete one to make another.</span>
+                }
+            </div>
+        </form>
+    </section>
+
+    @if (_error is not null)
+    {
+        <p class="form-error panel">@_error</p>
+    }
+    else if (_decks is null)
+    {
+        <p class="loading">Loading your decks…</p>
+    }
+    else if (_decks.Count == 0)
+    {
+        <section class="empty-state">
+            <p>No decks yet. Make your first one above, then add cards to it.</p>
+        </section>
+    }
+    else
+    {
+        <h4 class="section-title">Your decks <span class="count">@_decks.Count</span></h4>
+        <div class="room-grid">
+            @foreach (var deck in _decks)
+            {
+                var stats = StatsFor(deck);
+                <article class="room-card" @key="deck.Id" style="--room-color: @StudyRoomColors.Safe(deck.Color)">
+                    <a class="room-card-main" href="flashcards/deck/@deck.Id">
+                        <h4>@deck.Title</h4>
+                        @if (!string.IsNullOrWhiteSpace(deck.Description))
+                        {
+                            <p class="room-description">@deck.Description</p>
+                        }
+                    </a>
+
+                    <div class="room-stats">
+                        <span>@deck.Cards.Count of @Limits.CardsPerDeck cards</span>
+                        @if (stats.Answered == 0)
+                        {
+                            <span>Not quizzed yet</span>
+                        }
+                        else
+                        {
+                            <span>@stats.Percent% correct · @stats.NeedsStudy.Count to study</span>
+                            <div class="tracker-bar tracker-bar-thin" role="progressbar" aria-label="@deck.Title correct answers"
+                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="@stats.Percent">
+                                <div class="tracker-bar-fill" style="width:@(stats.Percent)%"></div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="room-actions">
+                        @if (_deleteId == deck.Id)
+                        {
+                            <span class="confirm-text">Delete "@deck.Title", its @deck.Cards.Count cards and its scores?</span>
+                            <button type="button" class="btn btn-small btn-danger" @onclick="() => DeleteAsync(deck)">Delete</button>
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _deleteId = null">Cancel</button>
+                        }
+                        else
+                        {
+                            <a class="btn btn-small" href="flashcards/deck/@deck.Id">Open</a>
+                            @if (deck.Cards.Count > 0)
+                            {
+                                <a class="btn btn-small btn-quiet" href="flashcards/deck/@deck.Id/quiz">Quiz</a>
+                            }
+                            <button type="button" class="btn-link" @onclick="() => _deleteId = deck.Id">Delete</button>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</main>
 
 @code {
+    private List<FlashcardDeck>? _decks;
+    private Dictionary<string, DeckProgress> _progress = new();
+    private string? _error;
 
+    private string _title = "";
+    private string _description = "";
+    private string _color = StudyRoomColors.Default;
+    private string? _formError;
+    private bool _saving;
+    private string? _deleteId;
+
+    private bool CanCreate =>
+        !_saving && !string.IsNullOrWhiteSpace(_title) && (_decks is null || _decks.Count < Limits.DecksPerUser);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Decks.Changed += OnDecksChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _decks = await Decks.GetAllAsync();
+            _progress = (await Decks.GetAllProgressAsync())
+                .GroupBy(p => p.DeckId)
+                .ToDictionary(g => g.Key, g => g.First());
+            _error = null;
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't load your decks. Make sure MongoDB is running on localhost:27017.";
+        }
+    }
+
+    private async void OnDecksChanged() => await InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+
+    private DeckStats StatsFor(FlashcardDeck deck) => DeckStats.From(deck, _progress.GetValueOrDefault(deck.Id));
+
+    // Creates the deck, then opens it so cards can be added straight away.
+    private async Task CreateAsync()
+    {
+        if (!CanCreate) return;
+        _saving = true;
+        _formError = null;
+        try
+        {
+            var deck = await Decks.CreateAsync(_title, _description, _color);
+            _title = _description = "";
+            _color = StudyRoomColors.Default;
+            Nav.NavigateTo($"/flashcards/deck/{deck.Id}");
+        }
+        catch (LimitException ex)
+        {
+            _formError = ex.Message;
+        }
+        catch (Exception)
+        {
+            _formError = "Couldn't save the deck. Is MongoDB running?";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(FlashcardDeck deck)
+    {
+        try
+        {
+            await Decks.DeleteAsync(deck.Id);
+            _deleteId = null;
+        }
+        catch (Exception)
+        {
+            _error = "Couldn't delete the deck. Is MongoDB running?";
+        }
+    }
+
+    public void Dispose() => Decks.Changed -= OnDecksChanged;
 }

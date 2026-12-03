@@ -1,3 +1,3 @@
-wwwroot\app.css
 wwwroot\js\timer-alert.js
 wwwroot\theme.js
+wwwroot\app.css
