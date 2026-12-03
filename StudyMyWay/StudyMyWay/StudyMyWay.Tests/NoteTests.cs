@@ -100,5 +100,45 @@ namespace StudyMyWay.Tests
         {
             Assert.IsNotNull(NoteService.CheckRoomHasSpace(50));
         }
+
+        [TestMethod]
+        public void PreviewTrimsSpaces()
+        {
+            var note = new StudyNote { Title = "Bio", Content = "   cells   " };
+            Assert.AreEqual("cells", note.Preview());
+        }
+
+        [TestMethod]
+        public void PreviewAtExactLimitIsNotCut()
+        {
+            var note = new StudyNote { Title = "Bio", Content = new string('a', 180) };
+            Assert.AreEqual(new string('a', 180), note.Preview());
+        }
+
+        [TestMethod]
+        public void CutPreviewDoesNotEndWithASpace()
+        {
+            var note = new StudyNote { Title = "Bio", Content = "Hello world" };
+            Assert.AreEqual("Hello…", note.Preview(6));
+        }
+
+        [TestMethod]
+        public void NoteWithBlankTitleIsUntitled()
+        {
+            var note = new StudyNote { Title = "   ", Content = "cells" };
+            Assert.AreEqual("Untitled note", note.DisplayTitle);
+        }
+
+        [TestMethod]
+        public void SpacesAroundNoteTitleDontCount()
+        {
+            Assert.IsNull(StudyNote.Check("  " + new string('a', 30) + "  ", "cells"));
+        }
+
+        [TestMethod]
+        public void MissingTitleIsReportedBeforeMissingText()
+        {
+            Assert.AreEqual("Give the note a title.", StudyNote.Check("", ""));
+        }
     }
 }

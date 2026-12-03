@@ -96,7 +96,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 6,
           "Children": [
             {
               "$type": "Document",
@@ -110,19 +110,6 @@
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-10T01:38:41.076Z",
               "IsPinned": true
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "StudyTimer.cs",
-              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
-              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
-              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
-              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
-              "ViewState": "AgIAAAsAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T02:26:21.594Z",
-              "EditorCaption": ""
             },
             {
               "$type": "Bookmark",
@@ -141,6 +128,23 @@
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e1b7d1f8-9b3c-49b1-8f4f-bfc63a88835d}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "StudyTimer.cs",
+              "DocumentMoniker": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "RelativeDocumentMoniker": "StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "ToolTip": "C:\\Users\\japonterivera\\workspace\\Capstone\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Model\\StudyTimer.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T02:26:21.594Z",
+              "EditorCaption": ""
+            },
+            {
               "$type": "Document",
               "DocumentIndex": 1,
               "Title": "MusicBar.razor",
@@ -150,8 +154,7 @@
               "RelativeToolTip": "StudyMyWay\\StudyMyWay\\Components\\Layout\\MusicBar.razor",
               "ViewState": "AgIAAGEAAAAAAAAAAADwv3kAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-02T19:46:02.339Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-02T19:46:02.339Z"
             },
             {
               "$type": "Document",

@@ -73,5 +73,81 @@ namespace StudyMyWay.Tests
         {
             Assert.AreEqual("Week 3 slides", Limits.Clip("Week 3 slides"));
         }
+
+        [TestMethod]
+        public void UppercaseExtensionIsAllowed()
+        {
+            Assert.IsNull(RoomFileService.CheckFile("NOTES.PDF", 1000));
+        }
+
+        [TestMethod]
+        public void OldWordFileIsAllowed()
+        {
+            Assert.IsNull(RoomFileService.CheckFile("essay.doc", 1000));
+        }
+
+        [TestMethod]
+        public void FileWithoutExtensionIsNotAllowed()
+        {
+            Assert.IsNotNull(RoomFileService.CheckFile("notes", 1000));
+        }
+
+        [TestMethod]
+        public void FileOfExactly25MBIsAllowed()
+        {
+            Assert.IsNull(RoomFileService.CheckFile("slides.pdf", RoomFile.MaxSizeBytes));
+        }
+
+        [TestMethod]
+        public void WordFileDownloadsInsteadOfOpening()
+        {
+            Assert.IsFalse(new RoomFile { Extension = ".docx" }.OpensInBrowser);
+        }
+
+        [TestMethod]
+        public void UnknownTypeIsSafeDownload()
+        {
+            var file = new RoomFile { Extension = ".exe" };
+            Assert.AreEqual("application/octet-stream", file.ContentType);
+            Assert.AreEqual("File", file.TypeLabel);
+        }
+
+        [TestMethod]
+        public void DownloadNameDoesNotRepeatExtension()
+        {
+            var file = new RoomFile { Title = "notes.txt", Extension = ".txt" };
+            Assert.AreEqual("notes.txt", file.DownloadName);
+        }
+
+        [TestMethod]
+        public void SmallFileSizeIsInBytes()
+        {
+            Assert.AreEqual("500 bytes", RoomFile.FormatSize(500));
+        }
+
+        [TestMethod]
+        public void LargeFileSizeIsInMB()
+        {
+            Assert.AreEqual("3 MB", RoomFile.FormatSize(3 * 1024 * 1024));
+        }
+
+        [TestMethod]
+        public void UploadBoxAcceptsEveryAllowedType()
+        {
+            foreach (var ext in new[] { ".pdf", ".docx", ".doc", ".txt" })
+                StringAssert.Contains(RoomFile.AcceptAttribute, ext);
+        }
+
+        [TestMethod]
+        public void ClipTrimsSpaces()
+        {
+            Assert.AreEqual("Math", Limits.Clip("   Math   "));
+        }
+
+        [TestMethod]
+        public void ClipDoesNotEndWithASpace()
+        {
+            Assert.AreEqual("abc", Limits.Clip("abc def", 4));
+        }
     }
 }

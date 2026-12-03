@@ -223,3 +223,4 @@ C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\Study
 C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Tests\obj\Debug\net8.0\StudyMyWay.Tests.pdb
 C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Tests\obj\Debug\net8.0\StudyMyWay.Tests.genruntimeconfig.cache
 C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Tests\obj\Debug\net8.0\ref\StudyMyWay.Tests.dll
+C:\Users\japonterivera\workspace\Capstone\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay\StudyMyWay.Tests\bin\Debug\net8.0\libman.json

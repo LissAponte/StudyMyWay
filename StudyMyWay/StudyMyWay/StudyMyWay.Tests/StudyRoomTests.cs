@@ -53,5 +53,55 @@ namespace StudyMyWay.Tests
             var count = new DeleteCount(3, "timer", "timers");
             Assert.AreEqual("timers", count.Label);
         }
+
+        [TestMethod]
+        public void MissingColorFallsBackToDefault()
+        {
+            Assert.AreEqual(StudyRoomColors.Default, StudyRoomColors.Safe(null));
+        }
+
+        [TestMethod]
+        public void KnownColorIsKept()
+        {
+            Assert.AreEqual("#355070", StudyRoomColors.Safe("#355070"));
+        }
+
+        [TestMethod]
+        public void DefaultColorIsOneOfTheChoices()
+        {
+            Assert.IsTrue(StudyRoomColors.All.Any(c => c.Hex == StudyRoomColors.Default));
+        }
+
+        [TestMethod]
+        public void RoomColorsAreAllDifferent()
+        {
+            Assert.AreEqual(StudyRoomColors.All.Count, StudyRoomColors.All.Select(c => c.Hex).Distinct().Count());
+        }
+
+        [TestMethod]
+        public void RoomWithOnlyNotesIsNotEmpty()
+        {
+            Assert.IsFalse(new RoomContents(0, 0, 0, 3).IsEmpty);
+        }
+
+        [TestMethod]
+        public void DeleteSummaryWithNothingIsEmpty()
+        {
+            var summary = new DeleteSummary(new[] { new DeleteCount(0, "file", "files") });
+            Assert.IsTrue(summary.IsEmpty);
+        }
+
+        [TestMethod]
+        public void DeleteSummaryWithNotesIsNotEmpty()
+        {
+            var summary = new DeleteSummary(new[] { new DeleteCount(0, "file", "files") }, Notes: 2);
+            Assert.IsFalse(summary.IsEmpty);
+        }
+
+        [TestMethod]
+        public void DeletePopupSaysZeroTimers()
+        {
+            Assert.AreEqual("timers", new DeleteCount(0, "timer", "timers").Label);
+        }
     }
 }

@@ -119,5 +119,67 @@ namespace StudyMyWay.Tests
             var link = MusicLink.Parse("https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6", out _)!;
             Assert.AreEqual(152, link.PlayerHeight);
         }
+
+        [TestMethod]
+        public void MissingLinkGivesAMessage()
+        {
+            MusicLink.Parse(null, out var error);
+            Assert.AreEqual("Paste a link from Spotify, Apple Music or Audiomack.", error);
+        }
+
+        [TestMethod]
+        public void VeryLongLinkIsNotAllowed()
+        {
+            var link = MusicLink.Parse("https://open.spotify.com/playlist/" + new string('a', MusicLink.MaxUrlLength), out var error);
+            Assert.IsNull(link);
+            Assert.AreEqual("That link is too long.", error);
+        }
+
+        [TestMethod]
+        public void SpotifySettingsPageIsNotMusic()
+        {
+            MusicLink.Parse("https://open.spotify.com/settings", out var error);
+            Assert.AreEqual("That Spotify link isn't a song, album, playlist, artist or podcast.", error);
+        }
+
+        [TestMethod]
+        public void PlainTextIsNotALink()
+        {
+            Assert.IsNull(MusicLink.Parse("lo-fi beats", out var error));
+            Assert.IsNotNull(error);
+        }
+
+        [TestMethod]
+        public void LinkWithSpacesAroundItWorks()
+        {
+            Assert.IsNotNull(MusicLink.Parse("   https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6   ", out _));
+        }
+
+        [TestMethod]
+        public void AppleMusicLinkIsAppleMusic()
+        {
+            var link = MusicLink.Parse("https://music.apple.com/us/album/1989-taylors-version/1708308989", out _)!;
+            Assert.AreEqual(MusicProvider.AppleMusic, link.Provider);
+            Assert.AreEqual("Apple Music", link.ProviderName);
+        }
+
+        [TestMethod]
+        public void AppleMusicPlayerHeight()
+        {
+            Assert.AreEqual(175, new MusicLink { Provider = MusicProvider.AppleMusic }.PlayerHeight);
+        }
+
+        [TestMethod]
+        public void AudiomackPlayerIsTallest()
+        {
+            Assert.AreEqual(252, new MusicLink { Provider = MusicProvider.Audiomack }.PlayerHeight);
+        }
+
+        [TestMethod]
+        public void PastedLinkIsKeptForOpeningInTheApp()
+        {
+            var pasted = "https://audiomack.com/innercatmusic/song/allegro-in-b-flat-k-3";
+            Assert.AreEqual(pasted, MusicLink.Parse(pasted, out _)!.Url);
+        }
     }
 }

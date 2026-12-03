@@ -176,5 +176,139 @@ namespace StudyMyWay.Tests
         {
             Assert.IsNotNull(ProgressTrackerService.CheckRoomHasSpace(20));
         }
+
+        [TestMethod]
+        public void SliderCannotGoBelowZero()
+        {
+            var tracker = new AssignmentTracker { Title = "Essay", ManualPercent = -5 };
+            Assert.AreEqual(0, tracker.Percent);
+        }
+
+        [TestMethod]
+        public void PercentFromTodosIsRounded()
+        {
+            var tracker = new AssignmentTracker
+            {
+                Title = "Essay",
+                Tasks = { new TrackerTask { Text = "Outline", Done = true }, new TrackerTask { Text = "Draft" }, new TrackerTask { Text = "Edit" } },
+            };
+            Assert.AreEqual(33, tracker.Percent);
+        }
+
+        [TestMethod]
+        public void TodoListWinsOverSlider()
+        {
+            var tracker = new AssignmentTracker
+            {
+                Title = "Essay",
+                ManualPercent = 100,
+                Tasks = { new TrackerTask { Text = "Draft" } },
+            };
+            Assert.AreEqual(0, tracker.Percent);
+            Assert.IsFalse(tracker.IsComplete);
+        }
+
+        [TestMethod]
+        public void TimeWorkedIncludesTheCurrentSession()
+        {
+            var start = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
+            var tracker = new AssignmentTracker { Title = "Essay", SecondsSpent = 60 };
+            tracker.StartWork(start);
+            Assert.AreEqual(TimeSpan.FromMinutes(3), tracker.TimeSpent(start.AddMinutes(2)));
+        }
+
+        [TestMethod]
+        public void StoppingWhenNotWorkingAddsNoTime()
+        {
+            var tracker = new AssignmentTracker { Title = "Essay" };
+            tracker.StopWork(new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc));
+            Assert.AreEqual(0, tracker.SecondsSpent);
+        }
+
+        [TestMethod]
+        public void ClockGoingBackwardsAddsNoTime()
+        {
+            var start = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
+            var tracker = new AssignmentTracker { Title = "Essay" };
+            tracker.StartWork(start);
+            tracker.StopWork(start.AddMinutes(-5));
+            Assert.AreEqual(0, tracker.SecondsSpent);
+            Assert.IsFalse(tracker.IsWorking);
+        }
+
+        [TestMethod]
+        public void UnfinishedTrackerKeepsWorking()
+        {
+            var start = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
+            var tracker = new AssignmentTracker { Title = "Essay", Tasks = { new TrackerTask { Text = "Draft" } } };
+            tracker.StartWork(start);
+            Assert.IsFalse(tracker.StopIfComplete(start.AddMinutes(30)));
+            Assert.IsTrue(tracker.IsWorking);
+        }
+
+        [TestMethod]
+        public void ShortTimeWorkedIsInSeconds()
+        {
+            Assert.AreEqual("45s", AssignmentTracker.FormatDuration(TimeSpan.FromSeconds(45)));
+        }
+
+        [TestMethod]
+        public void TimeWorkedInMinutesShowsSeconds()
+        {
+            Assert.AreEqual("12m 05s", AssignmentTracker.FormatDuration(new TimeSpan(0, 12, 5)));
+        }
+
+        [TestMethod]
+        public void SoonestDueDateSortsFirst()
+        {
+            var later = new AssignmentTracker { Title = "Later", DueDate = new DateTime(2026, 12, 20) };
+            var sooner = new AssignmentTracker { Title = "Sooner", DueDate = new DateTime(2026, 12, 5) };
+            var sorted = ProgressTrackerService.Sort(new[] { later, sooner });
+            Assert.AreSame(sooner, sorted[0]);
+        }
+
+        [TestMethod]
+        public void TrackersWithoutDueDateSortAfterDatedOnes()
+        {
+            var noDate = new AssignmentTracker { Title = "Someday" };
+            var dated = new AssignmentTracker { Title = "Dated", DueDate = new DateTime(2030, 1, 1) };
+            var sorted = ProgressTrackerService.Sort(new[] { noDate, dated });
+            Assert.AreSame(dated, sorted[0]);
+        }
+
+        [TestMethod]
+        public void SameDueDateSortsNewestFirst()
+        {
+            var due = new DateTime(2026, 12, 10);
+            var older = new AssignmentTracker { Title = "Older", DueDate = due, CreatedAt = new DateTime(2026, 11, 1) };
+            var newer = new AssignmentTracker { Title = "Newer", DueDate = due, CreatedAt = new DateTime(2026, 11, 20) };
+            var sorted = ProgressTrackerService.Sort(new[] { older, newer });
+            Assert.AreSame(newer, sorted[0]);
+        }
+
+        [TestMethod]
+        public void TrackerNameOfOnlySpacesIsNotValid()
+        {
+            Assert.AreEqual("Give the tracker a name.", AssignmentTracker.Check("   ", null, new DateTime(2026, 12, 2)));
+        }
+
+        [TestMethod]
+        public void SpacesAroundTrackerNameDontCount()
+        {
+            Assert.IsNull(AssignmentTracker.Check("  " + new string('a', 30) + "  ", null, new DateTime(2026, 12, 2)));
+        }
+
+        [TestMethod]
+        public void FirstDayOfEarliestYearIsValid()
+        {
+            Assert.IsNull(AssignmentTracker.CheckDueDate(new DateTime(2016, 1, 1), new DateTime(2026, 12, 2)));
+        }
+
+        [TestMethod]
+        public void DayBeforeEarliestYearSaysWhichYears()
+        {
+            Assert.AreEqual("Pick a due date between 2016 and 2036.",
+                AssignmentTracker.CheckDueDate(new DateTime(2015, 12, 31), new DateTime(2026, 12, 2)));
+        }
     }
 }
