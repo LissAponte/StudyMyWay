@@ -199,6 +199,45 @@ namespace StudyMyWay.Tests
             Assert.AreEqual("Hi, 123456", root.GetProperty("textContent").GetString());
         }
 
+        // ---------- Time limit ----------
+
+        private sealed class FixedOptions<T>(T value) : Microsoft.Extensions.Options.IOptionsMonitor<T>
+        {
+            public T CurrentValue => value;
+            public T Get(string? name) => value;
+            public IDisposable? OnChange(Action<T, string?> listener) => null;
+        }
+
+        private sealed class PlainHttpClients : IHttpClientFactory
+        {
+            public HttpClient CreateClient(string name) => new HttpClient();
+        }
+
+        private static EmailSender NewSender(EmailSettings settings) =>
+            new EmailSender(new FixedOptions<EmailSettings>(settings), new PlainHttpClients(),
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<EmailSender>.Instance);
+
+        [TestMethod]
+        public void EmailWaitsFifteenSecondsByDefault()
+        {
+            Assert.AreEqual(15, new EmailSettings().TimeoutSeconds);
+        }
+
+        [TestMethod]
+        public async Task UnreachableMailServerGivesUpInsteadOfFreezing()
+        {
+            // 10.255.255.1 never answers, like Gmail's port on a host that blocks SMTP.
+            var settings = new EmailSettings
+            {
+                Host = "10.255.255.1", SmtpUser = "app@example.com", SmtpPassword = "secret", TimeoutSeconds = 2,
+            };
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var sent = await NewSender(settings).SendAsync("student@example.com", "Your code", "123456");
+
+            Assert.IsFalse(sent);
+            Assert.IsTrue(clock.Elapsed < TimeSpan.FromSeconds(10), $"Took {clock.Elapsed.TotalSeconds:0} seconds");
+        }
+
         // ---------- Limits on codes ----------
 
         [TestMethod]

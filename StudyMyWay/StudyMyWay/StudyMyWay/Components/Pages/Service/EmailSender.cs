@@ -27,6 +27,11 @@ namespace StudyMyWay.Components.Pages.Service
         // If it's empty, SmtpUser is used.
         public string? FromEmail { get; set; }
 
+        // How long to wait for the mail server before giving up. Pages wait for the email to be
+        // sent, so without a limit a blocked connection (e.g. SMTP on Render's free tier)
+        // would freeze the page for about 100 seconds.
+        public int TimeoutSeconds { get; set; } = 15;
+
         public bool UsesBrevo => !string.IsNullOrWhiteSpace(BrevoApiKey);
 
         public bool IsConfigured => UsesBrevo
@@ -107,7 +112,8 @@ namespace StudyMyWay.Components.Pages.Service
             {
                 using var request = BuildBrevoRequest(settings, to, subject, body);
                 using var client = _http.CreateClient("Brevo");
-                using var response = await client.SendAsync(request);
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+                using var response = await client.SendAsync(request, timeout.Token);
                 if (response.IsSuccessStatusCode)
                 {
                     _log.LogInformation("Brevo accepted the email \"{Subject}\" to {To}. If it doesn't arrive, check that inbox's spam folder.",
@@ -153,14 +159,20 @@ namespace StudyMyWay.Components.Pages.Service
                     DeliveryMethod = SmtpDeliveryMethod.Network,
                     Credentials = new NetworkCredential(settings.CleanUser, settings.CleanPassword),
                 };
-                await smtp.SendMailAsync(message);
+                // SmtpClient.Timeout only covers the old non-async Send, so the limit is a cancellation token.
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+                await smtp.SendMailAsync(message, timeout.Token);
                 _log.LogInformation("Gmail accepted the email \"{Subject}\" to {To}. If it doesn't arrive, check that inbox's spam folder.",
                     subject, to);
                 return true;
             }
             catch (Exception ex)
             {
-                _log.LogError(ex, "Couldn't send the email \"{Subject}\" to {To}.", subject, to);
+                var why = ex is OperationCanceledException
+                    ? $"{settings.Host}:{settings.Port} didn't answer within {settings.TimeoutSeconds} seconds. " +
+                      "Many hosts (including Render's free tier) block SMTP; set Email__BrevoApiKey to send through Brevo instead."
+                    : ex.Message;
+                _log.LogError(ex, "Couldn't send the email \"{Subject}\" to {To}: {Why}", subject, to, why);
                 return false;
             }
         }

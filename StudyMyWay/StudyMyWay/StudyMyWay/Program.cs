@@ -122,6 +122,15 @@ builder.Services.AddScoped<DeckService>();
 
 var app = builder.Build();
 
+// Says in the log which way emails go out, so a missing or misspelled setting is easy to spot.
+{
+    var email = app.Services.GetRequiredService<IOptions<EmailSettings>>().Value;
+    var method = email.UsesBrevo ? $"Brevo (from {email.SenderEmail})"
+        : email.IsConfigured ? $"SMTP {email.Host}:{email.Port} (from {email.CleanUser})"
+        : "not set up: emails are only written to this log";
+    app.Logger.LogInformation("Email: {Method}", method);
+}
+
 app.UseForwardedHeaders();   // must come before anything that checks HTTPS or the visitor's address
 
 // Configure the HTTP request pipeline.
