@@ -87,9 +87,12 @@ builder.Services.AddIdentityCore<AppUser>(options =>
     .AddDefaultTokenProviders();
 
 // ---------- Email: confirmation codes, password reset codes, "password changed" notices ----------
-// Gmail login goes in User Secrets (Email:SmtpUser, Email:SmtpPassword). Until then, emails are
-// written to the Output window instead of being sent. See EmailSender.cs.
+// When deployed, emails go through Brevo (Email__BrevoApiKey, Email__FromEmail), because hosts like
+// Render block Gmail's SMTP port. On your computer, Gmail login can go in User Secrets
+// (Email:SmtpUser, Email:SmtpPassword). With neither, emails are written to the Output window
+// instead of being sent. See EmailSender.cs.
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+builder.Services.AddHttpClient("Brevo", client => client.Timeout = TimeSpan.FromSeconds(15));
 
 // When deployed, stop right away if email isn't set up. Otherwise new users would never get
 // their confirmation code and nobody would know why.
@@ -99,7 +102,8 @@ if (!builder.Environment.IsDevelopment())
     if (!emailSettings.IsConfigured)
         throw new InvalidOperationException(
             "Email isn't set up, so new accounts couldn't be confirmed. " +
-            "Set the environment variables Email__SmtpUser and Email__SmtpPassword on your host.");
+            "Set the environment variables Email__BrevoApiKey and Email__FromEmail on your host " +
+            "(or Email__SmtpUser and Email__SmtpPassword if your host allows SMTP).");
 }
 builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddMemoryCache();

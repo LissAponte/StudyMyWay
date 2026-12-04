@@ -1,12 +1,19 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Net.Mail;
 using Microsoft.Extensions.Options;
 
 namespace StudyMyWay.Components.Pages.Service
 {
-    // Email settings. Host, Port and FromName live in appsettings.json.
-    // SmtpUser and SmtpPassword are secret: put them in User Secrets on your computer,
-    // and in environment variables (Email__SmtpUser, Email__SmtpPassword) when deployed.
+    // Email settings. There are two ways to send:
+    //
+    // 1. Brevo (used when deployed). Emails go out as an HTTPS request on port 443, which hosts like
+    //    Render don't block. Set Email__BrevoApiKey and Email__FromEmail (an address you verified in Brevo).
+    // 2. Gmail SMTP on port 587 (works on your computer; Render's free tier blocks it).
+    //    Set Email:SmtpUser and Email:SmtpPassword in User Secrets.
+    //
+    // If a Brevo key is set, Brevo is used. Keys and passwords are secret: User Secrets on your
+    // computer, environment variables on the host, never appsettings.json.
     public sealed class EmailSettings
     {
         public string Host { get; set; } = "smtp.gmail.com";
@@ -15,7 +22,19 @@ namespace StudyMyWay.Components.Pages.Service
         public string? SmtpUser { get; set; }
         public string? SmtpPassword { get; set; }
 
-        public bool IsConfigured => !string.IsNullOrWhiteSpace(SmtpUser) && !string.IsNullOrWhiteSpace(SmtpPassword);
+        public string? BrevoApiKey { get; set; }
+        // The address emails come from. With Brevo it must be a sender you verified there.
+        // If it's empty, SmtpUser is used.
+        public string? FromEmail { get; set; }
+
+        public bool UsesBrevo => !string.IsNullOrWhiteSpace(BrevoApiKey);
+
+        public bool IsConfigured => UsesBrevo
+            ? !string.IsNullOrWhiteSpace(SenderEmail)
+            : !string.IsNullOrWhiteSpace(SmtpUser) && !string.IsNullOrWhiteSpace(SmtpPassword);
+
+        // The "from" address, without stray spaces.
+        public string SenderEmail => string.IsNullOrWhiteSpace(FromEmail) ? CleanUser : FromEmail.Trim();
 
         // The address to log in with, without stray spaces.
         public string CleanUser => (SmtpUser ?? "").Trim();
@@ -28,18 +47,22 @@ namespace StudyMyWay.Components.Pages.Service
                 : SmtpPassword ?? "";
     }
 
-    // Sends plain-text emails through SMTP (Gmail by default).
-    // Until SmtpUser and SmtpPassword are set, nothing is sent: the email is written to the
+    // Sends plain-text emails through Brevo's HTTPS API, or through SMTP (Gmail by default).
+    // Until one of them is set up, nothing is sent: the email is written to the
     // log instead (Visual Studio's Output window / the console), so codes can be tested locally.
     public sealed class EmailSender
     {
+        public const string BrevoUrl = "https://api.brevo.com/v3/smtp/email";
+
         // IOptionsMonitor (not IOptions) so edits to User Secrets are picked up without restarting the app.
         private readonly IOptionsMonitor<EmailSettings> _settings;
+        private readonly IHttpClientFactory _http;
         private readonly ILogger<EmailSender> _log;
 
-        public EmailSender(IOptionsMonitor<EmailSettings> settings, ILogger<EmailSender> log)
+        public EmailSender(IOptionsMonitor<EmailSettings> settings, IHttpClientFactory http, ILogger<EmailSender> log)
         {
             _settings = settings;
+            _http = http;
             _log = log;
         }
 
@@ -54,6 +77,59 @@ namespace StudyMyWay.Components.Pages.Service
                 return true;
             }
 
+            return settings.UsesBrevo
+                ? await SendWithBrevoAsync(settings, to, subject, body)
+                : await SendWithSmtpAsync(settings, to, subject, body);
+        }
+
+        // Builds the request Brevo expects. Kept separate so it can be checked in the unit tests.
+        public static HttpRequestMessage BuildBrevoRequest(EmailSettings settings, string to, string subject, string body)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, BrevoUrl)
+            {
+                Content = JsonContent.Create(new
+                {
+                    sender = new { name = settings.FromName, email = settings.SenderEmail },
+                    to = new[] { new { email = to.Trim() } },
+                    subject,
+                    textContent = body,
+                }),
+            };
+            request.Headers.Add("api-key", settings.BrevoApiKey!.Trim());
+            request.Headers.Add("accept", "application/json");
+            return request;
+        }
+
+        private async Task<bool> SendWithBrevoAsync(EmailSettings settings, string to, string subject, string body)
+        {
+            _log.LogInformation("Sending \"{Subject}\" to {To} from {From} through Brevo.", subject, to, settings.SenderEmail);
+            try
+            {
+                using var request = BuildBrevoRequest(settings, to, subject, body);
+                using var client = _http.CreateClient("Brevo");
+                using var response = await client.SendAsync(request);
+                if (response.IsSuccessStatusCode)
+                {
+                    _log.LogInformation("Brevo accepted the email \"{Subject}\" to {To}. If it doesn't arrive, check that inbox's spam folder.",
+                        subject, to);
+                    return true;
+                }
+
+                // Brevo explains what went wrong, e.g. a wrong key or a sender that isn't verified.
+                var reason = await response.Content.ReadAsStringAsync();
+                _log.LogError("Brevo refused the email \"{Subject}\" to {To}: {Status} {Reason}",
+                    subject, to, (int)response.StatusCode, reason);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "Couldn't reach Brevo to send the email \"{Subject}\" to {To}.", subject, to);
+                return false;
+            }
+        }
+
+        private async Task<bool> SendWithSmtpAsync(EmailSettings settings, string to, string subject, string body)
+        {
             // Never logs the password itself, only its length, to help spot a wrong or old one.
             // A Google App Password is exactly 16 letters.
             _log.LogInformation("Sending \"{Subject}\" to {To} from {From} through {Host}:{Port} (password is {Length} characters).",

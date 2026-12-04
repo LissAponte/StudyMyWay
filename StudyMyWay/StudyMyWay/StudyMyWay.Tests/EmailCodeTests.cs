@@ -150,6 +150,55 @@ namespace StudyMyWay.Tests
             Assert.AreEqual("app@gmail.com", new EmailSettings { SmtpUser = "  app@gmail.com " }.CleanUser);
         }
 
+        // ---------- Brevo ----------
+
+        [TestMethod]
+        public void BrevoKeyAndSenderIsSetUp()
+        {
+            var settings = new EmailSettings { BrevoApiKey = "xkeysib-test", FromEmail = "app@gmail.com" };
+            Assert.IsTrue(settings.UsesBrevo);
+            Assert.IsTrue(settings.IsConfigured);
+        }
+
+        [TestMethod]
+        public void BrevoKeyWithoutSenderIsNotSetUp()
+        {
+            Assert.IsFalse(new EmailSettings { BrevoApiKey = "xkeysib-test" }.IsConfigured);
+        }
+
+        [TestMethod]
+        public void BrevoSenderFallsBackToSmtpUser()
+        {
+            var settings = new EmailSettings { BrevoApiKey = "xkeysib-test", SmtpUser = " app@gmail.com " };
+            Assert.IsTrue(settings.IsConfigured);
+            Assert.AreEqual("app@gmail.com", settings.SenderEmail);
+        }
+
+        [TestMethod]
+        public void GmailLoginAloneDoesNotUseBrevo()
+        {
+            Assert.IsFalse(new EmailSettings { SmtpUser = "app@gmail.com", SmtpPassword = "abcd efgh ijkl mnop" }.UsesBrevo);
+        }
+
+        [TestMethod]
+        public async Task BrevoRequestHasKeySenderAndMessage()
+        {
+            var settings = new EmailSettings { BrevoApiKey = " xkeysib-test ", FromEmail = "app@gmail.com" };
+            using var request = EmailSender.BuildBrevoRequest(settings, "student@example.com", "Your code", "Hi, 123456");
+
+            Assert.AreEqual(HttpMethod.Post, request.Method);
+            Assert.AreEqual(EmailSender.BrevoUrl, request.RequestUri!.ToString());
+            Assert.AreEqual("xkeysib-test", request.Headers.GetValues("api-key").Single());
+
+            using var json = System.Text.Json.JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            var root = json.RootElement;
+            Assert.AreEqual("app@gmail.com", root.GetProperty("sender").GetProperty("email").GetString());
+            Assert.AreEqual("StudyMyWay", root.GetProperty("sender").GetProperty("name").GetString());
+            Assert.AreEqual("student@example.com", root.GetProperty("to")[0].GetProperty("email").GetString());
+            Assert.AreEqual("Your code", root.GetProperty("subject").GetString());
+            Assert.AreEqual("Hi, 123456", root.GetProperty("textContent").GetString());
+        }
+
         // ---------- Limits on codes ----------
 
         [TestMethod]
