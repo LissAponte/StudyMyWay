@@ -1,11 +1,12 @@
 ﻿@page "/registerAcc"
 @attribute [AllowAnonymous]
 @inject UserManager<AppUser> Users
-@inject SignInManager<AppUser> SignIn
+@inject AccountCodes Codes
 @inject NavigationManager Nav
 
-@* A plain server-rendered form (no @rendermode): signing in after registering has to
-   set a cookie, which only works during a normal page request. *@
+@* A plain server-rendered form (no @rendermode), like Login.
+   After registering, a 6-digit code is emailed and the user confirms it on /confirm-email,
+   which then logs them in. *@
 
 <PageTitle>Register</PageTitle>
 
@@ -85,7 +86,8 @@
         }
 
         // A new account starts empty: no rooms, notes, trackers or timers until the user makes them.
-        await SignIn.SignInAsync(user, isPersistent: false);
-        Nav.NavigateTo("initial-register");
+        // If the email can't be sent right now, the confirm page has a "Send a new code" button.
+        await Codes.SendConfirmationAsync(user);
+        Nav.NavigateTo($"confirm-email?email={Uri.EscapeDataString(user.Email)}&new=true");
     }
 }

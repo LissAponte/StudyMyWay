@@ -1,0 +1,132 @@
+@page "/confirm-email"
+@attribute [AllowAnonymous]
+@inject UserManager<AppUser> Users
+@inject SignInManager<AppUser> SignIn
+@inject AccountCodes Codes
+@inject NavigationManager Nav
+
+@* A plain server-rendered form (no @rendermode): signing in after confirming has to set a cookie.
+   Register and Login send people here with ?email=… after emailing them a 6-digit code. *@
+
+<PageTitle>Confirm your email</PageTitle>
+
+<main class="auth-page">
+    <section class="panel auth-card">
+        <h3>Confirm your email</h3>
+
+        @if (string.IsNullOrWhiteSpace(EmailAddress))
+        {
+            <p>This page needs the email you signed up with. Log in and we'll send you a new code.</p>
+            <a class="btn btn-primary" href="loginAcc">Go to login</a>
+        }
+        else
+        {
+            <p>We sent a 6-digit code to <strong>@EmailAddress</strong>. Type it below to finish. The code expires after a few minutes.</p>
+
+            @if (_message is not null)
+            {
+                <p class="form-success" role="status">@_message</p>
+            }
+
+            <EditForm Model="Input" FormName="confirm-code" OnValidSubmit="ConfirmAsync" method="post">
+                <DataAnnotationsValidator />
+
+                <div class="field">
+                    <label for="confirm-code">Code</label>
+                    <InputText id="confirm-code" @bind-Value="Input.Code" inputmode="numeric" autocomplete="one-time-code"
+                               maxlength="7" placeholder="123456" />
+                    <ValidationMessage For="() => Input.Code" />
+                </div>
+
+                @if (_error is not null)
+                {
+                    <p class="form-error" role="alert">@_error</p>
+                }
+
+                <button type="submit" class="btn btn-primary">Confirm</button>
+            </EditForm>
+
+            <form method="post" @formname="resend-code" @onsubmit="ResendAsync">
+                <AntiforgeryToken />
+                <p class="hint">Didn't get it? Check your spam folder, or</p>
+                <button type="submit" class="btn btn-quiet">Send a new code</button>
+            </form>
+        }
+    </section>
+</main>
+
+@code {
+    [SupplyParameterFromForm(FormName = "confirm-code")]
+    private CodeForm? Input { get; set; }
+
+    [SupplyParameterFromQuery(Name = "email")]
+    private string? EmailAddress { get; set; }
+
+    // Set by Register, so a brand-new account goes to the new-user welcome page afterwards.
+    [SupplyParameterFromQuery(Name = "new")]
+    private bool IsNew { get; set; }
+
+    private string? _error;
+    private string? _message;
+
+    private const string WrongCode = "That code isn't right or has expired. Check the newest email, or send a new code.";
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task ConfirmAsync()
+    {
+        var user = await FindUserAsync();
+        if (user is null)
+        {
+            _error = WrongCode;     // same message, so nobody learns which emails have accounts
+            return;
+        }
+        if (user.EmailConfirmed)
+        {
+            _message = "This email is already confirmed. You can log in.";
+            return;
+        }
+
+        switch (await Codes.ConfirmAsync(user, Input!.Code))
+        {
+            case CodeCheckResult.TooManyTries:
+                _error = $"Too many wrong codes. Wait {CodeGuard.WrongCodeWindow.TotalMinutes:0} minutes, then send a new code.";
+                return;
+            case CodeCheckResult.Wrong:
+                _error = WrongCode;
+                Input.Code = "";
+                return;
+        }
+
+        // The code proves they own the email, so log them in straight away.
+        await SignIn.SignInAsync(user, isPersistent: false);
+        Nav.NavigateTo(IsNew ? "initial-register" : AccountRules.SafeReturnUrl(null));
+    }
+
+    private async Task ResendAsync()
+    {
+        var user = await FindUserAsync();
+        if (user is null)
+            Codes.LogSkipped(EmailAddress ?? "", "no account uses this email");
+        else if (user.EmailConfirmed)
+            Codes.LogSkipped(user.Email, "this email is already confirmed");
+        else
+        {
+            var result = await Codes.SendConfirmationAsync(user);
+            if (result == CodeSendResult.TooSoon)
+            {
+                _message = "We just sent a code. Wait a minute before asking for another one.";
+                return;
+            }
+            if (result == CodeSendResult.Failed)
+            {
+                _error = "We couldn't send the email right now. Try again in a few minutes.";
+                return;
+            }
+        }
+        _message = "We sent a new code. Use the newest email; older codes may not work.";
+    }
+
+    private async Task<AppUser?> FindUserAsync() =>
+        string.IsNullOrWhiteSpace(EmailAddress) ? null : await Users.FindByEmailAsync(EmailAddress.Trim());
+}

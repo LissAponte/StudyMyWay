@@ -40,6 +40,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb21wb25lbnQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/ConfirmEmail.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb25maXJtRW1haWwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Error.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
@@ -70,6 +74,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Flashcards/StudySessionResults.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xGbGFzaGNhcmRzXFN0dWR5U2Vzc2lvblJlc3VsdHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/ForgotPassword.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xGb3Jnb3RQYXNzd29yZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Home.razor]
@@ -126,6 +134,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/Register.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZWdpc3Rlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/ResetPassword.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZXNldFBhc3N3b3JkLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/japonterivera/workspace/Capstone/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/StudyMyWay/Components/Pages/StudyRooms/DeleteRoomDialog.razor]

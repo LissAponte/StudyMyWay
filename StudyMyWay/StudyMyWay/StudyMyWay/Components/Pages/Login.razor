@@ -2,6 +2,7 @@
 @attribute [AllowAnonymous]
 @inject SignInManager<AppUser> SignIn
 @inject UserManager<AppUser> Users
+@inject AccountCodes Codes
 @inject NavigationManager Nav
 
 @* A plain server-rendered form (no @rendermode): logging in has to set a cookie,
@@ -16,6 +17,10 @@
         @if (LoggedOut)
         {
             <p class="form-success" role="status">You're logged out. See you next time!</p>
+        }
+        @if (PasswordReset)
+        {
+            <p class="form-success" role="status">Your password was changed. Log in with your new password.</p>
         }
 
         <EditForm Model="Input" FormName="login" OnValidSubmit="LoginAsync" method="post">
@@ -37,6 +42,7 @@
                 <InputCheckbox @bind-Value="Input.RememberMe" />
                 Keep me logged in on this computer
             </label>
+            <a class="btn-link" href="forgot-password">Forgot your password?</a>
 
             @if (_error is not null)
             {
@@ -62,6 +68,10 @@
     [SupplyParameterFromQuery(Name = "loggedOut")]
     private bool LoggedOut { get; set; }
 
+    // Set by the reset-password page after a new password is saved.
+    [SupplyParameterFromQuery(Name = "reset")]
+    private bool PasswordReset { get; set; }
+
     private string? _error;
 
     private async Task LoginAsync()
@@ -73,6 +83,15 @@
         var result = user is null
             ? Microsoft.AspNetCore.Identity.SignInResult.Failed
             : await SignIn.PasswordSignInAsync(user, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        // "Not allowed" means the email isn't confirmed yet. Identity says that before it checks
+        // the password, so check it here: only someone with the right password gets a new code.
+        if (result.IsNotAllowed && user is not null && await Users.CheckPasswordAsync(user, Input.Password))
+        {
+            await Codes.SendConfirmationAsync(user);   // if one was sent a moment ago, that code still works
+            Nav.NavigateTo($"confirm-email?email={Uri.EscapeDataString(user.Email)}");
+            return;
+        }
 
         if (!result.Succeeded)
         {

@@ -1,0 +1,218 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Caching.Memory;
+using StudyMyWay.Components.Model;
+using StudyMyWay.Components.Pages.Service;
+namespace StudyMyWay.Tests
+{
+    [TestClass]
+    public sealed class EmailCodeTests
+    {
+        private static bool IsValid(object form) =>
+            Validator.TryValidateObject(form, new ValidationContext(form), new List<ValidationResult>(), validateAllProperties: true);
+
+        private static CodeGuard NewGuard() => new CodeGuard(new MemoryCache(new MemoryCacheOptions()));
+
+        // ---------- Codes typed by the user ----------
+
+        [TestMethod]
+        public void SixDigitCodeIsValid()
+        {
+            Assert.IsTrue(IsValid(new CodeForm { Code = "482913" }));
+        }
+
+        [TestMethod]
+        public void CodeWithSpaceInTheMiddleIsValid()
+        {
+            Assert.IsTrue(IsValid(new CodeForm { Code = "482 913" }));
+        }
+
+        [TestMethod]
+        public void FiveDigitCodeIsNotValid()
+        {
+            Assert.IsFalse(IsValid(new CodeForm { Code = "48291" }));
+        }
+
+        [TestMethod]
+        public void CodeWithLettersIsNotValid()
+        {
+            Assert.IsFalse(IsValid(new CodeForm { Code = "48291a" }));
+        }
+
+        [TestMethod]
+        public void EmptyCodeIsNotValid()
+        {
+            Assert.IsFalse(IsValid(new CodeForm { Code = "" }));
+        }
+
+        [TestMethod]
+        public void CleanCodeKeepsOnlyDigits()
+        {
+            Assert.AreEqual("482913", AccountRules.CleanCode(" 482 913 "));
+        }
+
+        [TestMethod]
+        public void CleanCodeOfNothingIsEmpty()
+        {
+            Assert.AreEqual("", AccountRules.CleanCode(null));
+        }
+
+        // ---------- Forgot / reset password forms ----------
+
+        [TestMethod]
+        public void ForgotPasswordNeedsAnEmail()
+        {
+            Assert.IsFalse(IsValid(new EmailForm { Email = "" }));
+        }
+
+        [TestMethod]
+        public void ForgotPasswordWithEmailIsValid()
+        {
+            Assert.IsTrue(IsValid(new EmailForm { Email = "alice@example.com" }));
+        }
+
+        [TestMethod]
+        public void FilledInResetFormIsValid()
+        {
+            Assert.IsTrue(IsValid(new ResetPasswordForm { Code = "482913", Password = "Password1", ConfirmPassword = "Password1" }));
+        }
+
+        [TestMethod]
+        public void NewPasswordsMustMatch()
+        {
+            Assert.IsFalse(IsValid(new ResetPasswordForm { Code = "482913", Password = "Password1", ConfirmPassword = "Password2" }));
+        }
+
+        [TestMethod]
+        public void NewPasswordNeedsEightCharacters()
+        {
+            Assert.IsFalse(IsValid(new ResetPasswordForm { Code = "482913", Password = "Pass1", ConfirmPassword = "Pass1" }));
+        }
+
+        // ---------- Email wording ----------
+
+        [TestMethod]
+        public void ConfirmationEmailHasTheCodeAndName()
+        {
+            var text = AccountEmailText.Confirm("alice", "482913");
+            StringAssert.Contains(text, "482913");
+            StringAssert.Contains(text, "alice");
+        }
+
+        [TestMethod]
+        public void ResetEmailHasTheCode()
+        {
+            StringAssert.Contains(AccountEmailText.Reset("alice", "482913"), "482913");
+        }
+
+        [TestMethod]
+        public void PasswordChangedEmailSaysWhatToDo()
+        {
+            StringAssert.Contains(AccountEmailText.PasswordChanged("alice"), "Forgot your password?");
+        }
+
+        [TestMethod]
+        public void EmailWithoutLoginIsNotSetUp()
+        {
+            Assert.IsFalse(new EmailSettings().IsConfigured);
+        }
+
+        [TestMethod]
+        public void EmailWithLoginIsSetUp()
+        {
+            Assert.IsTrue(new EmailSettings { SmtpUser = "app@gmail.com", SmtpPassword = "abcd efgh ijkl mnop" }.IsConfigured);
+        }
+
+        [TestMethod]
+        public void EmailDefaultsToGmail()
+        {
+            var settings = new EmailSettings();
+            Assert.AreEqual("smtp.gmail.com", settings.Host);
+            Assert.AreEqual(587, settings.Port);
+        }
+
+        [TestMethod]
+        public void GmailAppPasswordSpacesAreRemoved()
+        {
+            var settings = new EmailSettings { SmtpUser = "app@gmail.com", SmtpPassword = "abcd efgh ijkl mnop" };
+            Assert.AreEqual("abcdefghijklmnop", settings.CleanPassword);
+        }
+
+        [TestMethod]
+        public void OtherMailServerPasswordIsKeptAsIs()
+        {
+            var settings = new EmailSettings { Host = "smtp.example.com", SmtpUser = "app@example.com", SmtpPassword = "pass word" };
+            Assert.AreEqual("pass word", settings.CleanPassword);
+        }
+
+        [TestMethod]
+        public void SpacesAroundSenderAreRemoved()
+        {
+            Assert.AreEqual("app@gmail.com", new EmailSettings { SmtpUser = "  app@gmail.com " }.CleanUser);
+        }
+
+        // ---------- Limits on codes ----------
+
+        [TestMethod]
+        public void FirstCodeCanBeSent()
+        {
+            Assert.IsTrue(NewGuard().TryStartSend("user1", "confirm"));
+        }
+
+        [TestMethod]
+        public void SecondCodeRightAwayIsTooSoon()
+        {
+            var guard = NewGuard();
+            guard.TryStartSend("user1", "confirm");
+            Assert.IsFalse(guard.TryStartSend("user1", "confirm"));
+        }
+
+        [TestMethod]
+        public void ResetCodeCanBeSentRightAfterConfirmCode()
+        {
+            var guard = NewGuard();
+            guard.TryStartSend("user1", "confirm");
+            Assert.IsTrue(guard.TryStartSend("user1", "reset"));
+        }
+
+        [TestMethod]
+        public void OtherUsersAreNotSlowedDown()
+        {
+            var guard = NewGuard();
+            guard.TryStartSend("user1", "confirm");
+            Assert.IsTrue(guard.TryStartSend("user2", "confirm"));
+        }
+
+        [TestMethod]
+        public void FourWrongCodesStillAllowed()
+        {
+            var guard = NewGuard();
+            for (var i = 0; i < CodeGuard.MaxWrongCodes - 1; i++) guard.RecordWrong("user1", "reset");
+            Assert.IsFalse(guard.TooManyWrong("user1", "reset"));
+        }
+
+        [TestMethod]
+        public void FiveWrongCodesAreTooMany()
+        {
+            var guard = NewGuard();
+            for (var i = 0; i < CodeGuard.MaxWrongCodes; i++) guard.RecordWrong("user1", "reset");
+            Assert.IsTrue(guard.TooManyWrong("user1", "reset"));
+        }
+
+        [TestMethod]
+        public void RightCodeClearsWrongTries()
+        {
+            var guard = NewGuard();
+            for (var i = 0; i < CodeGuard.MaxWrongCodes; i++) guard.RecordWrong("user1", "reset");
+            guard.Clear("user1", "reset");
+            Assert.IsFalse(guard.TooManyWrong("user1", "reset"));
+        }
+
+        [TestMethod]
+        public void WrongResetCodesDontBlockConfirming()
+        {
+            var guard = NewGuard();
+            for (var i = 0; i < CodeGuard.MaxWrongCodes; i++) guard.RecordWrong("user1", "reset");
+            Assert.IsFalse(guard.TooManyWrong("user1", "confirm"));
+        }
+    }
+}

@@ -1,6 +1,10 @@
 ﻿using StudyMyWay.Components;
 using MongoDB.Driver;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity;
 using StudyMyWay.Components.Model;
 using StudyMyWay.Components.Pages.Service;
@@ -10,7 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
-    .AddCircuitOptions(o => o.DetailedErrors = true)
+    .AddCircuitOptions(o => o.DetailedErrors = builder.Environment.IsDevelopment())   // full error details only on your computer
     .AddInteractiveWebAssemblyComponents();
 
 // MongoDB: connection string and database name live in appsettings.json
@@ -19,6 +23,24 @@ var mongoDatabaseName = builder.Configuration["MongoDb:Database"] ?? "studymyway
 
 builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoConnection));
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongoDatabaseName));
+
+// ---------- Keys that encrypt the login cookie and form tokens ----------
+// ASP.NET keeps these on disk by default. Many hosts wipe the disk on every redeploy, which would
+// log everyone out, so they're kept in the "DataProtectionKeys" collection instead. See MongoXmlRepository.cs.
+builder.Services.AddDataProtection().SetApplicationName("StudyMyWay");
+builder.Services.AddSingleton<IConfigureOptions<KeyManagementOptions>>(sp =>
+    new ConfigureOptions<KeyManagementOptions>(options =>
+        options.XmlRepository = new MongoXmlRepository(sp.GetRequiredService<IMongoDatabase>())));
+
+// ---------- Hosting behind a proxy ----------
+// Hosts like Render, Railway and Fly.io handle HTTPS themselves and pass requests on as plain HTTP.
+// These headers tell the app the visitor really used HTTPS, so it doesn't redirect in a loop.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();   // the host's proxy address isn't known ahead of time
+    options.KnownProxies.Clear();
+});
 
 // ---------- Accounts: ASP.NET Core Identity, with users stored in MongoDB ----------
 // Identity hashes passwords and handles the login cookie; MongoUserStore saves users
@@ -54,10 +76,35 @@ builder.Services.AddIdentityCore<AppUser>(options =>
         options.Password.RequireLowercase = true;
         options.Password.RequireUppercase = true;
         options.Password.RequireNonAlphanumeric = false;
-        options.SignIn.RequireConfirmedAccount = false;
+        // A new account must enter the 6-digit code emailed to it before it can log in.
+        options.SignIn.RequireConfirmedAccount = true;
+        // Use short 6-digit codes (not long links) for confirming emails and resetting passwords.
+        options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+        options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
     })
     .AddUserStore<MongoUserStore>()
-    .AddSignInManager();
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+// ---------- Email: confirmation codes, password reset codes, "password changed" notices ----------
+// Gmail login goes in User Secrets (Email:SmtpUser, Email:SmtpPassword). Until then, emails are
+// written to the Output window instead of being sent. See EmailSender.cs.
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+
+// When deployed, stop right away if email isn't set up. Otherwise new users would never get
+// their confirmation code and nobody would know why.
+if (!builder.Environment.IsDevelopment())
+{
+    var emailSettings = builder.Configuration.GetSection("Email").Get<EmailSettings>() ?? new EmailSettings();
+    if (!emailSettings.IsConfigured)
+        throw new InvalidOperationException(
+            "Email isn't set up, so new accounts couldn't be confirmed. " +
+            "Set the environment variables Email__SmtpUser and Email__SmtpPassword on your host.");
+}
+builder.Services.AddSingleton<EmailSender>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<CodeGuard>();
+builder.Services.AddScoped<AccountCodes>();
 
 builder.Services.AddScoped<BrowserService>();
 builder.Services.AddScoped<ProgressTrackerService>();
@@ -70,6 +117,8 @@ builder.Services.AddScoped<MusicService>();
 builder.Services.AddScoped<DeckService>();
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();   // must come before anything that checks HTTPS or the visitor's address
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
