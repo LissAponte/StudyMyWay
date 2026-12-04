@@ -1,0 +1,38 @@
+# Files Visual Studio and .NET create on your computer. They aren't code, they change
+# on every build, and Render builds its own copy from the Dockerfile, so Git skips them.
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache and personal settings
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+
+# NuGet packages (downloaded again on restore)
+*.nupkg
+**/packages/*
+
+# Editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets: never commit these
+*.env
+.env.*
+secrets.json
