@@ -1,2 +1,116 @@
 # StudyMyWay
- Capstone Project. 
+
+StudyMyWay is a study workspace built as a capstone project. Each user organizes their schoolwork into **study rooms** and has notes, files, flashcards, progress trackers, timers and background music in one place.
+
+Built with **ASP.NET Core 8 Blazor** (interactive server + WebAssembly), **MongoDB** and **ASP.NET Core Identity**.
+
+## Features
+
+- **Accounts:** register, log in and log out. A new account is confirmed with a 6-digit code sent by email. Users can reset a forgotten password with an emailed code and get a notice when their password changes. Each user sees only their own data.
+- **Study rooms:** group everything for a class or topic in one room.
+- **Notes:** write notes inside a room (up to 50 per room), or browse all of them from the notes dashboard.
+- **Room files:** upload PDF, Word (.doc/.docx) and .txt files up to 25 MB. They're stored in MongoDB GridFS, and the app checks that each file really is the type it claims to be. PDFs and text files open in the browser; Word files download.
+- **Flashcards:** build decks, study them in a session and see your results afterward.
+- **Progress trackers:** track assignments and goals with due dates (up to 20 per room).
+- **Study timers:** run timers that stay visible while you move between pages and alert you when they finish.
+- **Music:** paste a Spotify, Apple Music or Audiomack link to play music while you study.
+- **Dark mode.**
+
+## Project layout
+
+```
+docker-compose.yml          Local MongoDB for development
+StudyMyWay/
+  Dockerfile                Builds the app into a container image
+  StudyMyWay.sln
+  StudyMyWay/
+    StudyMyWay/             Server project: pages, services, models, Program.cs
+      Components/Pages/     Pages, grouped by feature (StudyRooms, Notes, Flashcards...)
+      Components/Pages/Service/  Data access and app logic (one service per feature)
+      Components/Model/     Data models and app-wide limits (Limits.cs)
+    StudyMyWay.Client/      WebAssembly client project
+    StudyMyWay.Tests/       MSTest unit tests
+    DemoFiles/              Sample files for trying out uploads
+```
+
+## Running it locally
+
+**You need:** the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and [Docker](https://www.docker.com/) (for MongoDB), or a MongoDB server of your own.
+
+1. Start MongoDB from the repository root:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+   Your data is kept in the `mongo-data` volume when you run `docker compose down`.
+
+2. Run the app:
+
+   ```powershell
+   dotnet run --project StudyMyWay/StudyMyWay/StudyMyWay
+   ```
+
+   Then open http://localhost:5153. You can also open `StudyMyWay/StudyMyWay.sln` in Visual Studio and press F5.
+
+3. **Email (optional on your computer).** If email isn't set up, confirmation and reset codes are written to the console instead of being sent, so you can still create accounts. To send real email through Gmail, store an [app password](https://support.google.com/accounts/answer/185833) in User Secrets:
+
+   ```powershell
+   dotnet user-secrets set "Email:SmtpUser" "you@gmail.com" --project StudyMyWay/StudyMyWay/StudyMyWay
+   ```
+
+   ```powershell
+   dotnet user-secrets set "Email:SmtpPassword" "your-app-password" --project StudyMyWay/StudyMyWay/StudyMyWay
+   ```
+
+## Running the tests
+
+```powershell
+dotnet test StudyMyWay/StudyMyWay.sln
+```
+
+Or use **Test > Test Explorer** in Visual Studio.
+
+## Configuration
+
+Settings are read from `appsettings.json`, User Secrets or environment variables. In environment variables, `__` stands for `:` (so `Email:FromEmail` becomes `Email__FromEmail`).
+
+| Setting | What it's for | Default |
+|---|---|---|
+| `ConnectionStrings__MongoDb` | MongoDB connection string | `mongodb://localhost:27017` |
+| `MongoDb__Database` | Database name | `studymyway` |
+| `Email__BrevoApiKey` | Brevo API key, used for sending email when deployed | none |
+| `Email__FromEmail` | Sender address (must be verified in Brevo) | none |
+| `Email__SmtpUser`, `Email__SmtpPassword` | SMTP login, used instead of Brevo if your host allows SMTP | none |
+| `Email__Host`, `Email__Port` | SMTP server | `smtp.gmail.com`, `587` |
+
+Outside Development, the app **refuses to start** unless email is set up, so that new users can always receive their confirmation code.
+
+## Deploying
+
+The app is deployed as a Docker container on **Render**, with **MongoDB Atlas** as the database and **Brevo** for email. Brevo is used because Render blocks outgoing SMTP.
+
+1. Create a free MongoDB Atlas cluster and copy its connection string.
+2. Create a Brevo account, verify a sender address and create an API key.
+3. On Render, create a **Web Service** from this repository using the Docker runtime. Set the root directory to `StudyMyWay` (the folder with the Dockerfile).
+4. Add the environment variables `ConnectionStrings__MongoDb`, `Email__BrevoApiKey` and `Email__FromEmail`.
+
+The container listens on port 8080. The login cookie keys are stored in MongoDB, so users stay logged in across redeploys.
+
+To build and run the image yourself:
+
+```powershell
+docker build -t studymyway StudyMyWay
+```
+
+```powershell
+docker run -p 8080:8080 -e ConnectionStrings__MongoDb="<connection string>" -e Email__BrevoApiKey="<key>" -e Email__FromEmail="<sender>" studymyway
+```
+
+### Free-tier limits
+
+There's no cap on the number of users, but the free plans have limits:
+
+- **Render:** the app sleeps after about 15 minutes without traffic, and the next visitor waits 30–60 seconds while it starts again. It runs with 512 MB of RAM.
+- **MongoDB Atlas (M0):** 512 MB of storage, shared by user data and uploaded files.
+- **Brevo:** about 300 emails a day.

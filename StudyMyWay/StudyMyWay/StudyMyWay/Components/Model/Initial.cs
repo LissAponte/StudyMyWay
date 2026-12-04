@@ -8,5 +8,5 @@
        //register page
 
         //if user logging back in
-    }
+    } 
 }
