@@ -13,7 +13,8 @@ Built with **ASP.NET Core 8 Blazor** (interactive server + WebAssembly), **Mongo
 - **Flashcards:** build decks, study them in a session and see your results afterward.
 - **Progress trackers:** track assignments and goals with due dates (up to 20 per room).
 - **Study timers:** run timers that stay visible while you move between pages and alert you when they finish.
-- **Music:** paste a Spotify, Apple Music or Audiomack link to play music while you study.
+- **Music:** paste a Spotify, Apple Music, Audiomack or YouTube Music link (song, album or playlist) to play music while you study.
+- **Languages:** use the 🌐 menu in the top bar to switch between English, Spanish and Brazilian Portuguese. The choice is saved in a cookie, a first visit follows the browser's language, and account emails are sent in the language the user picked.
 - **Dark mode.**
 
 ## Project layout
@@ -28,6 +29,8 @@ StudyMyWay/
       Components/Pages/     Pages, grouped by feature (StudyRooms, Notes, Flashcards...)
       Components/Pages/Service/  Data access and app logic (one service per feature)
       Components/Model/     Data models and app-wide limits (Limits.cs)
+      Localization/         Language list and translated sign-in errors
+      Resources/            Translations: SharedResource.es.resx and SharedResource.pt-BR.resx
     StudyMyWay.Client/      WebAssembly client project
     StudyMyWay.Tests/       MSTest unit tests
     DemoFiles/              Sample files for trying out uploads
@@ -70,6 +73,12 @@ dotnet test StudyMyWay/StudyMyWay.sln
 ```
 
 Or use **Test > Test Explorer** in Visual Studio.
+
+## Translations
+
+Pages are written in English, and each piece of visible text is wrapped as `@L["English text"]` (or `SharedResource.Get("English text")` in C# code). The English text is the key: its Spanish and Portuguese versions live in `Resources/SharedResource.es.resx` and `Resources/SharedResource.pt-BR.resx`, which you can edit in Visual Studio. Text with no translation shows in English, so a missing entry never breaks a page.
+
+To add text to a page, wrap it the same way and add the same key, with its translation, to both .resx files.
 
 ## Configuration
 
