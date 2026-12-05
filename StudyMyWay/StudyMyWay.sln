@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudyMyWay.Client", "StudyM
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudyMyWay.Tests", "StudyMyWay\StudyMyWay.Tests\StudyMyWay.Tests.csproj", "{3EB15A3C-B3D8-4DA4-A761-9C7F1D01BA79}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudyMyWay.Desktop", "StudyMyWay\StudyMyWay.Desktop\StudyMyWay.Desktop.csproj", "{D3CF4398-E711-425E-BEE0-613792F84C38}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{3EB15A3C-B3D8-4DA4-A761-9C7F1D01BA79}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3EB15A3C-B3D8-4DA4-A761-9C7F1D01BA79}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3EB15A3C-B3D8-4DA4-A761-9C7F1D01BA79}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3CF4398-E711-425E-BEE0-613792F84C38}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3CF4398-E711-425E-BEE0-613792F84C38}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3CF4398-E711-425E-BEE0-613792F84C38}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3CF4398-E711-425E-BEE0-613792F84C38}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

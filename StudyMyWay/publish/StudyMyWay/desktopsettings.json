@@ -1,0 +1,4 @@
+{
+  "_comment": "The address the desktop app opens. Use your Render address (https://...onrender.com) for the live site, or http://localhost:5153 while running the website on this PC.",
+  "SiteUrl": "https://studymyway.onrender.com"
+}
