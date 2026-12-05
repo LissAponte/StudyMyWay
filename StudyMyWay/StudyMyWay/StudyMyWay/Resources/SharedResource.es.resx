@@ -539,4 +539,6 @@
   <data name="{0} · {1} min" xml:space="preserve"><value>{0} · {1} min</value></data>
   <data name="{0}% correct · {1} to study" xml:space="preserve"><value>{0}% correctas · {1} por estudiar</value></data>
   <data name="{0}% correct, {1} to study" xml:space="preserve"><value>{0}% correctas, {1} por estudiar</value></data>
+  <data name="Open in new tab" xml:space="preserve"><value>Abrir en una pestaña nueva</value></data>
+  <data name="Close the browser" xml:space="preserve"><value>Cerrar el navegador</value></data>
 </root>

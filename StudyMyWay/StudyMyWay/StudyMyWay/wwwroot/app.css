@@ -1963,6 +1963,88 @@ body:has(.music-bar) {
     }
 }
 
+/* ---------- Browser panel ----------
+   Floats over the page under the top bar. It has no backdrop and ignores clicks/taps
+   outside it, so only its ✕ closes it. Drag the bottom-right corner to resize. */
+.browser-panel {
+    position: fixed;
+    top: 4.5rem;
+    right: var(--space-md);
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    width: min(500px, calc(100vw - 2 * var(--space-md)));
+    height: min(440px, calc(100vh - 6rem));
+    min-width: 280px;
+    min-height: 200px;
+    max-width: calc(100vw - 2 * var(--space-md));
+    max-height: calc(100vh - 5.5rem);
+    resize: both;
+    overflow: hidden;
+    background: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(44, 31, 27, 0.3);
+}
+
+    .browser-panel[hidden] {
+        display: none;
+    }
+
+.browser-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--accent-strong);
+    color: var(--on-accent);
+}
+
+.browser-title {
+    flex: 1;
+    font-weight: 600;
+}
+
+.browser-newtab {
+    color: inherit;
+    font-size: 0.85rem;
+}
+
+.browser-close {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+}
+
+    .browser-newtab:focus-visible,
+    .browser-close:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 1px;
+    }
+
+.browser-panel iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #fff;
+}
+
+/* Phones: full width under the top bar */
+@media (max-width: 760px) {
+    .browser-panel {
+        left: var(--space-sm);
+        right: var(--space-sm);
+        width: auto;
+        max-width: none;
+        height: 60vh;
+        resize: vertical;
+    }
+}
+
 /* ---------- Dark mode ----------
    Dark mode is on when the user picks it with the toggle in the top bar (theme.js sets
    data-theme on <html>), or when Windows/macOS is set to dark and they haven't picked light.
