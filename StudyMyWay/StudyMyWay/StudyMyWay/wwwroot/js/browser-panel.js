@@ -1,14 +1,46 @@
-// The in-app Browser panel (see MainLayout.razor), opened by the Browser buttons.
-// It pops up at the top of the screen and stays there while you click or touch anywhere else in the app,
+// The Browser buttons. In Chrome and Edge they open a floating window you can put anywhere on your screen
+// (see openFloatingWindow). Elsewhere they open the in-app Browser panel (see MainLayout.razor), which
+// pops up at the top of the screen and stays there while you click or touch anywhere else in the app,
 // and while you move between pages (data-permanent keeps it in place). Only its ✕ button closes it.
 // Drag its top bar to move it, and its corner grip to resize it (mouse, finger or pen).
 // Arrow keys on the grip resize it too. It keeps its place and size until the page is reloaded.
 (function () {
     var MIN_W = 280, MIN_H = 200, EDGE = 8;
 
+    var GOOGLE = 'https://www.google.com/webhp?igu=1';   // the Google address allowed inside another page
+    var pipWindow = null;
+
     function panel() { return document.getElementById('browser-panel'); }
 
+    // Chrome and Edge (desktop): a real window that floats above every other window on your screen.
+    // Drag it anywhere, resize it from its edges; it stays in front until you close it with its ✕,
+    // even while you click in the app or move between its pages.
+    async function openFloatingWindow() {
+        if (pipWindow && !pipWindow.closed) { pipWindow.focus(); return; }
+        var p = panel();
+        pipWindow = await window.documentPictureInPicture.requestWindow({ width: 560, height: 460 });
+        var doc = pipWindow.document;
+        doc.title = p ? p.getAttribute('aria-label') : 'Browser';
+        doc.body.style.cssText = 'margin:0;height:100vh;overflow:hidden;background:#fff';
+        var frame = doc.createElement('iframe');
+        frame.src = GOOGLE;
+        frame.title = doc.title;
+        frame.style.cssText = 'display:block;width:100%;height:100%;border:0';
+        doc.body.appendChild(frame);
+        pipWindow.addEventListener('pagehide', function () { pipWindow = null; });
+    }
+
     function open() {
+        if ('documentPictureInPicture' in window && window.isSecureContext) {
+            // Falls back to the panel inside the app if the browser refuses the window.
+            openFloatingWindow().catch(openPanel);
+            return true;
+        }
+        return openPanel();
+    }
+
+    // Other browsers (Firefox, Safari, phones): a panel inside the app instead.
+    function openPanel() {
         var p = panel();
         if (!p) return false;   // no panel on this page: the button opens Google in a new tab instead
         var frame = p.querySelector('iframe');
