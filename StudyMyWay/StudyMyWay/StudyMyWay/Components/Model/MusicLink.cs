@@ -4,7 +4,8 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace StudyMyWay.Components.Model
 {
-    public enum MusicProvider { Spotify, AppleMusic, Audiomack }
+    // New providers go at the end, so links already saved keep their provider.
+    public enum MusicProvider { Spotify, AppleMusic, Audiomack, YouTubeMusic }
 
     // A playlist, album or song link a user saved for background music.
     // Stored in the "MusicLinks" collection. The music bar plays it with the provider's own player.
@@ -43,6 +44,7 @@ namespace StudyMyWay.Components.Model
         {
             MusicProvider.Spotify => 152,
             MusicProvider.AppleMusic => 175,
+            MusicProvider.YouTubeMusic => 198,   // 16:9 video player at the music bar's width
             _ => 252,
         };
 
@@ -51,6 +53,7 @@ namespace StudyMyWay.Components.Model
             [MusicProvider.Spotify] = "Spotify",
             [MusicProvider.AppleMusic] = "Apple Music",
             [MusicProvider.Audiomack] = "Audiomack",
+            [MusicProvider.YouTubeMusic] = "YouTube Music",
         };
 
         public const int MaxUrlLength = 300;
@@ -67,18 +70,21 @@ namespace StudyMyWay.Components.Model
         private static readonly Regex AudiomackPath = new(
             @"^/(?:([A-Za-z0-9._-]+)/(song|album|playlist)|(song|album|playlist)/([A-Za-z0-9._-]+))/([A-Za-z0-9._-]+)/?$",
             RegexOptions.IgnoreCase);
+        // YouTube video ids are 11 characters; playlist ids (albums are playlists too) are longer.
+        private static readonly Regex YouTubeVideoId = new(@"^[A-Za-z0-9_-]{11}$");
+        private static readonly Regex YouTubePlaylistId = new(@"^[A-Za-z0-9_-]{12,80}$");
         private static readonly Regex AppleSongInAlbum = new(@"(?:^|&)i=(\d+)(?:&|$)");
 
         // Turns a pasted share link into the provider's official player address.
         // Returns null with a message for the user when the link isn't one we can play.
-        // Only these three providers' own addresses are ever put in the page.
+        // Only these providers' own addresses are ever put in the page.
         public static MusicLink? Parse(string? pasted, out string? error)
         {
             error = null;
             var text = pasted?.Trim() ?? "";
             if (text.Length == 0)
             {
-                error = "Paste a link from Spotify, Apple Music or Audiomack.";
+                error = "Paste a link from Spotify, Apple Music, Audiomack or YouTube Music.";
                 return null;
             }
             if (text.Length > MaxUrlLength)
@@ -153,7 +159,54 @@ namespace StudyMyWay.Components.Model
                 };
             }
 
-            error = "Only Spotify, Apple Music and Audiomack links can be played here.";
+            if (host == "music.youtube.com")
+                return YouTubeMusic(url, text, out error);
+
+            error = "Only Spotify, Apple Music, Audiomack and YouTube Music links can be played here.";
+            return null;
+        }
+
+        // YouTube Music has no player of its own for other sites, so its songs and playlists play in
+        // YouTube's player (the privacy-enhanced youtube-nocookie.com version), which plays the same music.
+        //   Song:              music.youtube.com/watch?v=VIDEO_ID  (an extra &list=... is kept)
+        //   Playlist or album: music.youtube.com/playlist?list=LIST_ID
+        private static MusicLink? YouTubeMusic(Uri url, string pasted, out string? error)
+        {
+            error = null;
+            var query = System.Web.HttpUtility.ParseQueryString(url.Query);
+            var video = query["v"];
+            var list = query["list"];
+
+            // "RD..." lists are YouTube's automatic mixes; other sites can't play them.
+            var playableList = list is not null && YouTubePlaylistId.IsMatch(list) && !list.StartsWith("RD", StringComparison.Ordinal);
+            const string Embed = "https://www.youtube-nocookie.com/embed/";
+
+            if (url.AbsolutePath.TrimEnd('/') == "/watch" && video is not null && YouTubeVideoId.IsMatch(video))
+            {
+                return new MusicLink
+                {
+                    Provider = MusicProvider.YouTubeMusic,
+                    Kind = "song",
+                    EmbedUrl = Embed + video + (playableList ? $"?list={list}" : ""),
+                    Url = pasted,
+                };
+            }
+
+            if (url.AbsolutePath.TrimEnd('/') == "/playlist" && playableList)
+            {
+                return new MusicLink
+                {
+                    Provider = MusicProvider.YouTubeMusic,
+                    // Albums are playlists whose id starts with OLAK5uy_.
+                    Kind = list!.StartsWith("OLAK5uy_", StringComparison.Ordinal) ? "album" : "playlist",
+                    EmbedUrl = $"{Embed}videoseries?list={list}",
+                    Url = pasted,
+                };
+            }
+
+            error = list?.StartsWith("RD", StringComparison.Ordinal) == true
+                ? "YouTube Music mixes and radios can't be played here. Share a song, album or playlist instead."
+                : "That YouTube Music link isn't a song, album or playlist. Use Share → Copy link on one.";
             return null;
         }
 

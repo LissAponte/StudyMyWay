@@ -1846,6 +1846,7 @@ select {
 .music-spotify { background: #1a7f45; }
 .music-applemusic { background: #b3213a; }
 .music-audiomack { background: #a14a00; }
+.music-youtubemusic { background: #b3120f; }
 
 .music-bar {
     position: fixed;

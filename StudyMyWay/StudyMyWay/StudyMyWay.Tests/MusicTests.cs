@@ -124,7 +124,7 @@ namespace StudyMyWay.Tests
         public void MissingLinkGivesAMessage()
         {
             MusicLink.Parse(null, out var error);
-            Assert.AreEqual("Paste a link from Spotify, Apple Music or Audiomack.", error);
+            Assert.AreEqual("Paste a link from Spotify, Apple Music, Audiomack or YouTube Music.", error);
         }
 
         [TestMethod]
@@ -180,6 +180,85 @@ namespace StudyMyWay.Tests
         {
             var pasted = "https://audiomack.com/innercatmusic/song/allegro-in-b-flat-k-3";
             Assert.AreEqual(pasted, MusicLink.Parse(pasted, out _)!.Url);
+        }
+
+        // ---------- YouTube Music ----------
+
+        [TestMethod]
+        public void YouTubeMusicSongLinkWorks()
+        {
+            var link = MusicLink.Parse("https://music.youtube.com/watch?v=jfKfPfyJRdk&si=abc123", out _)!;
+            Assert.AreEqual(MusicProvider.YouTubeMusic, link.Provider);
+            Assert.AreEqual("YouTube Music", link.ProviderName);
+            Assert.AreEqual("song", link.Kind);
+            Assert.AreEqual("https://www.youtube-nocookie.com/embed/jfKfPfyJRdk", link.EmbedUrl);
+        }
+
+        [TestMethod]
+        public void YouTubeMusicSongInPlaylistKeepsThePlaylist()
+        {
+            Assert.AreEqual("https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?list=PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i",
+                EmbedFor("https://music.youtube.com/watch?v=jfKfPfyJRdk&list=PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i"));
+        }
+
+        [TestMethod]
+        public void YouTubeMusicPlaylistLinkWorks()
+        {
+            var link = MusicLink.Parse("https://music.youtube.com/playlist?list=PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i&si=xyz", out _)!;
+            Assert.AreEqual("playlist", link.Kind);
+            Assert.AreEqual("https://www.youtube-nocookie.com/embed/videoseries?list=PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i", link.EmbedUrl);
+        }
+
+        [TestMethod]
+        public void YouTubeMusicAlbumIsCalledAnAlbum()
+        {
+            var link = MusicLink.Parse("https://music.youtube.com/playlist?list=OLAK5uy_kXg5Hbe8mX3w9Vr2u5bbsP9qJSvhSHqfk", out _)!;
+            Assert.AreEqual("album", link.Kind);
+        }
+
+        [TestMethod]
+        public void YouTubeMusicMixIsNotAllowed()
+        {
+            Assert.IsNull(MusicLink.Parse("https://music.youtube.com/playlist?list=RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs", out var error));
+            StringAssert.Contains(error, "mixes");
+        }
+
+        [TestMethod]
+        public void YouTubeMusicSongFromAMixStillPlaysTheSong()
+        {
+            Assert.AreEqual("https://www.youtube-nocookie.com/embed/jfKfPfyJRdk",
+                EmbedFor("https://music.youtube.com/watch?v=jfKfPfyJRdk&list=RDAMVMjfKfPfyJRdk"));
+        }
+
+        [TestMethod]
+        public void YouTubeMusicLinkWithBadIdIsNotAllowed()
+        {
+            Assert.IsNull(EmbedFor("https://music.youtube.com/watch?v=short"));
+        }
+
+        [TestMethod]
+        public void YouTubeMusicIdCannotSneakInOtherCode()
+        {
+            Assert.IsNull(EmbedFor("https://music.youtube.com/watch?v=abc\"><script>"));
+            Assert.IsNull(EmbedFor("https://music.youtube.com/playlist?list=PL1234567890\"onload=alert(1)"));
+        }
+
+        [TestMethod]
+        public void YouTubeMusicBrowsePageIsNotAllowed()
+        {
+            Assert.IsNull(EmbedFor("https://music.youtube.com/browse/MPREb_abcdefghijk"));
+        }
+
+        [TestMethod]
+        public void YouTubeMusicLookAlikeSiteIsNotAllowed()
+        {
+            Assert.IsNull(EmbedFor("https://music.youtube.com.evil.example/watch?v=jfKfPfyJRdk"));
+        }
+
+        [TestMethod]
+        public void YouTubeMusicPlayerFitsTheMusicBar()
+        {
+            Assert.AreEqual(198, new MusicLink { Provider = MusicProvider.YouTubeMusic }.PlayerHeight);
         }
     }
 }

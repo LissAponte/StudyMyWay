@@ -9,7 +9,7 @@
 <main>
     <header class="title">
         <h3>Music</h3>
-        <p class="subtitle">Background music while you study. Paste a link from Spotify, Apple Music or Audiomack.</p>
+        <p class="subtitle">Background music while you study. Paste a link from Spotify, Apple Music, Audiomack or YouTube Music.</p>
     </header>
 
     <ul class="page-nav">
@@ -28,7 +28,7 @@
                 <input id="music-url" type="url" inputmode="url" maxlength="@MusicLink.MaxUrlLength"
                        placeholder="e.g. https://open.spotify.com/playlist/…" aria-describedby="music-how"
                        @bind="_url" @bind:event="oninput" />
-                <small id="music-how" class="hint">In Spotify, Apple Music or Audiomack, open a playlist, album or song and use Share → Copy link.</small>
+                <small id="music-how" class="hint">In Spotify, Apple Music, Audiomack or YouTube Music, open a playlist, album or song and use Share → Copy link.</small>
             </div>
             <div class="field">
                 <label for="music-title">Name (optional)</label>
@@ -45,7 +45,7 @@
         </form>
         <p class="hint">
             Full songs play when you're signed in to that service in this browser (Spotify, or an Apple Music subscription).
-            Otherwise the player may only play short previews. Audiomack is free.
+            Otherwise the player may only play short previews. Audiomack and YouTube Music are free (YouTube may show ads, and a few songs can only be played on YouTube itself).
         </p>
     </section>
 
@@ -151,7 +151,7 @@
         }
         catch (LimitException ex)
         {
-            _formError = ex.Message;    // not a Spotify/Apple Music/Audiomack link, or too many saved
+            _formError = ex.Message;    // not a Spotify/Apple Music/Audiomack/YouTube Music link, or too many saved
         }
         catch (Exception)
         {

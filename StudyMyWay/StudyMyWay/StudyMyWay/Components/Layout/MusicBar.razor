@@ -1,5 +1,5 @@
 ﻿@* Background music bar shown on every page while music is loaded (see the Music page).
-   It plays the provider's own player (Spotify, Apple Music or Audiomack). Moving between
+   It plays the provider's own player (Spotify, Apple Music, Audiomack, or YouTube's player for YouTube Music). Moving between
    pages keeps this component and its player in place, so the music keeps going.
    Collapsing only hides the player; it keeps playing. Closing it stops the music.
    Audiomack's single-song player has no next/previous buttons of its own, so the bar adds
@@ -42,6 +42,14 @@
                 <iframe @key="link.Id" src="@link.EmbedUrl" title="Apple Music player: @link.Title" height="@link.PlayerHeight"
                         allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
                         sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+                        loading="lazy"></iframe>
+            }
+            else if (link.Provider == MusicProvider.YouTubeMusic)
+            {
+                @* YouTube's player needs to know which site it's on (the referrer), or it refuses to play. *@
+                <iframe @key="link.Id" src="@link.EmbedUrl" title="YouTube Music player: @link.Title" height="@link.PlayerHeight"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
                         loading="lazy"></iframe>
             }
             else
