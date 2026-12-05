@@ -9,41 +9,41 @@
     <div class="modal" role="alertdialog" aria-modal="true"
          aria-labelledby="delete-room-title" aria-describedby="delete-room-desc"
          @onkeydown="OnKeyDown">
-        <h4 id="delete-room-title" class="modal-title">Delete "@Room.Name"?</h4>
+        <h4 id="delete-room-title" class="modal-title">@L["Delete \"{0}\"?", Room.Name]</h4>
 
         @if (_contents is null && _error is null)
         {
-            <p class="loading">Checking what's in this room…</p>
+            <p class="loading">@L["Checking what's in this room…"]</p>
         }
         else if (_contents is not null)
         {
             <p id="delete-room-desc">
-                This permanently deletes the study room@(_contents.IsEmpty ? "." : " and everything below. This can't be undone.")
+                @(_contents.IsEmpty ? L["This permanently deletes the study room."] : L["This permanently deletes the study room and everything below. This can't be undone."])
             </p>
 
             @if (!_contents.IsEmpty)
             {
                 <ul class="delete-list">
-                    <li><strong>@_contents.Files</strong> @Plural(_contents.Files, "file", "files")</li>
-                    <li><strong>@_contents.Trackers</strong> @Plural(_contents.Trackers, "tracker", "trackers")</li>
-                    <li><strong>@_contents.Timers</strong> @Plural(_contents.Timers, "timer", "timers")</li>
+                    <li><strong>@_contents.Files</strong> @L[Plural(_contents.Files, "file", "files")]</li>
+                    <li><strong>@_contents.Trackers</strong> @L[Plural(_contents.Trackers, "tracker", "trackers")]</li>
+                    <li><strong>@_contents.Timers</strong> @L[Plural(_contents.Timers, "timer", "timers")]</li>
                 </ul>
             }
 
             @if (_contents.Notes > 0)
             {
                 <fieldset class="notes-choice">
-                    <legend>This room has @_contents.Notes @Plural(_contents.Notes, "note", "notes"). What should happen to @(_contents.Notes == 1 ? "it" : "them")?</legend>
+                    <legend>@(_contents.Notes == 1 ? L["This room has 1 note. What should happen to it?"] : L["This room has {0} notes. What should happen to them?", _contents.Notes])</legend>
                     <div class="choice-buttons" role="group">
                         <button type="button" class="choice @(_deleteNotes ? "" : "is-selected")" aria-pressed="@(_deleteNotes ? "false" : "true")"
                                 @onclick="() => _deleteNotes = false">
-                            <strong>Keep notes</strong>
-                            <span>They stay under Notes as "No room"</span>
+                            <strong>@L["Keep notes"]</strong>
+                            <span>@L["They stay under Notes as \"No room\""]</span>
                         </button>
                         <button type="button" class="choice @(_deleteNotes ? "is-selected is-danger" : "")" aria-pressed="@(_deleteNotes ? "true" : "false")"
                                 @onclick="() => _deleteNotes = true">
-                            <strong>Delete notes</strong>
-                            <span>Removed with the room</span>
+                            <strong>@L["Delete notes"]</strong>
+                            <span>@L["Removed with the room"]</span>
                         </button>
                     </div>
                 </fieldset>
@@ -56,9 +56,9 @@
         }
 
         <div class="modal-actions">
-            <button type="button" class="btn btn-quiet" @ref="_keepButton" @onclick="KeepAsync" disabled="@_deleting">Keep study room</button>
+            <button type="button" class="btn btn-quiet" @ref="_keepButton" @onclick="KeepAsync" disabled="@_deleting">@L["Keep study room"]</button>
             <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@(_deleting || _contents is null)">
-                @(_deleting ? "Deleting…" : "Delete room")
+                @(_deleting ? L["Deleting…"] : L["Delete room"])
             </button>
         </div>
     </div>
@@ -100,7 +100,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't check this room. Is MongoDB running?";
+            _error = L["Couldn't check this room. Is MongoDB running?"];
         }
     }
 
@@ -138,7 +138,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete the room. Is MongoDB running?";
+            _error = L["Couldn't delete the room. Is MongoDB running?"];
         }
         finally
         {

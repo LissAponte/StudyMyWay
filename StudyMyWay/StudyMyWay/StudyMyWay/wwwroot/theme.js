@@ -24,8 +24,11 @@
         for (var i = 0; i < buttons.length; i++) {
             var dark = theme === 'dark';
             buttons[i].querySelector('.theme-toggle-icon').textContent = dark ? '☀' : '☾'; // sun / moon
-            buttons[i].querySelector('.theme-toggle-label').textContent = dark ? 'Light mode' : 'Dark mode';
-            buttons[i].title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+            // The words come from the page (data-label-*), so they're in the user's language.
+            var b = buttons[i];
+            b.querySelector('.theme-toggle-label').textContent =
+                dark ? (b.dataset.labelLight || 'Light mode') : (b.dataset.labelDark || 'Dark mode');
+            b.title = dark ? (b.dataset.titleLight || 'Switch to light mode') : (b.dataset.titleDark || 'Switch to dark mode');
         }
     }
 

@@ -8,40 +8,40 @@
    After registering, a 6-digit code is emailed and the user confirms it on /confirm-email,
    which then logs them in. *@
 
-<PageTitle>Register</PageTitle>
+<PageTitle>@L["Register"]</PageTitle>
 
 <main class="auth-page">
     <section class="panel auth-card">
 
-        <h3>Please register here!</h3>
+        <h3>@L["Please register here!"]</h3>
 
         <EditForm Model="Input" FormName="register" OnValidSubmit="RegisterAsync" method="post">
             <DataAnnotationsValidator />
 
             <div class="field">
-                <label for="register-user">Username</label>
+                <label for="register-user">@L["Username"]</label>
                 <InputText id="register-user" @bind-Value="Input.UserName" autocomplete="username"
-                           maxlength="@Limits.TextBox" placeholder="Username..." />
+                           maxlength="@Limits.TextBox" placeholder="@L["Username..."]" />
                 <ValidationMessage For="() => Input.UserName" />
             </div>
             <div class="field">
-                <label for="register-email">Email</label>
+                <label for="register-email">@L["Email"]</label>
                 <InputText id="register-email" type="email" @bind-Value="Input.Email" autocomplete="email"
-                           maxlength="@AccountRules.MaxEmailLength" placeholder="Email..." />
+                           maxlength="@AccountRules.MaxEmailLength" placeholder="@L["Email..."]" />
                 <ValidationMessage For="() => Input.Email" />
             </div>
             <div class="field">
-                <label for="register-password">Password</label>
+                <label for="register-password">@L["Password"]</label>
                 <InputText id="register-password" type="password" @bind-Value="Input.Password"
                            autocomplete="new-password" maxlength="@AccountRules.MaxPasswordLength"
-                           placeholder="Password..." aria-describedby="password-rules" />
-                <small id="password-rules" class="hint">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</small>
+                           placeholder="@L["Password..."]" aria-describedby="password-rules" />
+                <small id="password-rules" class="hint">@L["At least 8 characters, with an uppercase letter, a lowercase letter and a number."]</small>
                 <ValidationMessage For="() => Input.Password" />
             </div>
             <div class="field">
-                <label for="register-confirm">Confirm password</label>
+                <label for="register-confirm">@L["Confirm password"]</label>
                 <InputText id="register-confirm" type="password" @bind-Value="Input.ConfirmPassword"
-                           autocomplete="new-password" maxlength="@AccountRules.MaxPasswordLength" placeholder="Password again..." />
+                           autocomplete="new-password" maxlength="@AccountRules.MaxPasswordLength" placeholder="@L["Password again..."]" />
                 <ValidationMessage For="() => Input.ConfirmPassword" />
             </div>
 
@@ -55,11 +55,11 @@
                 </ul>
             }
 
-            <button type="submit" class="btn btn-primary">Register</button>
+            <button type="submit" class="btn btn-primary">@L["Register"]</button>
         </EditForm>
 
-        <p>If you already have an account go to Login instead!</p>
-        <a class="btn btn-quiet" href="loginAcc">Login</a>
+        <p>@L["If you already have an account go to Login instead!"]</p>
+        <a class="btn btn-quiet" href="loginAcc">@L["Login"]</a>
     </section>
 </main>
 

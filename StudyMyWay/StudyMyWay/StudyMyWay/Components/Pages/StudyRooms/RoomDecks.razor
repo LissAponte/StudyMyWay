@@ -5,9 +5,9 @@
 @inject DeckService Decks
 
 <div class="section-head">
-    <h4 class="section-title">Flashcards <span class="count">@_inRoom.Count</span></h4>
+    <h4 class="section-title">@L["Flashcards"] <span class="count">@_inRoom.Count</span></h4>
     <div class="section-actions">
-        <a class="btn btn-small btn-quiet" href="flashcards">All decks</a>
+        <a class="btn btn-small btn-quiet" href="flashcards">@L["All decks"]</a>
     </div>
 </div>
 
@@ -19,7 +19,7 @@
 @if (_inRoom.Count == 0)
 {
     <section class="empty-state">
-        <p>No flashcard decks in this room yet.</p>
+        <p>@L["No flashcard decks in this room yet."]</p>
     </section>
 }
 else
@@ -34,17 +34,17 @@ else
                 <div class="file-main">
                     <a class="file-title" href="flashcards/deck/@deck.Id">@deck.Title</a>
                     <span class="file-meta">
-                        @deck.Cards.Count @(deck.Cards.Count == 1 ? "card" : "cards")
-                        · @(stats.Answered == 0 ? "not quizzed yet" : $"{stats.Percent}% correct, {stats.NeedsStudy.Count} to study")
+                        @(deck.Cards.Count == 1 ? L["1 card"] : L["{0} cards", deck.Cards.Count])
+                        · @(stats.Answered == 0 ? L["not quizzed yet"] : L["{0}% correct, {1} to study", stats.Percent, stats.NeedsStudy.Count])
                     </span>
                 </div>
                 <div class="file-actions">
                     @if (deck.Cards.Count > 0)
                     {
-                        <a class="btn btn-small btn-quiet" href="@($"flashcards/deck/{deck.Id}/review?room={room}")">Review</a>
-                        <a class="btn btn-small" href="@($"flashcards/deck/{deck.Id}/quiz?room={room}")">Quiz</a>
+                        <a class="btn btn-small btn-quiet" href="@($"flashcards/deck/{deck.Id}/review?room={room}")">@L["Review"]</a>
+                        <a class="btn btn-small" href="@($"flashcards/deck/{deck.Id}/quiz?room={room}")">@L["Quiz"]</a>
                     }
-                    <button type="button" class="btn-link" @onclick="() => RemoveAsync(deck)">Remove from room</button>
+                    <button type="button" class="btn-link" @onclick="() => RemoveAsync(deck)">@L["Remove from room"]</button>
                 </div>
             </article>
         }
@@ -54,20 +54,20 @@ else
 @if (Addable.Any())
 {
     <div class="deck-add">
-        <label class="visually-hidden" for="room-deck-pick">Deck to add</label>
+        <label class="visually-hidden" for="room-deck-pick">@L["Deck to add"]</label>
         <select id="room-deck-pick" @bind="_pick">
-            <option value="">Add a deck to this room…</option>
+            <option value="">@L["Add a deck to this room…"]</option>
             @foreach (var deck in Addable)
             {
                 <option value="@deck.Id">@deck.Title</option>
             }
         </select>
-        <button type="button" class="btn btn-small" disabled="@string.IsNullOrEmpty(_pick)" @onclick="AddAsync">Add</button>
+        <button type="button" class="btn btn-small" disabled="@string.IsNullOrEmpty(_pick)" @onclick="AddAsync">@L["Add"]</button>
     </div>
 }
 else if (_loaded && _mine.Count == 0)
 {
-    <p class="hint">You don't have any flashcard decks yet. <a href="flashcards">Make one</a>.</p>
+    <p class="hint">@L["You don't have any flashcard decks yet."] <a href="flashcards">@L["Make one"]</a>.</p>
 }
 
 @code {
@@ -99,7 +99,7 @@ else if (_loaded && _mine.Count == 0)
         }
         catch (Exception)
         {
-            _error = "Couldn't load this room's flashcards. Is MongoDB running?";
+            _error = L["Couldn't load this room's flashcards. Is MongoDB running?"];
         }
         _loaded = true;
     }
@@ -114,13 +114,13 @@ else if (_loaded && _mine.Count == 0)
             await Decks.AddToRoomAsync(_pick, RoomId);
             _pick = "";
         }
-        catch (Exception) { _error = "Couldn't add the deck. Is MongoDB running?"; }
+        catch (Exception) { _error = L["Couldn't add the deck. Is MongoDB running?"]; }
     }
 
     private async Task RemoveAsync(FlashcardDeck deck)
     {
         try { await Decks.RemoveFromRoomAsync(deck.Id, RoomId); }
-        catch (Exception) { _error = "Couldn't remove the deck. Is MongoDB running?"; }
+        catch (Exception) { _error = L["Couldn't remove the deck. Is MongoDB running?"]; }
     }
 
     public void Dispose() => Decks.Changed -= OnDecksChanged;

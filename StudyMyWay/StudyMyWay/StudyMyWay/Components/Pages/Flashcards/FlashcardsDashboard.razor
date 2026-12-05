@@ -4,56 +4,56 @@
 @inject DeckService Decks
 @rendermode InteractiveServer
 
-<PageTitle>Flashcards</PageTitle>
+<PageTitle>@L["Flashcards"]</PageTitle>
 
 <main>
     <header class="title">
-        <h3>Flashcards</h3>
-        <p class="subtitle">Make a deck of up to @Limits.CardsPerDeck cards, review it, then quiz yourself to see what still needs work.</p>
+        <h3>@L["Flashcards"]</h3>
+        <p class="subtitle">@L["Make a deck of up to {0} cards, review it, then quiz yourself to see what still needs work.", Limits.CardsPerDeck]</p>
     </header>
 
     <ul class="page-nav">
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Homepage"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["Study Rooms"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["Notes"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>@L["Progress Tracker"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>@L["Timers"]</button></li>
     </ul>
 
     <section class="panel">
-        <h4 class="panel-title">New deck</h4>
+        <h4 class="panel-title">@L["New deck"]</h4>
         <form class="form-grid" @onsubmit="CreateAsync">
             <div class="field">
-                <label for="deck-title">Title</label>
-                <input id="deck-title" maxlength="@Limits.TextBox" placeholder="e.g. Biology terms"
+                <label for="deck-title">@L["Title"]</label>
+                <input id="deck-title" maxlength="@Limits.TextBox" placeholder="@L["e.g. Biology terms"]"
                        @bind="_title" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="deck-description">Description (optional)</label>
-                <input id="deck-description" maxlength="@Limits.TextBox" placeholder="e.g. Chapter 3 vocabulary"
+                <label for="deck-description">@L["Description (optional)"]</label>
+                <input id="deck-description" maxlength="@Limits.TextBox" placeholder="@L["e.g. Chapter 3 vocabulary"]"
                        @bind="_description" @bind:event="oninput" />
             </div>
             <fieldset class="field field-wide swatches">
-                <legend>Color</legend>
+                <legend>@L["Color"]</legend>
                 @foreach (var (hex, label) in StudyRoomColors.All)
                 {
                     <label class="swatch" style="--room-color: @hex">
                         <input type="radio" name="deck-color" value="@hex"
                                checked="@(_color == hex)" @onchange="() => _color = hex" />
                         <span class="swatch-dot" aria-hidden="true"></span>
-                        <span class="swatch-label">@label</span>
+                        <span class="swatch-label">@L[label]</span>
                     </label>
                 }
             </fieldset>
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">Create deck</button>
+                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">@L["Create deck"]</button>
                 @if (_formError is not null)
                 {
                     <span class="form-error" role="alert">@_formError</span>
                 }
                 else if (_decks is not null && _decks.Count >= Limits.DecksPerUser)
                 {
-                    <span class="hint">You have @Limits.DecksPerUser decks, the most allowed. Delete one to make another.</span>
+                    <span class="hint">@L["You have {0} decks, the most allowed. Delete one to make another.", Limits.DecksPerUser]</span>
                 }
             </div>
         </form>
@@ -65,17 +65,17 @@
     }
     else if (_decks is null)
     {
-        <p class="loading">Loading your decks…</p>
+        <p class="loading">@L["Loading your decks…"]</p>
     }
     else if (_decks.Count == 0)
     {
         <section class="empty-state">
-            <p>No decks yet. Make your first one above, then add cards to it.</p>
+            <p>@L["No decks yet. Make your first one above, then add cards to it."]</p>
         </section>
     }
     else
     {
-        <h4 class="section-title">Your decks <span class="count">@_decks.Count</span></h4>
+        <h4 class="section-title">@L["Your decks"] <span class="count">@_decks.Count</span></h4>
         <div class="room-grid">
             @foreach (var deck in _decks)
             {
@@ -90,15 +90,15 @@
                     </a>
 
                     <div class="room-stats">
-                        <span>@deck.Cards.Count of @Limits.CardsPerDeck cards</span>
+                        <span>@L["{0} of {1} cards", deck.Cards.Count, Limits.CardsPerDeck]</span>
                         @if (stats.Answered == 0)
                         {
-                            <span>Not quizzed yet</span>
+                            <span>@L["Not quizzed yet"]</span>
                         }
                         else
                         {
-                            <span>@stats.Percent% correct · @stats.NeedsStudy.Count to study</span>
-                            <div class="tracker-bar tracker-bar-thin" role="progressbar" aria-label="@deck.Title correct answers"
+                            <span>@L["{0}% correct · {1} to study", stats.Percent, stats.NeedsStudy.Count]</span>
+                            <div class="tracker-bar tracker-bar-thin" role="progressbar" aria-label="@L["{0} correct answers", deck.Title]"
                                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="@stats.Percent">
                                 <div class="tracker-bar-fill" style="width:@(stats.Percent)%"></div>
                             </div>
@@ -108,18 +108,18 @@
                     <div class="room-actions">
                         @if (_deleteId == deck.Id)
                         {
-                            <span class="confirm-text">Delete "@deck.Title", its @deck.Cards.Count cards and its scores?</span>
-                            <button type="button" class="btn btn-small btn-danger" @onclick="() => DeleteAsync(deck)">Delete</button>
-                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _deleteId = null">Cancel</button>
+                            <span class="confirm-text">@L["Delete \"{0}\", its {1} cards and its scores?", deck.Title, deck.Cards.Count]</span>
+                            <button type="button" class="btn btn-small btn-danger" @onclick="() => DeleteAsync(deck)">@L["Delete"]</button>
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _deleteId = null">@L["Cancel"]</button>
                         }
                         else
                         {
-                            <a class="btn btn-small" href="flashcards/deck/@deck.Id">Open</a>
+                            <a class="btn btn-small" href="flashcards/deck/@deck.Id">@L["Open"]</a>
                             @if (deck.Cards.Count > 0)
                             {
-                                <a class="btn btn-small btn-quiet" href="flashcards/deck/@deck.Id/quiz">Quiz</a>
+                                <a class="btn btn-small btn-quiet" href="flashcards/deck/@deck.Id/quiz">@L["Quiz"]</a>
                             }
-                            <button type="button" class="btn-link" @onclick="() => _deleteId = deck.Id">Delete</button>
+                            <button type="button" class="btn-link" @onclick="() => _deleteId = deck.Id">@L["Delete"]</button>
                         }
                     </div>
                 </article>
@@ -161,7 +161,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load your decks. Please try again in a moment.";
+            _error = L["Couldn't load your decks. Please try again in a moment."];
         }
     }
 
@@ -188,7 +188,7 @@
         }
         catch (Exception)
         {
-            _formError = "Couldn't save the deck. Is MongoDB running?";
+            _formError = L["Couldn't save the deck. Is MongoDB running?"];
         }
         finally
         {
@@ -205,7 +205,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete the deck. Is MongoDB running?";
+            _error = L["Couldn't delete the deck. Is MongoDB running?"];
         }
     }
 

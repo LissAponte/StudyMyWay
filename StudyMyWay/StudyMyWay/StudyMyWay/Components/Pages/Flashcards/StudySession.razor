@@ -3,27 +3,27 @@
 @inject DeckService Decks
 @rendermode InteractiveServer
 
-<PageTitle>@(IsQuiz ? "Quiz" : "Review"): @(_deck?.Title ?? "Deck")</PageTitle>
+<PageTitle>@(IsQuiz ? L["Quiz"] : L["Review"]): @(_deck?.Title ?? L["Deck"].Value)</PageTitle>
 
 <main>
     @if (_loading)
     {
-        <p class="loading">Loading deck…</p>
+        <p class="loading">@L["Loading deck…"]</p>
     }
     else if (_deck is null)
     {
-        <header class="title"><h3>Deck not found</h3></header>
+        <header class="title"><h3>@L["Deck not found"]</h3></header>
         <section class="empty-state">
-            <p>This deck doesn't exist or was deleted.</p>
-            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>All decks</button>
+            <p>@L["This deck doesn't exist or was deleted."]</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>@L["All decks"]</button>
         </section>
     }
     else if (_cards.Count == 0)
     {
         <header class="title"><h3>@_deck.Title</h3></header>
         <section class="empty-state">
-            <p>This deck has no cards yet.</p>
-            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}")'>Add cards</button>
+            <p>@L["This deck has no cards yet."]</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}")'>@L["Add cards"]</button>
         </section>
     }
     else
@@ -31,22 +31,22 @@
         <header class="title room-header" style="--room-color: @StudyRoomColors.Safe(_deck.Color)">
             <span class="room-swatch" aria-hidden="true"></span>
             <h3>@_deck.Title</h3>
-            <p class="subtitle">@(IsQuiz ? "Quiz" : "Review") · card @(Math.Min(_index + 1, _cards.Count)) of @_cards.Count</p>
+            <p class="subtitle">@(IsQuiz ? L["Quiz"] : L["Review"]) · @L["card {0} of {1}", Math.Min(_index + 1, _cards.Count), _cards.Count]</p>
         </header>
 
         <ul class="page-nav">
-            <li><button class="btn btn-primary" @onclick="Done">@(string.IsNullOrWhiteSpace(Room) ? "Back to deck" : "Back to room")</button></li>
+            <li><button class="btn btn-primary" @onclick="Done">@(string.IsNullOrWhiteSpace(Room) ? L["Back to deck"] : L["Back to room"])</button></li>
             @if (IsQuiz)
             {
-                <li><button class="btn btn-primary" @onclick='() => SwitchMode("review")'>Review instead</button></li>
+                <li><button class="btn btn-primary" @onclick='() => SwitchMode("review")'>@L["Review instead"]</button></li>
             }
             else
             {
-                <li><button class="btn btn-primary" @onclick='() => SwitchMode("quiz")'>Quiz instead</button></li>
+                <li><button class="btn btn-primary" @onclick='() => SwitchMode("quiz")'>@L["Quiz instead"]</button></li>
             }
         </ul>
 
-        <div class="tracker-bar study-progress" role="progressbar" aria-label="Progress through the deck"
+        <div class="tracker-bar study-progress" role="progressbar" aria-label="@L["Progress through the deck"]"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ProgressPercent">
             <div class="tracker-bar-fill" style="width:@(ProgressPercent)%"></div>
         </div>
@@ -57,16 +57,16 @@
             <button type="button" class="flashcard-face @(_showAnswer ? "is-answer" : "")"
                     style="--room-color: @StudyRoomColors.Safe(_deck.Color)"
                     @onclick="() => _showAnswer = !_showAnswer" aria-live="polite">
-                <span class="face-label">@(_showAnswer ? "Answer" : "Question")</span>
+                <span class="face-label">@(_showAnswer ? L["Answer"] : L["Question"])</span>
                 <span class="face-text">@(_showAnswer ? Current.Answer : Current.Question)</span>
-                <span class="hint">Click to flip</span>
+                <span class="hint">@L["Click to flip"]</span>
             </button>
 
             <div class="study-controls">
-                <button type="button" class="btn btn-small" disabled="@(_index == 0)" @onclick="Previous">← Previous</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _showAnswer = !_showAnswer">@(_showAnswer ? "Show question" : "Show answer")</button>
-                <button type="button" class="btn btn-small" disabled="@(_index >= _cards.Count - 1)" @onclick="Next">Next →</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="Shuffle">Shuffle</button>
+                <button type="button" class="btn btn-small" disabled="@(_index == 0)" @onclick="Previous">← @L["Previous"]</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _showAnswer = !_showAnswer">@(_showAnswer ? L["Show question"] : L["Show answer"])</button>
+                <button type="button" class="btn btn-small" disabled="@(_index >= _cards.Count - 1)" @onclick="Next">@L["Next"] →</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="Shuffle">@L["Shuffle"]</button>
             </div>
         }
         else if (_done)
@@ -80,11 +80,11 @@
         {
             @* Quiz: type an answer, then compare it with the card. *@
             <section class="panel">
-                <span class="face-label">Question</span>
+                <span class="face-label">@L["Question"]</span>
                 <p class="quiz-question">@Current.Question</p>
 
                 <div class="field">
-                    <label for="quiz-answer">Your answer</label>
+                    <label for="quiz-answer">@L["Your answer"]</label>
                     <input id="quiz-answer" autocomplete="off" maxlength="@Limits.CardText"
                            @ref="_answerInput" @bind="_answer" @bind:event="oninput"
                            @onkeydown="OnAnswerKeyAsync" readonly="@_checked" />
@@ -93,34 +93,34 @@
                 @if (!_checked)
                 {
                     <div class="study-controls">
-                        <button type="button" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_answer)" @onclick="Check">Check</button>
-                        <button type="button" class="btn btn-small btn-quiet" @onclick="GiveUp">I don't know</button>
+                        <button type="button" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_answer)" @onclick="Check">@L["Check"]</button>
+                        <button type="button" class="btn btn-small btn-quiet" @onclick="GiveUp">@L["I don't know"]</button>
                     </div>
                 }
                 else
                 {
                     <div class="quiz-verdict @(_lastCorrect ? "is-right" : "is-wrong")" role="status">
-                        <strong>@(_lastCorrect ? "Correct!" : "Not quite")</strong>
+                        <strong>@(_lastCorrect ? L["Correct!"] : L["Not quite"])</strong>
                         <div class="quiz-compare">
                             <div>
-                                <span class="hint">Your answer</span>
+                                <span class="hint">@L["Your answer"]</span>
                                 <p>@(string.IsNullOrWhiteSpace(_answer) ? "—" : _answer)</p>
                             </div>
                             <div>
-                                <span class="hint">Correct answer</span>
+                                <span class="hint">@L["Correct answer"]</span>
                                 <p>@Current.Answer</p>
                             </div>
                         </div>
                         @if (!_lastCorrect && !string.IsNullOrWhiteSpace(_answer))
                         {
-                            <button type="button" class="btn-link" @onclick="() => _lastCorrect = true">I was right, count it</button>
+                            <button type="button" class="btn-link" @onclick="() => _lastCorrect = true">@L["I was right, count it"]</button>
                         }
                     </div>
                     <div class="study-controls">
-                        <button type="button" class="btn btn-small" @onclick="NextQuestionAsync">@(_index >= _cards.Count - 1 ? "See results" : "Next →")</button>
+                        <button type="button" class="btn btn-small" @onclick="NextQuestionAsync">@(_index >= _cards.Count - 1 ? L["See results"] : L["Next"] + " →")</button>
                     </div>
                 }
-                <p class="hint">Press Enter to @(_checked ? "continue" : "check").</p>
+                <p class="hint">@(_checked ? L["Press Enter to continue."] : L["Press Enter to check."])</p>
             </section>
         }
     }
@@ -266,7 +266,7 @@
         }
         catch (Exception)
         {
-            _saveError = "Your score couldn't be saved. Is MongoDB running?";
+            _saveError = L["Your score couldn't be saved. Is MongoDB running?"];
         }
     }
 

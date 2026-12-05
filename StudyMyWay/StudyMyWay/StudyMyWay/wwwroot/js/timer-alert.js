@@ -5,9 +5,10 @@ let flashHandle = null;
 let flashText = null;
 let normalTitle = null;
 
-export function alertTimeUp(title) {
+// message is already in the user's language, e.g. "Time's up: Pomodoro" or "¡Se acabó el tiempo!: Pomodoro".
+export function alertTimeUp(message) {
     chime();
-    flash(`⏰ Time's up: ${title}`);
+    flash(`⏰ ${message}`);
 }
 
 function chime() {

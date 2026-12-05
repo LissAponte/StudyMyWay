@@ -2,16 +2,16 @@
 @inject NavigationManager Nav
 @rendermode InteractiveServer
 
-<PageTitle>Welcome</PageTitle>
+<PageTitle>@L["Welcome"]</PageTitle>
 
 <main class="auth-page">
 
     <section class="panel auth-card">
         <AuthorizeView>
-            <h3>Welcome back to StudyMyWay, @context.User.Identity?.Name!</h3>
+            <h3>@L["Welcome back to StudyMyWay, {0}!", context.User.Identity?.Name ?? ""]</h3>
         </AuthorizeView>
-        <p>Your study rooms are right where you left them.</p>
-        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Ready!</button>
+        <p>@L["Your study rooms are right where you left them."]</p>
+        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Ready!"]</button>
     </section>
 
 </main>

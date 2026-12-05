@@ -4,38 +4,38 @@
 @inject StudyRoomService Rooms
 @rendermode InteractiveServer
 
-<PageTitle>Timers</PageTitle>
+<PageTitle>@L["Timers"]</PageTitle>
 
 <main>
     <header class="title">
-        <h3>Timers</h3>
-        <p class="subtitle">Save timers with a title and length, then reuse them whenever you study.</p>
+        <h3>@L["Timers"]</h3>
+        <p class="subtitle">@L["Save timers with a title and length, then reuse them whenever you study."]</p>
     </header>
 
     <ul class="page-nav">
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Homepage"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["Study Rooms"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["Notes"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>@L["Progress Tracker"]</button></li>
     </ul>
 
     <section class="panel">
-        <h4 class="panel-title">New timer</h4>
+        <h4 class="panel-title">@L["New timer"]</h4>
         <form class="form-grid" @onsubmit="CreateAsync">
             <div class="field">
-                <label for="timer-title">Title</label>
-                <input id="timer-title" maxlength="@Limits.TextBox" placeholder="e.g. Pomodoro focus"
+                <label for="timer-title">@L["Title"]</label>
+                <input id="timer-title" maxlength="@Limits.TextBox" placeholder="@L["e.g. Pomodoro focus"]"
                        @bind="_title" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="timer-minutes">Length (minutes)</label>
+                <label for="timer-minutes">@L["Length (minutes)"]</label>
                 <input id="timer-minutes" type="number" min="1" max="600"
                        @bind="_minutes" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="timer-room">Study room</label>
+                <label for="timer-room">@L["Study room"]</label>
                 <select id="timer-room" @bind="_roomId">
-                    <option value="">No room</option>
+                    <option value="">@L["No room"]</option>
                     @foreach (var room in _rooms)
                     {
                         <option value="@room.Id">@room.Name</option>
@@ -43,18 +43,18 @@
                 </select>
             </div>
             <div class="field field-wide">
-                <span class="label">Quick picks</span>
+                <span class="label">@L["Quick picks"]</span>
                 <div class="presets">
                     @foreach (var (title, minutes) in Presets)
                     {
-                        <button type="button" class="btn btn-small btn-quiet" @onclick="() => UsePreset(title, minutes)">
-                            @title · @minutes min
+                        <button type="button" class="btn btn-small btn-quiet" @onclick="() => UsePreset(L[title], minutes)">
+                            @L["{0} · {1} min", L[title], minutes]
                         </button>
                     }
                 </div>
             </div>
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">Save timer</button>
+                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">@L["Save timer"]</button>
                 @if (_formError is not null)
                 {
                     <span class="form-error">@_formError</span>
@@ -69,20 +69,20 @@
     }
     else if (_loading)
     {
-        <p class="loading">Loading timers…</p>
+        <p class="loading">@L["Loading timers…"]</p>
     }
     else if (_timers.Count == 0)
     {
         <section class="empty-state">
-            <p>No timers have been created yet. Save one above or start from a quick pick.</p>
+            <p>@L["No timers have been created yet. Save one above or start from a quick pick."]</p>
         </section>
     }
     else
     {
         <div class="section-head">
-            <h4 class="section-title">Your timers <span class="count">@_timers.Count</span></h4>
+            <h4 class="section-title">@L["Your timers"] <span class="count">@_timers.Count</span></h4>
             <div class="section-actions">
-                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">Delete all timers</button>
+                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">@L["Delete all timers"]</button>
             </div>
         </div>
         <div class="timer-grid">
@@ -95,10 +95,10 @@
 </main>
 
 <ConfirmDeleteDialog Open="_confirmDeleteAll"
-                     Title="Delete all timers?"
-                     Description="This permanently deletes every saved timer, in every study room, including any that are running."
-                     ConfirmText="Delete all timers"
-                     KeepText="Keep timers"
+                     Title="@L["Delete all timers?"]"
+                     Description="@L["This permanently deletes every saved timer, in every study room, including any that are running."]"
+                     ConfirmText="@L["Delete all timers"]"
+                     KeepText="@L["Keep timers"]"
                      LoadSummary="CountTimersAsync"
                      OnConfirm="DeleteAllTimersAsync"
                      OnCancel="() => _confirmDeleteAll = false" />
@@ -139,7 +139,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load timers. Please try again in a moment.";
+            _error = L["Couldn't load timers. Please try again in a moment."];
         }
         finally
         {
@@ -158,7 +158,7 @@
     {
         if (!CanCreate)
         {
-            if (_minutes is < 1 or > 600) _formError = "Pick a length from 1 to 600 minutes.";
+            if (_minutes is < 1 or > 600) _formError = L["Pick a length from 1 to 600 minutes."];
             return;
         }
 
@@ -180,7 +180,7 @@
         }
         catch (Exception)
         {
-            _formError = "Couldn't save the timer. Is MongoDB running?";
+            _formError = L["Couldn't save the timer. Is MongoDB running?"];
         }
         finally
         {

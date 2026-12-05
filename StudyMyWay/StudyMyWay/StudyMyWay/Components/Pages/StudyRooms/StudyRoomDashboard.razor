@@ -4,55 +4,55 @@
 @inject ProgressTrackerService Trackers
 @rendermode InteractiveServer
 
-<PageTitle>Study Rooms</PageTitle>
+<PageTitle>@L["Study Rooms"]</PageTitle>
 
 <main>
     <header class="title">
-        <h3>Study Room Dashboard</h3>
-        <p class="subtitle">Make one room per course or project to keep its work together.</p>
+        <h3>@L["Study Room Dashboard"]</h3>
+        <p class="subtitle">@L["Make one room per course or project to keep its work together."]</p>
     </header>
 
     <ul class="page-nav">
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Homepage"]</button></li>
         <li>
             <a class="btn btn-primary"
                href="https://www.google.com" target="_blank" rel="noopener noreferrer"
                onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
                 if (w) { w.opener = null; return false; }
-                return true;">Browser</a>
+                return true;">@L["Browser"]</a>
         </li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["Notes"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>@L["Progress Tracker"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>@L["Timers"]</button></li>
     </ul>
 
     <section class="panel">
-        <h4 class="panel-title">New study room</h4>
+        <h4 class="panel-title">@L["New study room"]</h4>
         <form class="form-grid" @onsubmit="CreateAsync">
             <div class="field">
-                <label for="room-name">Name</label>
-                <input id="room-name" maxlength="@Limits.TextBox" placeholder="e.g. Math 101"
+                <label for="room-name">@L["Name"]</label>
+                <input id="room-name" maxlength="@Limits.TextBox" placeholder="@L["e.g. Math 101"]"
                        @bind="_name" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="room-description">Description (optional)</label>
-                <input id="room-description" maxlength="@Limits.TextBox" placeholder="e.g. Tues/Thurs, exam Dec 12"
+                <label for="room-description">@L["Description (optional)"]</label>
+                <input id="room-description" maxlength="@Limits.TextBox" placeholder="@L["e.g. Tues/Thurs, exam Dec 12"]"
                        @bind="_description" />
             </div>
             <fieldset class="field field-wide swatches">
-                <legend>Color</legend>
+                <legend>@L["Color"]</legend>
                 @foreach (var (hex, label) in StudyRoomColors.All)
                 {
                     <label class="swatch" style="--room-color: @hex">
                         <input type="radio" name="room-color" value="@hex"
                                checked="@(_color == hex)" @onchange="() => _color = hex" />
                         <span class="swatch-dot" aria-hidden="true"></span>
-                        <span class="swatch-label">@label</span>
+                        <span class="swatch-label">@L[label]</span>
                     </label>
                 }
             </fieldset>
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">Create room</button>
+                <button type="submit" class="btn btn-primary" disabled="@(!CanCreate)">@L["Create room"]</button>
                 @if (_formError is not null)
                 {
                     <span class="form-error">@_formError</span>
@@ -67,20 +67,20 @@
     }
     else if (_loading)
     {
-        <p class="loading">Loading study rooms…</p>
+        <p class="loading">@L["Loading study rooms…"]</p>
     }
     else if (_rooms.Count == 0)
     {
         <section class="empty-state">
-            <p>No study rooms have been created yet. Make your first one above.</p>
+            <p>@L["No study rooms have been created yet. Make your first one above."]</p>
         </section>
     }
     else
     {
         <div class="section-head">
-            <h4 class="section-title">Your study rooms <span class="count">@_rooms.Count</span></h4>
+            <h4 class="section-title">@L["Your study rooms"] <span class="count">@_rooms.Count</span></h4>
             <div class="section-actions">
-                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">Delete all study rooms</button>
+                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">@L["Delete all study rooms"]</button>
             </div>
         </div>
         <div class="room-grid">
@@ -99,12 +99,12 @@
                     <div class="room-stats">
                         @if (stats.Count == 0)
                         {
-                            <span>No trackers yet</span>
+                            <span>@L["No trackers yet"]</span>
                         }
                         else
                         {
-                            <span>@stats.Count @(stats.Count == 1 ? "tracker" : "trackers") · @stats.Open open</span>
-                            <div class="tracker-bar tracker-bar-thin" role="progressbar" aria-label="@room.Name average progress"
+                            <span>@(stats.Count == 1 ? L["{0} tracker · {1} open", stats.Count, stats.Open] : L["{0} trackers · {1} open", stats.Count, stats.Open])</span>
+                            <div class="tracker-bar tracker-bar-thin" role="progressbar" aria-label="@L["{0} average progress", room.Name]"
                                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="@stats.Average">
                                 <div class="tracker-bar-fill" style="width:@(stats.Average)%"></div>
                             </div>
@@ -112,8 +112,8 @@
                     </div>
 
                     <div class="room-actions">
-                        <a class="btn btn-small" href="study-room/@room.Id">Open</a>
-                        <button type="button" class="btn-link" @onclick="() => _roomToDelete = room">Delete</button>
+                        <a class="btn btn-small" href="study-room/@room.Id">@L["Open"]</a>
+                        <button type="button" class="btn-link" @onclick="() => _roomToDelete = room">@L["Delete"]</button>
                     </div>
                 </article>
             }
@@ -124,10 +124,10 @@
 <DeleteRoomDialog Room="_roomToDelete" OnDeleted="OnRoomDeleted" OnCancel="() => _roomToDelete = null" />
 
 <ConfirmDeleteDialog Open="_confirmDeleteAll"
-                     Title="Delete all study rooms?"
-                     Description="This permanently deletes every study room and everything in them."
-                     ConfirmText="Delete all study rooms"
-                     KeepText="Keep study rooms"
+                     Title="@L["Delete all study rooms?"]"
+                     Description="@L["This permanently deletes every study room and everything in them."]"
+                     ConfirmText="@L["Delete all study rooms"]"
+                     KeepText="@L["Keep study rooms"]"
                      LoadSummary="CountEverythingAsync"
                      OnConfirm="DeleteAllRoomsAsync"
                      OnCancel="() => _confirmDeleteAll = false" />
@@ -157,7 +157,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load study rooms. Please try again in a moment.";
+            _error = L["Couldn't load study rooms. Please try again in a moment."];
         }
         finally
         {
@@ -179,7 +179,7 @@
         var name = _name.Trim();
         if (_rooms.Any(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            _formError = $"You already have a room called \"{name}\".";
+            _formError = L["You already have a room called \"{0}\".", name];
             return;
         }
 
@@ -196,7 +196,7 @@
         }
         catch (Exception)
         {
-            _formError = "Couldn't save the room. Is MongoDB running?";
+            _formError = L["Couldn't save the room. Is MongoDB running?"];
         }
         finally
         {

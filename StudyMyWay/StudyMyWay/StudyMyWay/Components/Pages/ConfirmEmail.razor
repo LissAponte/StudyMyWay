@@ -8,20 +8,20 @@
 @* A plain server-rendered form (no @rendermode): signing in after confirming has to set a cookie.
    Register and Login send people here with ?email=… after emailing them a 6-digit code. *@
 
-<PageTitle>Confirm your email</PageTitle>
+<PageTitle>@L["Confirm your email"]</PageTitle>
 
 <main class="auth-page">
     <section class="panel auth-card">
-        <h3>Confirm your email</h3>
+        <h3>@L["Confirm your email"]</h3>
 
         @if (string.IsNullOrWhiteSpace(EmailAddress))
         {
-            <p>This page needs the email you signed up with. Log in and we'll send you a new code.</p>
-            <a class="btn btn-primary" href="loginAcc">Go to login</a>
+            <p>@L["This page needs the email you signed up with. Log in and we'll send you a new code."]</p>
+            <a class="btn btn-primary" href="loginAcc">@L["Go to login"]</a>
         }
         else
         {
-            <p>We sent a 6-digit code to <strong>@EmailAddress</strong>. Type it below to finish. The code expires after a few minutes.</p>
+            <p>@L["We sent a 6-digit code to"] <strong>@EmailAddress</strong>. @L["Type it below to finish. The code expires after a few minutes."]</p>
 
             @if (_message is not null)
             {
@@ -32,7 +32,7 @@
                 <DataAnnotationsValidator />
 
                 <div class="field">
-                    <label for="confirm-code">Code</label>
+                    <label for="confirm-code">@L["Code"]</label>
                     <InputText id="confirm-code" @bind-Value="Input.Code" inputmode="numeric" autocomplete="one-time-code"
                                maxlength="7" placeholder="123456" />
                     <ValidationMessage For="() => Input.Code" />
@@ -43,13 +43,13 @@
                     <p class="form-error" role="alert">@_error</p>
                 }
 
-                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="submit" class="btn btn-primary">@L["Confirm"]</button>
             </EditForm>
 
             <form method="post" @formname="resend-code" @onsubmit="ResendAsync">
                 <AntiforgeryToken />
-                <p class="hint">Didn't get it? Check your spam folder, or</p>
-                <button type="submit" class="btn btn-quiet">Send a new code</button>
+                <p class="hint">@L["Didn't get it? Check your spam folder, or"]</p>
+                <button type="submit" class="btn btn-quiet">@L["Send a new code"]</button>
             </form>
         }
     </section>
@@ -69,7 +69,7 @@
     private string? _error;
     private string? _message;
 
-    private const string WrongCode = "That code isn't right or has expired. Check the newest email, or send a new code.";
+    private string WrongCode => L["That code isn't right or has expired. Check the newest email, or send a new code."];
 
     protected override void OnInitialized() => Input ??= new();
 
@@ -83,14 +83,14 @@
         }
         if (user.EmailConfirmed)
         {
-            _message = "This email is already confirmed. You can log in.";
+            _message = L["This email is already confirmed. You can log in."];
             return;
         }
 
         switch (await Codes.ConfirmAsync(user, Input!.Code))
         {
             case CodeCheckResult.TooManyTries:
-                _error = $"Too many wrong codes. Wait {CodeGuard.WrongCodeWindow.TotalMinutes:0} minutes, then send a new code.";
+                _error = L["Too many wrong codes. Wait {0} minutes, then send a new code.", CodeGuard.WrongCodeWindow.TotalMinutes.ToString("0")];
                 return;
             case CodeCheckResult.Wrong:
                 _error = WrongCode;
@@ -115,16 +115,16 @@
             var result = await Codes.SendConfirmationAsync(user);
             if (result == CodeSendResult.TooSoon)
             {
-                _message = "We just sent a code. Wait a minute before asking for another one.";
+                _message = L["We just sent a code. Wait a minute before asking for another one."];
                 return;
             }
             if (result == CodeSendResult.Failed)
             {
-                _error = "We couldn't send the email right now. Try again in a few minutes.";
+                _error = L["We couldn't send the email right now. Try again in a few minutes."];
                 return;
             }
         }
-        _message = "We sent a new code. Use the newest email; older codes may not work.";
+        _message = L["We sent a new code. Use the newest email; older codes may not work."];
     }
 
     private async Task<AppUser?> FindUserAsync() =>

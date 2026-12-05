@@ -7,17 +7,17 @@
     {
         <form class="file-edit" @onsubmit="SaveAsync">
             <div class="field">
-                <label for="q-@Flashcard.Id">Question</label>
+                <label for="q-@Flashcard.Id">@L["Question"]</label>
                 <textarea id="q-@Flashcard.Id" rows="2" maxlength="@Limits.CardText" @bind="_question" @bind:event="oninput"></textarea>
             </div>
             <div class="field">
-                <label for="a-@Flashcard.Id">Answer</label>
+                <label for="a-@Flashcard.Id">@L["Answer"]</label>
                 <textarea id="a-@Flashcard.Id" rows="2" maxlength="@Limits.CardText" @bind="_answer" @bind:event="oninput"></textarea>
             </div>
             <div class="form-actions">
                 <button type="submit" class="btn btn-small btn-primary"
-                        disabled="@(string.IsNullOrWhiteSpace(_question) || string.IsNullOrWhiteSpace(_answer))">Save</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _editing = false">Cancel</button>
+                        disabled="@(string.IsNullOrWhiteSpace(_question) || string.IsNullOrWhiteSpace(_answer))">@L["Save"]</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _editing = false">@L["Cancel"]</button>
                 @if (_error is not null)
                 {
                     <span class="form-error" role="alert">@_error</span>
@@ -29,19 +29,19 @@
     {
         <div class="file-main">
             <span class="file-title">@Flashcard.Question</span>
-            <span class="file-meta"><strong>Answer:</strong> @Flashcard.Answer</span>
+            <span class="file-meta"><strong>@L["Answer:"]</strong> @Flashcard.Answer</span>
         </div>
         <div class="file-actions">
             @if (_confirmDelete)
             {
-                <span>Delete this card?</span>
-                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Delete</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+                <span>@L["Delete this card?"]</span>
+                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">@L["Delete"]</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">@L["Cancel"]</button>
             }
             else
             {
-                <button type="button" class="btn-link" @onclick="StartEdit">Edit</button>
-                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+                <button type="button" class="btn-link" @onclick="StartEdit">@L["Edit"]</button>
+                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">@L["Delete"]</button>
             }
             @if (_error is not null && !_editing)
             {
@@ -78,13 +78,13 @@
             _error = null;
         }
         catch (LimitException ex) { _error = ex.Message; }
-        catch (Exception) { _error = "Couldn't save the card. Is MongoDB running?"; }
+        catch (Exception) { _error = L["Couldn't save the card. Is MongoDB running?"]; }
     }
 
     private async Task DeleteAsync()
     {
         try { await Decks.DeleteCardAsync(DeckId, Flashcard.Id); }
         catch (LimitException ex) { _error = ex.Message; _confirmDelete = false; }
-        catch (Exception) { _error = "Couldn't delete the card. Is MongoDB running?"; _confirmDelete = false; }
+        catch (Exception) { _error = L["Couldn't delete the card. Is MongoDB running?"]; _confirmDelete = false; }
     }
 }

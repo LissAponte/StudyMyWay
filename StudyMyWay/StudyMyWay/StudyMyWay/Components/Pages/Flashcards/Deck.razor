@@ -5,24 +5,24 @@
 @inject StudyRoomService Rooms
 @rendermode InteractiveServer
 
-<PageTitle>@(_deck?.Title ?? "Deck")</PageTitle>
+<PageTitle>@(_deck?.Title ?? L["Deck"].Value)</PageTitle>
 
 <main>
     @if (_error is not null)
     {
-        <header class="title"><h3>Deck</h3></header>
+        <header class="title"><h3>@L["Deck"]</h3></header>
         <p class="form-error panel">@_error</p>
     }
     else if (_loading)
     {
-        <p class="loading">Loading deck…</p>
+        <p class="loading">@L["Loading deck…"]</p>
     }
     else if (_deck is null)
     {
-        <header class="title"><h3>Deck not found</h3></header>
+        <header class="title"><h3>@L["Deck not found"]</h3></header>
         <section class="empty-state">
-            <p>This deck doesn't exist or was deleted.</p>
-            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>All decks</button>
+            <p>@L["This deck doesn't exist or was deleted."]</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>@L["All decks"]</button>
         </section>
     }
     else
@@ -39,40 +39,40 @@
         </header>
 
         <ul class="page-nav">
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>All decks</button></li>
-            <li><button class="btn btn-primary" disabled="@(_deck.Cards.Count == 0)" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}/review")'>Review</button></li>
-            <li><button class="btn btn-primary" disabled="@(_deck.Cards.Count == 0)" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}/quiz")'>Quiz</button></li>
-            <li><button class="btn btn-primary" @onclick="StartEdit">Edit deck</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>@L["All decks"]</button></li>
+            <li><button class="btn btn-primary" disabled="@(_deck.Cards.Count == 0)" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}/review")'>@L["Review"]</button></li>
+            <li><button class="btn btn-primary" disabled="@(_deck.Cards.Count == 0)" @onclick='() => Nav.NavigateTo($"/flashcards/deck/{_deck.Id}/quiz")'>@L["Quiz"]</button></li>
+            <li><button class="btn btn-primary" @onclick="StartEdit">@L["Edit deck"]</button></li>
         </ul>
 
         @if (_editing)
         {
             <section class="panel">
-                <h4 class="panel-title">Edit deck</h4>
+                <h4 class="panel-title">@L["Edit deck"]</h4>
                 <form class="form-grid" @onsubmit="SaveDeckAsync">
                     <div class="field">
-                        <label for="edit-title">Title</label>
+                        <label for="edit-title">@L["Title"]</label>
                         <input id="edit-title" maxlength="@Limits.TextBox" @bind="_editTitle" @bind:event="oninput" />
                     </div>
                     <div class="field">
-                        <label for="edit-description">Description (optional)</label>
+                        <label for="edit-description">@L["Description (optional)"]</label>
                         <input id="edit-description" maxlength="@Limits.TextBox" @bind="_editDescription" @bind:event="oninput" />
                     </div>
                     <fieldset class="field field-wide swatches">
-                        <legend>Color</legend>
+                        <legend>@L["Color"]</legend>
                         @foreach (var (hex, label) in StudyRoomColors.All)
                         {
                             <label class="swatch" style="--room-color: @hex">
                                 <input type="radio" name="edit-color" value="@hex"
                                        checked="@(_editColor == hex)" @onchange="() => _editColor = hex" />
                                 <span class="swatch-dot" aria-hidden="true"></span>
-                                <span class="swatch-label">@label</span>
+                                <span class="swatch-label">@L[label]</span>
                             </label>
                         }
                     </fieldset>
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(_editTitle)">Save</button>
-                        <button type="button" class="btn btn-quiet" @onclick="() => _editing = false">Cancel</button>
+                        <button type="submit" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(_editTitle)">@L["Save"]</button>
+                        <button type="button" class="btn btn-quiet" @onclick="() => _editing = false">@L["Cancel"]</button>
                         @if (_editError is not null)
                         {
                             <span class="form-error" role="alert">@_editError</span>
@@ -82,26 +82,26 @@
             </section>
         }
 
-        <section class="stats" aria-label="Deck summary">
-            <div class="stat"><span class="stat-value">@_deck.Cards.Count</span><span class="stat-label">of @Limits.CardsPerDeck cards</span></div>
-            <div class="stat"><span class="stat-value">@(stats.Answered > 0 ? $"{stats.Percent}%" : "—")</span><span class="stat-label">correct answers</span></div>
-            <div class="stat"><span class="stat-value">@(stats.LastQuiz is { } last ? $"{last.Correct}/{last.Total}" : "—")</span><span class="stat-label">last quiz</span></div>
-            <div class="stat"><span class="stat-value">@stats.NeedsStudy.Count</span><span class="stat-label">need study</span></div>
+        <section class="stats" aria-label="@L["Deck summary"]">
+            <div class="stat"><span class="stat-value">@_deck.Cards.Count</span><span class="stat-label">@L["of {0} cards", Limits.CardsPerDeck]</span></div>
+            <div class="stat"><span class="stat-value">@(stats.Answered > 0 ? $"{stats.Percent}%" : "—")</span><span class="stat-label">@L["correct answers"]</span></div>
+            <div class="stat"><span class="stat-value">@(stats.LastQuiz is { } last ? $"{last.Correct}/{last.Total}" : "—")</span><span class="stat-label">@L["last quiz"]</span></div>
+            <div class="stat"><span class="stat-value">@stats.NeedsStudy.Count</span><span class="stat-label">@L["need study"]</span></div>
         </section>
 
         <div class="section-head">
-            <h4 class="section-title">Needs study <span class="count">@stats.NeedsStudy.Count</span></h4>
+            <h4 class="section-title">@L["Needs study"] <span class="count">@stats.NeedsStudy.Count</span></h4>
         </div>
         @if (stats.Answered == 0)
         {
             <section class="empty-state">
-                <p>Take a quiz to see your score and which cards need more study.</p>
+                <p>@L["Take a quiz to see your score and which cards need more study."]</p>
             </section>
         }
         else if (stats.NeedsStudy.Count == 0)
         {
             <section class="empty-state">
-                <p>Nothing needs extra study right now. Nice work!</p>
+                <p>@L["Nothing needs extra study right now. Nice work!"]</p>
             </section>
         }
         else
@@ -111,78 +111,78 @@
                 {
                     <li @key="item.Card.Id">
                         <span>@item.Card.Question</span>
-                        <small>@item.Correct of @item.Seen right</small>
+                        <small>@L["{0} of {1} right", item.Correct, item.Seen]</small>
                     </li>
                 }
             </ul>
         }
         @if (stats.Answered > 0 && stats.Unseen > 0)
         {
-            <p class="hint">@stats.Unseen @(stats.Unseen == 1 ? "card hasn't" : "cards haven't") been in a quiz yet.</p>
+            <p class="hint">@(stats.Unseen == 1 ? L["{0} card hasn't been in a quiz yet.", stats.Unseen] : L["{0} cards haven't been in a quiz yet.", stats.Unseen])</p>
         }
 
         <div class="section-head">
-            <h4 class="section-title">In study rooms <span class="count">@InRooms.Count</span></h4>
+            <h4 class="section-title">@L["In study rooms"] <span class="count">@InRooms.Count</span></h4>
         </div>
         <div class="deck-rooms">
             @if (_rooms.Count == 0)
             {
-                <span class="hint">You don't have any study rooms yet. <a href="study-room-dashboard">Make one</a> to add this deck to it.</span>
+                <span class="hint">@L["You don't have any study rooms yet."] <a href="study-room-dashboard">@L["Make one to add this deck to it."]</a></span>
             }
             else
             {
                 @if (InRooms.Count == 0)
                 {
-                    <span class="hint">Not in any study room yet.</span>
+                    <span class="hint">@L["Not in any study room yet."]</span>
                 }
                 @foreach (var room in InRooms)
                 {
                     <span class="room-chip" @key="room.Id" style="--room-color: @StudyRoomColors.Safe(room.Color)">
                         <a href="study-room/@room.Id">@room.Name</a>
-                        <button type="button" class="chip-remove" aria-label="Remove from @room.Name" title="Remove from @room.Name"
+                        <button type="button" class="chip-remove" aria-label="@L["Remove from {0}", room.Name]" title="@L["Remove from {0}", room.Name]"
                                 @onclick="() => RemoveFromRoomAsync(room)">×</button>
                     </span>
                 }
                 @if (AddableRooms.Any())
                 {
                     <div class="deck-add">
-                        <label class="visually-hidden" for="add-room">Study room</label>
+                        <label class="visually-hidden" for="add-room">@L["Study room"]</label>
                         <select id="add-room" @bind="_roomPick">
-                            <option value="">Add to a study room…</option>
+                            <option value="">@L["Add to a study room…"]</option>
                             @foreach (var room in AddableRooms)
                             {
                                 <option value="@room.Id">@room.Name</option>
                             }
                         </select>
-                        <button type="button" class="btn btn-small" disabled="@string.IsNullOrEmpty(_roomPick)" @onclick="AddToRoomAsync">Add</button>
+                        <button type="button" class="btn btn-small" disabled="@string.IsNullOrEmpty(_roomPick)" @onclick="AddToRoomAsync">@L["Add"]</button>
                     </div>
                 }
             }
         </div>
 
         <div class="section-head">
-            <h4 class="section-title">Cards <span class="count">@_deck.Cards.Count</span></h4>
+            <h4 class="section-title">@L["Cards"] <span class="count">@_deck.Cards.Count</span></h4>
         </div>
 
         @if (_deck.Cards.Count < Limits.CardsPerDeck)
         {
             <section class="panel">
-                <h4 class="panel-title">New card</h4>
+                <h4 class="panel-title">@L["New card"]</h4>
                 <form class="form-grid" @onsubmit="AddCardAsync">
                     <div class="field">
-                        <label for="new-question">Question</label>
+                        <label for="new-question">@L["Question"]</label>
                         <textarea id="new-question" rows="3" maxlength="@Limits.CardText" @bind="_question" @bind:event="oninput"></textarea>
                         <span class="char-count @(_question.Length >= Limits.CardText ? "is-full" : "")">@_question.Length / @Limits.CardText</span>
                     </div>
                     <div class="field">
-                        <label for="new-answer">Answer</label>
+                        <label for="new-answer">@L["Answer"]</label>
                         <textarea id="new-answer" rows="3" maxlength="@Limits.CardText" @bind="_answer" @bind:event="oninput"></textarea>
                         <span class="char-count @(_answer.Length >= Limits.CardText ? "is-full" : "")">@_answer.Length / @Limits.CardText</span>
                     </div>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary"
-                                disabled="@(_savingCard || string.IsNullOrWhiteSpace(_question) || string.IsNullOrWhiteSpace(_answer))">Add card</button>
-                        <span class="hint">@(Limits.CardsPerDeck - _deck.Cards.Count) of @Limits.CardsPerDeck left</span>
+                                disabled="@(_savingCard || string.IsNullOrWhiteSpace(_question) || string.IsNullOrWhiteSpace(_answer))">@L["Add card"]</button>
+                        <span class="hint">@L["{0} of {1} left", Limits.CardsPerDeck - _deck.Cards.Count, Limits.CardsPerDeck]</span>
                         @if (_cardError is not null)
                         {
                             <span class="form-error" role="alert">@_cardError</span>
@@ -193,13 +193,13 @@
         }
         else
         {
-            <p class="hint">This deck is full (@Limits.CardsPerDeck cards). Delete a card to add another.</p>
+            <p class="hint">@L["This deck is full ({0} cards). Delete a card to add another.", Limits.CardsPerDeck]</p>
         }
 
         @if (_deck.Cards.Count == 0)
         {
             <section class="empty-state">
-                <p>No cards yet. Add a question and its answer above.</p>
+                <p>@L["No cards yet. Add a question and its answer above."]</p>
             </section>
         }
         else
@@ -259,7 +259,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load this deck. Please try again in a moment.";
+            _error = L["Couldn't load this deck. Please try again in a moment."];
         }
     }
 
@@ -291,7 +291,7 @@
             _editing = false;
         }
         catch (LimitException ex) { _editError = ex.Message; }
-        catch (Exception) { _editError = "Couldn't save. Is MongoDB running?"; }
+        catch (Exception) { _editError = L["Couldn't save. Is MongoDB running?"]; }
     }
 
     private async Task AddCardAsync()
@@ -305,7 +305,7 @@
             _question = _answer = "";
         }
         catch (LimitException ex) { _cardError = ex.Message; }
-        catch (Exception) { _cardError = "Couldn't save the card. Is MongoDB running?"; }
+        catch (Exception) { _cardError = L["Couldn't save the card. Is MongoDB running?"]; }
         finally { _savingCard = false; }
     }
 
@@ -317,14 +317,14 @@
             await Decks.AddToRoomAsync(_deck.Id, _roomPick);
             _roomPick = "";
         }
-        catch (Exception) { _error = "Couldn't add the deck to that room. Is MongoDB running?"; }
+        catch (Exception) { _error = L["Couldn't add the deck to that room. Is MongoDB running?"]; }
     }
 
     private async Task RemoveFromRoomAsync(StudyRoom room)
     {
         if (_deck is null) return;
         try { await Decks.RemoveFromRoomAsync(_deck.Id, room.Id); }
-        catch (Exception) { _error = "Couldn't remove the deck from that room. Is MongoDB running?"; }
+        catch (Exception) { _error = L["Couldn't remove the deck from that room. Is MongoDB running?"]; }
     }
 
     public void Dispose() => Decks.Changed -= OnDecksChanged;

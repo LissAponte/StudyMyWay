@@ -59,7 +59,7 @@ namespace StudyMyWay.Components.Pages.Service
                 return IdentityResult.Failed(new IdentityError
                 {
                     Code = "DuplicateUser",
-                    Description = "That username or email is already taken.",
+                    Description = SharedResource.Get("That username or email is already taken."),
                 });
             }
         }

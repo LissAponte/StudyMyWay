@@ -29,20 +29,20 @@ namespace StudyMyWay.Components.Model
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
         [BsonIgnore]
-        public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "Untitled note" : Title;
+        public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? SharedResource.Get("Untitled note") : Title;
 
         // Why a note can't be saved, or null if it's fine.
         // Both the title and the note itself are required, and each has a length limit.
         public static string? Check(string? title, string? content)
         {
             if (string.IsNullOrWhiteSpace(title))
-                return "Give the note a title.";
+                return SharedResource.Get("Give the note a title.");
             if (string.IsNullOrWhiteSpace(content))
-                return "Write something in the note before saving.";
+                return SharedResource.Get("Write something in the note before saving.");
             if (title.Trim().Length > Limits.TextBox)
-                return $"Keep the title to {Limits.TextBox} characters or fewer.";
+                return SharedResource.Get("Keep the title to {0} characters or fewer.", Limits.TextBox);
             if (content.Length > Limits.NoteContent)
-                return $"Keep the note to {Limits.NoteContent} characters or fewer.";
+                return SharedResource.Get("Keep the note to {0} characters or fewer.", Limits.NoteContent);
             return null;
         }
 

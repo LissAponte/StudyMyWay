@@ -8,52 +8,52 @@
 @* A plain server-rendered form (no @rendermode): logging in has to set a cookie,
    which only works during a normal page request. *@
 
-<PageTitle>Log in</PageTitle>
+<PageTitle>@L["Log in"]</PageTitle>
 
 <main class="auth-page">
     <section class="panel auth-card">
-        <h3>Please login here!</h3>
+        <h3>@L["Please login here!"]</h3>
 
         @if (LoggedOut)
         {
-            <p class="form-success" role="status">You're logged out. See you next time!</p>
+            <p class="form-success" role="status">@L["You're logged out. See you next time!"]</p>
         }
         @if (PasswordReset)
         {
-            <p class="form-success" role="status">Your password was changed. Log in with your new password.</p>
+            <p class="form-success" role="status">@L["Your password was changed. Log in with your new password."]</p>
         }
 
         <EditForm Model="Input" FormName="login" OnValidSubmit="LoginAsync" method="post">
             <DataAnnotationsValidator />
 
             <div class="field">
-                <label for="login-user">Username or email</label>
+                <label for="login-user">@L["Username or email"]</label>
                 <InputText id="login-user" @bind-Value="Input.UserNameOrEmail" autocomplete="username"
-                           maxlength="@AccountRules.MaxEmailLength" placeholder="Username/Email..." />
+                           maxlength="@AccountRules.MaxEmailLength" placeholder="@L["Username/Email..."]" />
                 <ValidationMessage For="() => Input.UserNameOrEmail" />
             </div>
             <div class="field">
-                <label for="login-password">Password</label>
+                <label for="login-password">@L["Password"]</label>
                 <InputText id="login-password" type="password" @bind-Value="Input.Password"
-                           autocomplete="current-password" placeholder="Password..." />
+                           autocomplete="current-password" placeholder="@L["Password..."]" />
                 <ValidationMessage For="() => Input.Password" />
             </div>
             <label class="check-row">
                 <InputCheckbox @bind-Value="Input.RememberMe" />
-                Keep me logged in on this computer
+                @L["Keep me logged in on this computer"]
             </label>
-            <a class="btn-link" href="forgot-password">Forgot your password?</a>
+            <a class="btn-link" href="forgot-password">@L["Forgot your password?"]</a>
 
             @if (_error is not null)
             {
                 <p class="form-error" role="alert">@_error</p>
             }
 
-            <button type="submit" class="btn btn-primary">Login</button>
+            <button type="submit" class="btn btn-primary">@L["Login"]</button>
         </EditForm>
 
-        <p>If you don't have an account go to Register instead!</p>
-        <a class="btn btn-quiet" href="registerAcc">Register</a>
+        <p>@L["If you don't have an account go to Register instead!"]</p>
+        <a class="btn btn-quiet" href="registerAcc">@L["Register"]</a>
     </section>
 </main>
 
@@ -95,7 +95,7 @@
 
         if (!result.Succeeded)
         {
-            _error = "Wrong username/email or password.";
+            _error = L["Wrong username/email or password."];
             Input.Password = "";
             return;
         }

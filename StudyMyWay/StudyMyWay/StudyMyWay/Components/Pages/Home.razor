@@ -4,35 +4,35 @@
 @inject StudyRoomService Rooms
 @rendermode InteractiveServer
 
-<PageTitle>Homepage</PageTitle>
+<PageTitle>@L["Homepage"]</PageTitle>
 
 <main class="dashboard">
 
 
     <header class="title">
-        <h3>Homepage</h3>
+        <h3>@L["Homepage"]</h3>
     </header>
 
-    <nav class="dashboard-nav" aria-label="Main menu">
+    <nav class="dashboard-nav" aria-label="@L["Main menu"]">
         <ul class="dashboard-menu">
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["Study Rooms"]</button></li>
             <li>
                 <a class="btn btn-primary"
                    href="https://www.google.com" target="_blank" rel="noopener noreferrer"
                    onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
                             if (w) { w.opener = null; return false; }
-                            return true;">Browser</a>
+                            return true;">@L["Browser"]</a>
             </li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>Flashcards</button></li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/music")'>Music</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["Notes"]</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>@L["Progress Tracker"]</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>@L["Timers"]</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/flashcards")'>@L["Flashcards"]</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/music")'>@L["Music"]</button></li>
         </ul>
     </nav>
 
-    <section class="dashboard-content" aria-label="Your study rooms">
-        <h4 class="panel-title">Your study rooms</h4>
+    <section class="dashboard-content" aria-label="@L["Your study rooms"]">
+        <h4 class="panel-title">@L["Your study rooms"]</h4>
 
         @if (_error is not null)
         {
@@ -40,12 +40,12 @@
         }
         else if (_rooms is null)
         {
-            <p class="loading">Loading…</p>
+            <p class="loading">@L["Loading…"]</p>
         }
         else if (_rooms.Count == 0)
         {
-            <p>No study rooms have been created yet.</p>
-            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Create a study room</button>
+            <p>@L["No study rooms have been created yet."]</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["Create a study room"]</button>
         }
         else
         {
@@ -85,7 +85,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load your study rooms. Please try again in a moment.";
+            _error = L["Couldn't load your study rooms. Please try again in a moment."];
         }
     }
 
@@ -93,7 +93,7 @@
     {
         _browserMessage = BrowserService.OpenInChrome("https://www.google.com")
             ? null
-            : "Couldn't open a browser on this computer.";
+            : L["Couldn't open a browser on this computer."];
     }
 }
 

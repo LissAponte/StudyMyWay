@@ -64,9 +64,9 @@ namespace StudyMyWay.Components.Model
         public static string? Check(string? title, DateTime? dueDate, DateTime today)
         {
             if (string.IsNullOrWhiteSpace(title))
-                return "Give the tracker a name.";
+                return SharedResource.Get("Give the tracker a name.");
             if (title.Trim().Length > Limits.TextBox)
-                return $"Keep the name to {Limits.TextBox} characters or fewer.";
+                return SharedResource.Get("Keep the name to {0} characters or fewer.", Limits.TextBox);
             return CheckDueDate(dueDate, today);
         }
 
@@ -75,7 +75,7 @@ namespace StudyMyWay.Components.Model
         {
             if (dueDate is not { } due) return null;
             if (due < EarliestDueDate(today) || due > LatestDueDate(today))
-                return $"Pick a due date between {EarliestDueDate(today).Year} and {LatestDueDate(today).Year}.";
+                return SharedResource.Get("Pick a due date between {0} and {1}.", EarliestDueDate(today).Year, LatestDueDate(today).Year);
             return null;
         }
 

@@ -17,3 +17,6 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Localization
+@* Every page can write @L["English text"] to show it in the user's language (see Localization/Languages.cs). *@
+@inject IStringLocalizer<SharedResource> L

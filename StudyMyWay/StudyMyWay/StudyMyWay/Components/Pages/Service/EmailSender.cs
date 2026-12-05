@@ -179,27 +179,30 @@ namespace StudyMyWay.Components.Pages.Service
     }
 
     // The words of each email, kept apart from the sending so they're easy to change and test.
+    // Emails go out in the language of the page that sent them (the language the user picked).
     public static class AccountEmailText
     {
-        public const string ConfirmSubject = "Your StudyMyWay confirmation code";
-        public const string ResetSubject = "Your StudyMyWay password reset code";
-        public const string PasswordChangedSubject = "Your StudyMyWay password was changed";
+        private static string T(string english, params object?[] args) => SharedResource.Get(english, args);
+
+        public static string ConfirmSubject => T("Your StudyMyWay confirmation code");
+        public static string ResetSubject => T("Your StudyMyWay password reset code");
+        public static string PasswordChangedSubject => T("Your StudyMyWay password was changed");
 
         public static string Confirm(string userName, string code) =>
-            $"Hi {userName},\n\n" +
-            $"Welcome to StudyMyWay! Your confirmation code is:\n\n    {code}\n\n" +
-            "Type it on the confirmation page to finish setting up your account. It expires after a few minutes.\n\n" +
-            "If you didn't make a StudyMyWay account, you can ignore this email.";
+            T("Hi {0},", userName) + "\n\n" +
+            T("Welcome to StudyMyWay! Your confirmation code is:") + $"\n\n    {code}\n\n" +
+            T("Type it on the confirmation page to finish setting up your account. It expires after a few minutes.") + "\n\n" +
+            T("If you didn't make a StudyMyWay account, you can ignore this email.");
 
         public static string Reset(string userName, string code) =>
-            $"Hi {userName},\n\n" +
-            $"Your password reset code is:\n\n    {code}\n\n" +
-            "Type it on the reset page along with your new password. It expires after a few minutes.\n\n" +
-            "If you didn't ask to reset your password, you can ignore this email. Your password hasn't changed.";
+            T("Hi {0},", userName) + "\n\n" +
+            T("Your password reset code is:") + $"\n\n    {code}\n\n" +
+            T("Type it on the reset page along with your new password. It expires after a few minutes.") + "\n\n" +
+            T("If you didn't ask to reset your password, you can ignore this email. Your password hasn't changed.");
 
         public static string PasswordChanged(string userName) =>
-            $"Hi {userName},\n\n" +
-            "Your StudyMyWay password was just changed.\n\n" +
-            "If this was you, there's nothing else to do. If it wasn't, use \"Forgot your password?\" on the login page right away to set a new one.";
+            T("Hi {0},", userName) + "\n\n" +
+            T("Your StudyMyWay password was just changed.") + "\n\n" +
+            T("If this was you, there's nothing else to do. If it wasn't, use \"Forgot your password?\" on the login page right away to set a new one.");
     }
 }

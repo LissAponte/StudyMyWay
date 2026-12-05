@@ -18,7 +18,7 @@
                 }
                 @if (Tracker.IsComplete)
                 {
-                    <span class="done-chip">Done</span>
+                    <span class="done-chip">@L["Done"]</span>
                 }
             </div>
         </div>
@@ -27,47 +27,47 @@
 
     @if (!string.IsNullOrWhiteSpace(Tracker.Goal))
     {
-        <p class="tracker-goal"><strong>Goal:</strong> @Tracker.Goal</p>
+        <p class="tracker-goal"><strong>@L["Goal:"]</strong> @Tracker.Goal</p>
     }
 
-    <div class="tracker-bar" role="progressbar" aria-label="@Tracker.Title progress"
+    <div class="tracker-bar" role="progressbar" aria-label="@L["{0} progress", Tracker.Title]"
          aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Tracker.Percent">
         <div class="tracker-bar-fill" style="width:@(Tracker.Percent)%"></div>
     </div>
 
     <div class="tracker-time">
         <span>
-            Time spent: <strong>@AssignmentTracker.FormatDuration(Tracker.TimeSpent(DateTime.UtcNow))</strong>
+            @L["Time spent:"] <strong>@AssignmentTracker.FormatDuration(Tracker.TimeSpent(DateTime.UtcNow))</strong>
             @if (Tracker.IsWorking)
             {
-                <span class="working-now">working now</span>
+                <span class="working-now">@L["working now"]</span>
             }
         </span>
         @if (Tracker.IsWorking)
         {
-            <button type="button" class="btn btn-small" @onclick="StopWorkAsync">Stop</button>
+            <button type="button" class="btn btn-small" @onclick="StopWorkAsync">@L["Stop"]</button>
         }
         else if (Tracker.IsComplete)
         {
-            <span class="timer-stopped">@(_autoStopped ? "All done · timer stopped" : "All done")</span>
+            <span class="timer-stopped">@(_autoStopped ? L["All done · timer stopped"] : L["All done"])</span>
         }
         else
         {
-            <button type="button" class="btn btn-small btn-quiet" @onclick="StartWorkAsync">Start working</button>
+            <button type="button" class="btn btn-small btn-quiet" @onclick="StartWorkAsync">@L["Start working"]</button>
         }
     </div>
 
     <div class="tracker-tasks">
-        <h5>To-do list @if (Tracker.Tasks.Count > 0) { <span class="muted">(@Tracker.Tasks.Count(t => t.Done) of @Tracker.Tasks.Count done)</span> }</h5>
+        <h5>@L["To-do list"] @if (Tracker.Tasks.Count > 0) { <span class="muted">@L["({0} of {1} done)", Tracker.Tasks.Count(t => t.Done), Tracker.Tasks.Count]</span> }</h5>
 
         @if (Tracker.Tasks.Count == 0)
         {
             <div class="manual-progress">
-                <label for="manual-@Tracker.Id">Done so far</label>
+                <label for="manual-@Tracker.Id">@L["Done so far"]</label>
                 <input id="manual-@Tracker.Id" type="range" min="0" max="100" step="5"
                        @bind="Tracker.ManualPercent" @bind:after="SaveAsync" />
             </div>
-            <p class="hint">Add to-do items and progress will update as you check them off.</p>
+            <p class="hint">@L["Add to-do items and progress will update as you check them off."]</p>
         }
         else
         {
@@ -80,7 +80,7 @@
                                    @onchange="e => ToggleTaskAsync(task, e.Value is true)" />
                             <span>@task.Text</span>
                         </label>
-                        <button type="button" class="icon-btn" aria-label="Remove @task.Text"
+                        <button type="button" class="icon-btn" aria-label="@L["Remove {0}", task.Text]"
                                 @onclick="() => RemoveTaskAsync(task)">✕</button>
                     </li>
                 }
@@ -88,9 +88,9 @@
         }
 
         <form class="task-add" @onsubmit="AddTaskAsync">
-            <input aria-label="New to-do item for @Tracker.Title" placeholder="Add a to-do item…"
+            <input aria-label="@L["New to-do item for {0}", Tracker.Title]" placeholder="@L["Add a to-do item…"]"
                    maxlength="@Limits.TextBox" @bind="_newTask" @bind:event="oninput" />
-            <button type="submit" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_newTask)">Add</button>
+            <button type="submit" class="btn btn-small" disabled="@string.IsNullOrWhiteSpace(_newTask)">@L["Add"]</button>
         </form>
     </div>
 
@@ -101,13 +101,13 @@
         }
         @if (_confirmDelete)
         {
-            <span>Delete this tracker?</span>
-            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
-            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+            <span>@L["Delete this tracker?"]</span>
+            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">@L["Cancel"]</button>
         }
         else
         {
-            <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete tracker</button>
+            <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">@L["Delete tracker"]</button>
         }
     </div>
 </article>
@@ -170,7 +170,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't save. Is MongoDB running?";
+            _error = L["Couldn't save. Is MongoDB running?"];
         }
     }
 
@@ -218,17 +218,17 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete. Is MongoDB running?";
+            _error = L["Couldn't delete. Is MongoDB running?"];
         }
     }
 
     private static string DueText(DateTime due)
     {
         var days = DaysUntil(due);
-        if (days < 0) return $"Overdue · {due:MMM d}";
-        if (days == 0) return "Due today";
-        if (days == 1) return "Due tomorrow";
-        return $"Due {due:ddd, MMM d}";
+        if (days < 0) return SharedResource.Get("Overdue · {0}", due.ToString("MMM d"));
+        if (days == 0) return SharedResource.Get("Due today");
+        if (days == 1) return SharedResource.Get("Due tomorrow");
+        return SharedResource.Get("Due {0}", due.ToString("ddd, MMM d"));
     }
 
     private string DueClass(DateTime due)

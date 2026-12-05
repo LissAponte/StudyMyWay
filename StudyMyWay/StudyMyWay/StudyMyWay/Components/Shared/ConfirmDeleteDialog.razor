@@ -12,33 +12,33 @@
 
         @if (_summary is null && _error is null)
         {
-            <p class="loading">Checking what will be deleted…</p>
+            <p class="loading">@L["Checking what will be deleted…"]</p>
         }
         else if (_summary is not null)
         {
-            <p id="confirm-delete-desc">@Description This can't be undone.</p>
+            <p id="confirm-delete-desc">@Description @L["This can't be undone."]</p>
 
             <ul class="delete-list">
                 @foreach (var item in _summary.Items)
                 {
-                    <li><strong>@item.Count</strong> @item.Label</li>
+                    <li><strong>@item.Count</strong> @L[item.Label]</li>
                 }
             </ul>
 
             @if (_summary.Notes > 0)
             {
                 <fieldset class="notes-choice">
-                    <legend>@(_summary.Notes == 1 ? "There is 1 note" : $"There are {_summary.Notes} notes") in these rooms. What should happen to @(_summary.Notes == 1 ? "it" : "them")?</legend>
+                    <legend>@(_summary.Notes == 1 ? L["There is 1 note in these rooms. What should happen to it?"] : L["There are {0} notes in these rooms. What should happen to them?", _summary.Notes])</legend>
                     <div class="choice-buttons" role="group">
                         <button type="button" class="choice @(_deleteNotes ? "" : "is-selected")" aria-pressed="@(_deleteNotes ? "false" : "true")"
                                 @onclick="() => _deleteNotes = false">
-                            <strong>Keep notes</strong>
-                            <span>They stay under Notes as "No room"</span>
+                            <strong>@L["Keep notes"]</strong>
+                            <span>@L["They stay under Notes as \"No room\""]</span>
                         </button>
                         <button type="button" class="choice @(_deleteNotes ? "is-selected is-danger" : "")" aria-pressed="@(_deleteNotes ? "true" : "false")"
                                 @onclick="() => _deleteNotes = true">
-                            <strong>Delete notes</strong>
-                            <span>Removed with the rooms</span>
+                            <strong>@L["Delete notes"]</strong>
+                            <span>@L["Removed with the rooms"]</span>
                         </button>
                     </div>
                 </fieldset>
@@ -53,7 +53,7 @@
         <div class="modal-actions">
             <button type="button" class="btn btn-quiet" @ref="_keepButton" @onclick="KeepAsync" disabled="@_deleting">@KeepText</button>
             <button type="button" class="btn btn-danger" @onclick="ConfirmAsync" disabled="@(_deleting || _summary is null)">
-                @(_deleting ? "Deleting…" : ConfirmText)
+                @(_deleting ? L["Deleting…"] : ConfirmText)
             </button>
         </div>
     </div>
@@ -100,7 +100,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't check what would be deleted. Is MongoDB running?";
+            _error = L["Couldn't check what would be deleted. Is MongoDB running?"];
         }
     }
 
@@ -136,7 +136,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete everything. Is MongoDB running?";
+            _error = L["Couldn't delete everything. Is MongoDB running?"];
         }
         finally
         {

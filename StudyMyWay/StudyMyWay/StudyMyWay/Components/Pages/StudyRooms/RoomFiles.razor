@@ -2,7 +2,7 @@
 @inject RoomFileService Files
 
 <div class="section-head">
-    <h4 class="section-title">Files <span class="count">@_files.Count</span></h4>
+    <h4 class="section-title">@L["Files"] <span class="count">@_files.Count</span></h4>
 </div>
 
 <section class="panel file-upload">
@@ -12,13 +12,13 @@
         <span class="upload-icon" aria-hidden="true">📄</span>
         @if (_uploading)
         {
-            <strong>Uploading @_uploadProgress…</strong>
+            <strong>@L["Uploading {0}…", _uploadProgress]</strong>
         }
         else
         {
-            <strong>Choose files or drag them here</strong>
+            <strong>@L["Choose files or drag them here"]</strong>
         }
-        <span id="@($"upload-help-{RoomId}")" class="hint">PDF, Word (.doc, .docx) or .txt · up to @RoomFile.FormatSize(RoomFile.MaxSizeBytes) each · @MaxFilesAtOnce at a time</span>
+        <span id="@($"upload-help-{RoomId}")" class="hint">@L["PDF, Word (.doc, .docx) or .txt · up to {0} each · {1} at a time", RoomFile.FormatSize(RoomFile.MaxSizeBytes), MaxFilesAtOnce]</span>
     </div>
 
     @if (_messages.Count > 0)
@@ -39,7 +39,7 @@
 else if (_files.Count == 0)
 {
     <section class="empty-state">
-        <p>No files in this room yet.</p>
+        <p>@L["No files in this room yet."]</p>
     </section>
 }
 else
@@ -78,7 +78,7 @@ else
         }
         catch (Exception)
         {
-            _loadError = "Couldn't load files. Please try again in a moment.";
+            _loadError = L["Couldn't load files. Please try again in a moment."];
         }
     }
 
@@ -93,7 +93,7 @@ else
         }
         catch (InvalidOperationException)
         {
-            _messages.Add(($"You can upload up to {MaxFilesAtOnce} files at a time.", true));
+            _messages.Add((L["You can upload up to {0} files at a time.", MaxFilesAtOnce], true));
             return;
         }
 
@@ -102,7 +102,7 @@ else
         for (var i = 0; i < picked.Count; i++)
         {
             var browserFile = picked[i];
-            _uploadProgress = picked.Count == 1 ? browserFile.Name : $"{i + 1} of {picked.Count}";
+            _uploadProgress = picked.Count == 1 ? browserFile.Name : L["{0} of {1}", i + 1, picked.Count];
             StateHasChanged();
 
             var problem = RoomFileService.CheckFile(browserFile.Name, browserFile.Size);
@@ -125,12 +125,12 @@ else
             }
             catch (Exception)
             {
-                _messages.Add(($"Couldn't upload \"{browserFile.Name}\". Is MongoDB running?", true));
+                _messages.Add((L["Couldn't upload \"{0}\". Is MongoDB running?", browserFile.Name], true));
             }
         }
 
         if (done > 0)
-            _messages.Insert(0, (done == 1 ? "1 file uploaded." : $"{done} files uploaded.", false));
+            _messages.Insert(0, (done == 1 ? L["1 file uploaded."] : L["{0} files uploaded.", done], false));
         _uploading = false;
         await Changed();
     }

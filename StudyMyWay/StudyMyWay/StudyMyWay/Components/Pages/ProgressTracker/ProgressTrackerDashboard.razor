@@ -4,23 +4,23 @@
 @inject StudyRoomService Rooms
 @rendermode InteractiveServer
 
-<PageTitle>Progress Tracker</PageTitle>
+<PageTitle>@L["Progress Tracker"]</PageTitle>
 
 <main>
     <header class="title">
-        <h3>Progress Tracker</h3>
-        <p class="subtitle">Track each assignment on its own: a goal, a to-do list and the time you put in.</p>
+        <h3>@L["Progress Tracker"]</h3>
+        <p class="subtitle">@L["Track each assignment on its own: a goal, a to-do list and the time you put in."]</p>
     </header>
 
     <ul class="page-nav">
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>Notes</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Homepage"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["Study Rooms"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["Notes"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>@L["Timers"]</button></li>
     </ul>
 
     <section class="panel">
-        <h4 class="panel-title">New tracker</h4>
+        <h4 class="panel-title">@L["New tracker"]</h4>
         <NewTrackerForm Rooms="_rooms" OnCreated="OnCreated" />
     </section>
 
@@ -30,12 +30,12 @@
     }
     else if (_loading)
     {
-        <p class="loading">Loading trackers…</p>
+        <p class="loading">@L["Loading trackers…"]</p>
     }
     else if (_trackers.Count == 0)
     {
         <section class="empty-state">
-            <p>No trackers have been created yet. Add an assignment above to start tracking it.</p>
+            <p>@L["No trackers have been created yet. Add an assignment above to start tracking it."]</p>
         </section>
     }
     else
@@ -44,14 +44,14 @@
         var done = _trackers.Where(t => t.IsComplete).ToList();
 
         <div class="section-head">
-            <h4 class="section-title">In progress <span class="count">@inProgress.Count</span></h4>
+            <h4 class="section-title">@L["In progress"] <span class="count">@inProgress.Count</span></h4>
             <div class="section-actions">
-                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">Delete all trackers</button>
+                <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">@L["Delete all trackers"]</button>
             </div>
         </div>
         @if (inProgress.Count == 0)
         {
-            <p class="hint">Everything is done. Nice work!</p>
+            <p class="hint">@L["Everything is done. Nice work!"]</p>
         }
         <div class="tracker-list">
             @foreach (var t in inProgress)
@@ -63,7 +63,7 @@
 
         @if (done.Count > 0)
         {
-            <h4 class="section-title">Completed <span class="count">@done.Count</span></h4>
+            <h4 class="section-title">@L["Completed"] <span class="count">@done.Count</span></h4>
             <div class="tracker-list">
                 @foreach (var t in done)
                 {
@@ -76,10 +76,10 @@
 </main>
 
 <ConfirmDeleteDialog Open="_confirmDeleteAll"
-                     Title="Delete all progress trackers?"
-                     Description="This permanently deletes every tracker, in every study room, with their to-do lists and time worked."
-                     ConfirmText="Delete all trackers"
-                     KeepText="Keep trackers"
+                     Title="@L["Delete all progress trackers?"]"
+                     Description="@L["This permanently deletes every tracker, in every study room, with their to-do lists and time worked."]"
+                     ConfirmText="@L["Delete all trackers"]"
+                     KeepText="@L["Keep trackers"]"
                      LoadSummary="CountTrackersAsync"
                      OnConfirm="DeleteAllTrackersAsync"
                      OnCancel="() => _confirmDeleteAll = false" />
@@ -102,7 +102,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load trackers. Please try again in a moment.";
+            _error = L["Couldn't load trackers. Please try again in a moment."];
         }
         finally
         {

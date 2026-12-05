@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name='"{0}" is empty.' xml:space="preserve"><value>"{0}" está vazio.</value></data>
+  <data name='"{0}" is {1}; the limit is {2}.' xml:space="preserve"><value>"{0}" tem {1}; o limite é {2}.</value></data>
+  <data name="&quot;{0}&quot; isn't a PDF, Word (.doc/.docx) or .txt file." xml:space="preserve"><value>"{0}" não é um arquivo PDF, Word (.doc/.docx) ou .txt.</value></data>
+  <data name="({0} of {1} done)" xml:space="preserve"><value>({0} de {1} feitas)</value></data>
+  <data name="1 card" xml:space="preserve"><value>1 cartão</value></data>
+  <data name="1 file uploaded." xml:space="preserve"><value>1 arquivo enviado.</value></data>
+  <data name="A deck can hold up to {0} cards. Delete one first." xml:space="preserve"><value>Um baralho pode ter até {0} cartões. Exclua um primeiro.</value></data>
+  <data name="Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="Add a deck to this room…" xml:space="preserve"><value>Adicionar um baralho a esta sala…</value></data>
+  <data name="Add a to-do item…" xml:space="preserve"><value>Adicionar uma tarefa…</value></data>
+  <data name="Add card" xml:space="preserve"><value>Adicionar cartão</value></data>
+  <data name="Add cards" xml:space="preserve"><value>Adicionar cartões</value></data>
+  <data name="Add music" xml:space="preserve"><value>Adicionar música</value></data>
+  <data name="Add to a study room…" xml:space="preserve"><value>Adicionar a uma sala de estudo…</value></data>
+  <data name="Add to-do items and progress will update as you check them off." xml:space="preserve"><value>Adicione tarefas e o progresso será atualizado conforme você as marcar.</value></data>
+  <data name="Add tracker" xml:space="preserve"><value>Adicionar acompanhamento</value></data>
+  <data name="album" xml:space="preserve"><value>álbum</value></data>
+  <data name="All decks" xml:space="preserve"><value>Todos os baralhos</value></data>
+  <data name="All done" xml:space="preserve"><value>Tudo pronto</value></data>
+  <data name="All done · timer stopped" xml:space="preserve"><value>Tudo pronto · temporizador parado</value></data>
+  <data name="All notes" xml:space="preserve"><value>Todas as notas</value></data>
+  <data name="All rooms" xml:space="preserve"><value>Todas as salas</value></data>
+  <data name="All study rooms" xml:space="preserve"><value>Todas as salas de estudo</value></data>
+  <data name="All timers" xml:space="preserve"><value>Todos os temporizadores</value></data>
+  <data name="All your notes in one place. Each note shows the study room it belongs to." xml:space="preserve"><value>Todas as suas notas em um só lugar. Cada nota mostra a sala de estudo a que pertence.</value></data>
+  <data name="Amber" xml:space="preserve"><value>Âmbar</value></data>
+  <data name="An error occurred while processing your request." xml:space="preserve"><value>Ocorreu um erro ao processar sua solicitação.</value></data>
+  <data name="An unhandled error has occurred." xml:space="preserve"><value>Ocorreu um erro inesperado.</value></data>
+  <data name="Answer" xml:space="preserve"><value>Resposta</value></data>
+  <data name="Answer:" xml:space="preserve"><value>Resposta:</value></data>
+  <data name="Answer: {0}" xml:space="preserve"><value>Resposta: {0}</value></data>
+  <data name="artist" xml:space="preserve"><value>artista</value></data>
+  <data name="Assignment or task" xml:space="preserve"><value>Trabalho ou tarefa</value></data>
+  <data name="Assignments" xml:space="preserve"><value>Trabalhos</value></data>
+  <data name="At least 8 characters, with an uppercase letter, a lowercase letter and a number." xml:space="preserve"><value>Pelo menos 8 caracteres, com uma letra maiúscula, uma minúscula e um número.</value></data>
+  <data name="average progress" xml:space="preserve"><value>progresso médio</value></data>
+  <data name="Back to deck" xml:space="preserve"><value>Voltar ao baralho</value></data>
+  <data name="Back to login" xml:space="preserve"><value>Voltar ao login</value></data>
+  <data name="Back to notes" xml:space="preserve"><value>Voltar às notas</value></data>
+  <data name="Back to room" xml:space="preserve"><value>Voltar à sala</value></data>
+  <data name="Back to {0} notes" xml:space="preserve"><value>Voltar às notas de {0}</value></data>
+  <data name="Background music" xml:space="preserve"><value>Música de fundo</value></data>
+  <data name="Background music while you study. Paste a link from Spotify, Apple Music, Audiomack or YouTube Music." xml:space="preserve"><value>Música de fundo enquanto você estuda. Cole um link do Spotify, Apple Music, Audiomack ou YouTube Music.</value></data>
+  <data name="Browser" xml:space="preserve"><value>Navegador</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="card {0} of {1}" xml:space="preserve"><value>cartão {0} de {1}</value></data>
+  <data name="Cards" xml:space="preserve"><value>Cartões</value></data>
+  <data name="Change" xml:space="preserve"><value>Alterar</value></data>
+  <data name="Change password" xml:space="preserve"><value>Alterar senha</value></data>
+  <data name="Changing the length resets this timer." xml:space="preserve"><value>Mudar a duração reinicia este temporizador.</value></data>
+  <data name="Check" xml:space="preserve"><value>Verificar</value></data>
+  <data name="Checking what will be deleted…" xml:space="preserve"><value>Verificando o que será excluído…</value></data>
+  <data name="Checking what's in this room…" xml:space="preserve"><value>Verificando o que há nesta sala…</value></data>
+  <data name="Choose a new password." xml:space="preserve"><value>Escolha uma nova senha.</value></data>
+  <data name="Choose a password." xml:space="preserve"><value>Escolha uma senha.</value></data>
+  <data name="Choose files or drag them here" xml:space="preserve"><value>Escolha arquivos ou arraste-os para cá</value></data>
+  <data name="Click to flip" xml:space="preserve"><value>Clique para virar</value></data>
+  <data name="Cocoa" xml:space="preserve"><value>Cacau</value></data>
+  <data name="Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Color" xml:space="preserve"><value>Cor</value></data>
+  <data name="Completed" xml:space="preserve"><value>Concluídos</value></data>
+  <data name="completed" xml:space="preserve"><value>concluídos</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="Confirm new password" xml:space="preserve"><value>Confirmar nova senha</value></data>
+  <data name="Confirm password" xml:space="preserve"><value>Confirmar senha</value></data>
+  <data name="Confirm your email" xml:space="preserve"><value>Confirme seu e-mail</value></data>
+  <data name="Correct answer" xml:space="preserve"><value>Resposta correta</value></data>
+  <data name="correct answers" xml:space="preserve"><value>respostas corretas</value></data>
+  <data name="Correct!" xml:space="preserve"><value>Correto!</value></data>
+  <data name="Couldn't add the deck to that room. Is MongoDB running?" xml:space="preserve"><value>Não foi possível adicionar o baralho a essa sala. O MongoDB está rodando?</value></data>
+  <data name="Couldn't add the deck. Is MongoDB running?" xml:space="preserve"><value>Não foi possível adicionar o baralho. O MongoDB está rodando?</value></data>
+  <data name="Couldn't check this room. Is MongoDB running?" xml:space="preserve"><value>Não foi possível verificar esta sala. O MongoDB está rodando?</value></data>
+  <data name="Couldn't check what would be deleted. Is MongoDB running?" xml:space="preserve"><value>Não foi possível verificar o que seria excluído. O MongoDB está rodando?</value></data>
+  <data name="Couldn't delete everything. Is MongoDB running?" xml:space="preserve"><value>Não foi possível excluir tudo. O MongoDB está rodando?</value></data>
+  <data name="Couldn't delete the card. Is MongoDB running?" xml:space="preserve"><value>Não foi possível excluir o cartão. O MongoDB está rodando?</value></data>
+  <data name="Couldn't delete the deck. Is MongoDB running?" xml:space="preserve"><value>Não foi possível excluir o baralho. O MongoDB está rodando?</value></data>
+  <data name="Couldn't delete the room. Is MongoDB running?" xml:space="preserve"><value>Não foi possível excluir a sala. O MongoDB está rodando?</value></data>
+  <data name="Couldn't delete. Is MongoDB running?" xml:space="preserve"><value>Não foi possível excluir. O MongoDB está rodando?</value></data>
+  <data name="Couldn't load files. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar os arquivos. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load notes. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar as notas. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load study rooms. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar as salas de estudo. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load this deck. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar este baralho. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load this note. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar esta nota. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load this room's flashcards. Is MongoDB running?" xml:space="preserve"><value>Não foi possível carregar os cartões desta sala. O MongoDB está rodando?</value></data>
+  <data name="Couldn't load this room. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar esta sala. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load timers. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar os temporizadores. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load trackers. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar os acompanhamentos. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load your decks. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar seus baralhos. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load your music. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar suas músicas. Tente de novo daqui a pouco.</value></data>
+  <data name="Couldn't load your study rooms. Please try again in a moment." xml:space="preserve"><value>Não foi possível carregar suas salas de estudo. Tente novamente em instantes.</value></data>
+  <data name="Couldn't open a browser on this computer." xml:space="preserve"><value>Não foi possível abrir um navegador neste computador.</value></data>
+  <data name="Couldn't remove the deck from that room. Is MongoDB running?" xml:space="preserve"><value>Não foi possível remover o baralho dessa sala. O MongoDB está rodando?</value></data>
+  <data name="Couldn't remove the deck. Is MongoDB running?" xml:space="preserve"><value>Não foi possível remover o baralho. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save the card. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar o cartão. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save the deck. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar o baralho. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save the link. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar o link. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save the room. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar a sala. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save the timer. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar o temporizador. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save the tracker. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar o acompanhamento. O MongoDB está rodando?</value></data>
+  <data name="Couldn't save. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar. O MongoDB está rodando?</value></data>
+  <data name="Couldn't upload &quot;{0}&quot;. Is MongoDB running?" xml:space="preserve"><value>Não foi possível enviar "{0}". O MongoDB está rodando?</value></data>
+  <data name="Create a study room" xml:space="preserve"><value>Criar uma sala de estudo</value></data>
+  <data name="Create deck" xml:space="preserve"><value>Criar baralho</value></data>
+  <data name="Create room" xml:space="preserve"><value>Criar sala</value></data>
+  <data name="Dark mode" xml:space="preserve"><value>Modo escuro</value></data>
+  <data name="Deck" xml:space="preserve"><value>Baralho</value></data>
+  <data name="Deck not found" xml:space="preserve"><value>Baralho não encontrado</value></data>
+  <data name="Deck summary" xml:space="preserve"><value>Resumo do baralho</value></data>
+  <data name="Deck to add" xml:space="preserve"><value>Baralho para adicionar</value></data>
+  <data name="Deep work" xml:space="preserve"><value>Trabalho focado</value></data>
+  <data name="Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name='Delete "{0}", its {1} cards and its scores?' xml:space="preserve"><value>Excluir "{0}", seus {1} cartões e suas pontuações?</value></data>
+  <data name='Delete "{0}"?' xml:space="preserve"><value>Excluir "{0}"?</value></data>
+  <data name="Delete all notes" xml:space="preserve"><value>Excluir todas as notas</value></data>
+  <data name="Delete all notes?" xml:space="preserve"><value>Excluir todas as notas?</value></data>
+  <data name="Delete all progress trackers?" xml:space="preserve"><value>Excluir todos os acompanhamentos?</value></data>
+  <data name="Delete all study rooms" xml:space="preserve"><value>Excluir todas as salas de estudo</value></data>
+  <data name="Delete all study rooms?" xml:space="preserve"><value>Excluir todas as salas de estudo?</value></data>
+  <data name="Delete all timers" xml:space="preserve"><value>Excluir todos os temporizadores</value></data>
+  <data name="Delete all timers?" xml:space="preserve"><value>Excluir todos os temporizadores?</value></data>
+  <data name="Delete all trackers" xml:space="preserve"><value>Excluir todos os acompanhamentos</value></data>
+  <data name="Delete note" xml:space="preserve"><value>Excluir nota</value></data>
+  <data name="Delete notes" xml:space="preserve"><value>Excluir notas</value></data>
+  <data name="Delete room" xml:space="preserve"><value>Excluir sala</value></data>
+  <data name="Delete this card?" xml:space="preserve"><value>Excluir este cartão?</value></data>
+  <data name="Delete this file?" xml:space="preserve"><value>Excluir este arquivo?</value></data>
+  <data name="Delete this note?" xml:space="preserve"><value>Excluir esta nota?</value></data>
+  <data name="Delete this timer?" xml:space="preserve"><value>Excluir este temporizador?</value></data>
+  <data name="Delete this tracker?" xml:space="preserve"><value>Excluir este acompanhamento?</value></data>
+  <data name="Delete tracker" xml:space="preserve"><value>Excluir acompanhamento</value></data>
+  <data name="Deleting…" xml:space="preserve"><value>Excluindo…</value></data>
+  <data name="Description (optional)" xml:space="preserve"><value>Descrição (opcional)</value></data>
+  <data name="Didn't get it? Check your spam folder, or" xml:space="preserve"><value>Não recebeu? Verifique sua pasta de spam, ou</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Dispensar</value></data>
+  <data name="Done" xml:space="preserve"><value>Concluir</value></data>
+  <data name="done" xml:space="preserve"><value>feitos</value></data>
+  <data name="Done so far" xml:space="preserve"><value>Feito até agora</value></data>
+  <data name="Download" xml:space="preserve"><value>Baixar</value></data>
+  <data name="Due date (optional)" xml:space="preserve"><value>Data de entrega (opcional)</value></data>
+  <data name="Due today" xml:space="preserve"><value>Entrega hoje</value></data>
+  <data name="Due tomorrow" xml:space="preserve"><value>Entrega amanhã</value></data>
+  <data name="Due {0}" xml:space="preserve"><value>Entrega em {0}</value></data>
+  <data name="e.g. Biology terms" xml:space="preserve"><value>ex.: Termos de biologia</value></data>
+  <data name="e.g. Chapter 3 vocabulary" xml:space="preserve"><value>ex.: Vocabulário do capítulo 3</value></data>
+  <data name="e.g. Chapter 4 problem set" xml:space="preserve"><value>ex.: Exercícios do capítulo 4</value></data>
+  <data name="e.g. Check all answers" xml:space="preserve"><value>ex.: Conferir todas as respostas</value></data>
+  <data name="e.g. Lecture 7 derivatives" xml:space="preserve"><value>ex.: Aula 7: derivadas</value></data>
+  <data name="e.g. Lo-fi focus" xml:space="preserve"><value>ex.: Lo-fi para foco</value></data>
+  <data name="e.g. Math 101" xml:space="preserve"><value>ex.: Matemática 101</value></data>
+  <data name="e.g. Pomodoro focus" xml:space="preserve"><value>ex.: Pomodoro de foco</value></data>
+  <data name="e.g. Tues/Thurs, exam Dec 12" xml:space="preserve"><value>ex.: ter/qui, prova em 12 de dez.</value></data>
+  <data name="e.g. {0}" xml:space="preserve"><value>ex.: {0}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Edit deck" xml:space="preserve"><value>Editar baralho</value></data>
+  <data name="Edit note" xml:space="preserve"><value>Editar nota</value></data>
+  <data name="Edited {0}" xml:space="preserve"><value>Editada em {0}</value></data>
+  <data name="Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Email..." xml:space="preserve"><value>E-mail...</value></data>
+  <data name="Emails can be up to 100 characters." xml:space="preserve"><value>O e-mail pode ter até 100 caracteres.</value></data>
+  <data name="Enter the 6-digit code from the email." xml:space="preserve"><value>Digite o código de 6 dígitos do e-mail.</value></data>
+  <data name="Enter the email on your account and we'll send you a 6-digit code to set a new password." xml:space="preserve"><value>Digite o e-mail da sua conta e enviaremos um código de 6 dígitos para criar uma nova senha.</value></data>
+  <data name="Enter your email." xml:space="preserve"><value>Digite seu e-mail.</value></data>
+  <data name="Enter your password." xml:space="preserve"><value>Digite sua senha.</value></data>
+  <data name="Enter your username or email." xml:space="preserve"><value>Digite seu nome de usuário ou e-mail.</value></data>
+  <data name="episode" xml:space="preserve"><value>episódio</value></data>
+  <data name="Error" xml:space="preserve"><value>Erro</value></data>
+  <data name="Error." xml:space="preserve"><value>Erro.</value></data>
+  <data name="Everything is done. Nice work!" xml:space="preserve"><value>Tudo feito. Bom trabalho!</value></data>
+  <data name="file" xml:space="preserve"><value>arquivo</value></data>
+  <data name="File" xml:space="preserve"><value>Arquivo</value></data>
+  <data name="Files" xml:space="preserve"><value>Arquivos</value></data>
+  <data name="files" xml:space="preserve"><value>arquivos</value></data>
+  <data name="Flashcards" xml:space="preserve"><value>Flashcards</value></data>
+  <data name="Forest" xml:space="preserve"><value>Floresta</value></data>
+  <data name="Forgot your password?" xml:space="preserve"><value>Esqueceu sua senha?</value></data>
+  <data name="Full songs play when you're signed in to that service in this browser (Spotify, or an Apple Music subscription)." xml:space="preserve"><value>As músicas completas tocam quando você está conectado a esse serviço neste navegador (Spotify ou uma assinatura do Apple Music).</value></data>
+  <data name="Give it a name." xml:space="preserve"><value>Dê um nome.</value></data>
+  <data name="Give the deck a title." xml:space="preserve"><value>Dê um título ao baralho.</value></data>
+  <data name="Give the note a title." xml:space="preserve"><value>Dê um título à nota.</value></data>
+  <data name="Give the tracker a name." xml:space="preserve"><value>Dê um nome ao acompanhamento.</value></data>
+  <data name="Go to login" xml:space="preserve"><value>Ir para o login</value></data>
+  <data name="Goal (optional)" xml:space="preserve"><value>Meta (opcional)</value></data>
+  <data name="Goal:" xml:space="preserve"><value>Meta:</value></data>
+  <data name="has an account, we sent it a 6-digit code. It expires after a few minutes." xml:space="preserve"><value>tiver uma conta, enviamos um código de 6 dígitos para ele. O código expira em poucos minutos.</value></data>
+  <data name="Hi {0}," xml:space="preserve"><value>Olá, {0},</value></data>
+  <data name="Homepage" xml:space="preserve"><value>Início</value></data>
+  <data name="I don't know" xml:space="preserve"><value>Não sei</value></data>
+  <data name="I was right, count it" xml:space="preserve"><value>Eu acertei, pode contar</value></data>
+  <data name="If" xml:space="preserve"><value>Se</value></data>
+  <data name="If this was you, there's nothing else to do. If it wasn't, use &quot;Forgot your password?&quot; on the login page right away to set a new one." xml:space="preserve"><value>Se foi você, não precisa fazer mais nada. Se não foi, use "Esqueceu sua senha?" na página de login agora mesmo para criar uma nova.</value></data>
+  <data name="If you already have an account go to Login instead!" xml:space="preserve"><value>Se você já tem uma conta, entre!</value></data>
+  <data name="If you didn't ask to reset your password, you can ignore this email. Your password hasn't changed." xml:space="preserve"><value>Se você não pediu para redefinir sua senha, pode ignorar este e-mail. Sua senha não foi alterada.</value></data>
+  <data name="If you didn't make a StudyMyWay account, you can ignore this email." xml:space="preserve"><value>Se você não criou uma conta no StudyMyWay, pode ignorar este e-mail.</value></data>
+  <data name="If you don't have an account go to Register instead!" xml:space="preserve"><value>Se você não tem uma conta, cadastre-se!</value></data>
+  <data name="In" xml:space="preserve"><value>Em</value></data>
+  <data name="in a study room" xml:space="preserve"><value>em uma sala de estudo</value></data>
+  <data name="In progress" xml:space="preserve"><value>Em andamento</value></data>
+  <data name="in progress" xml:space="preserve"><value>em andamento</value></data>
+  <data name="In Spotify, Apple Music, Audiomack or YouTube Music, open a playlist, album or song and use Share → Copy link." xml:space="preserve"><value>No Spotify, Apple Music, Audiomack ou YouTube Music, abra uma playlist, um álbum ou uma música e use Compartilhar → Copiar link.</value></data>
+  <data name="In study rooms" xml:space="preserve"><value>Em salas de estudo</value></data>
+  <data name="in study rooms" xml:space="preserve"><value>em salas de estudo</value></data>
+  <data name="in the music bar" xml:space="preserve"><value>na barra de música</value></data>
+  <data name="Keep editing" xml:space="preserve"><value>Continuar editando</value></data>
+  <data name="Keep me logged in on this computer" xml:space="preserve"><value>Manter conectado neste computador</value></data>
+  <data name="Keep notes" xml:space="preserve"><value>Manter notas</value></data>
+  <data name="Keep study room" xml:space="preserve"><value>Manter a sala de estudo</value></data>
+  <data name="Keep study rooms" xml:space="preserve"><value>Manter as salas de estudo</value></data>
+  <data name="Keep the name to {0} characters or fewer." xml:space="preserve"><value>O nome pode ter até {0} caracteres.</value></data>
+  <data name="Keep the note to {0} characters or fewer." xml:space="preserve"><value>A nota pode ter até {0} caracteres.</value></data>
+  <data name="Keep the title to {0} characters or fewer." xml:space="preserve"><value>O título pode ter até {0} caracteres.</value></data>
+  <data name="Keep timers" xml:space="preserve"><value>Manter temporizadores</value></data>
+  <data name="Keep trackers" xml:space="preserve"><value>Manter acompanhamentos</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Last edited {0}" xml:space="preserve"><value>Última edição: {0}</value></data>
+  <data name="last quiz" xml:space="preserve"><value>último teste</value></data>
+  <data name="Leave without saving" xml:space="preserve"><value>Sair sem salvar</value></data>
+  <data name="Length (minutes)" xml:space="preserve"><value>Duração (minutos)</value></data>
+  <data name="Let's get started setting up your work space!" xml:space="preserve"><value>Vamos começar a preparar seu espaço de trabalho!</value></data>
+  <data name="Light mode" xml:space="preserve"><value>Modo claro</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Loading deck…" xml:space="preserve"><value>Carregando baralho…</value></data>
+  <data name="Loading notes…" xml:space="preserve"><value>Carregando notas…</value></data>
+  <data name="Loading note…" xml:space="preserve"><value>Carregando nota…</value></data>
+  <data name="Loading room…" xml:space="preserve"><value>Carregando sala…</value></data>
+  <data name="Loading study rooms…" xml:space="preserve"><value>Carregando salas de estudo…</value></data>
+  <data name="Loading timers…" xml:space="preserve"><value>Carregando temporizadores…</value></data>
+  <data name="Loading trackers…" xml:space="preserve"><value>Carregando acompanhamentos…</value></data>
+  <data name="Loading your decks…" xml:space="preserve"><value>Carregando seus baralhos…</value></data>
+  <data name="Loading your music…" xml:space="preserve"><value>Carregando suas músicas…</value></data>
+  <data name="Loading…" xml:space="preserve"><value>Carregando…</value></data>
+  <data name="Log in" xml:space="preserve"><value>Entrar</value></data>
+  <data name="Log out" xml:space="preserve"><value>Sair</value></data>
+  <data name="Logged in as" xml:space="preserve"><value>Conectado como</value></data>
+  <data name="Login" xml:space="preserve"><value>Entrar</value></data>
+  <data name="Long break" xml:space="preserve"><value>Pausa longa</value></data>
+  <data name="Main menu" xml:space="preserve"><value>Menu principal</value></data>
+  <data name="Make a deck of up to {0} cards, review it, then quiz yourself to see what still needs work." xml:space="preserve"><value>Crie um baralho de até {0} cartões, revise e depois faça um teste para ver o que ainda precisa estudar.</value></data>
+  <data name="Make one" xml:space="preserve"><value>Crie uma</value></data>
+  <data name="Make one room per course or project to keep its work together." xml:space="preserve"><value>Crie uma sala por curso ou projeto para manter todo o trabalho junto.</value></data>
+  <data name="Make one to add this deck to it." xml:space="preserve"><value>Crie uma para adicionar este baralho.</value></data>
+  <data name="Music" xml:space="preserve"><value>Música</value></data>
+  <data name="Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Name (optional)" xml:space="preserve"><value>Nome (opcional)</value></data>
+  <data name="Navy" xml:space="preserve"><value>Azul-marinho</value></data>
+  <data name="need study" xml:space="preserve"><value>para estudar</value></data>
+  <data name="Needs study" xml:space="preserve"><value>Para estudar</value></data>
+  <data name="New card" xml:space="preserve"><value>Novo cartão</value></data>
+  <data name="New deck" xml:space="preserve"><value>Novo baralho</value></data>
+  <data name="New name" xml:space="preserve"><value>Novo nome</value></data>
+  <data name="New note" xml:space="preserve"><value>Nova nota</value></data>
+  <data name="New note in {0}" xml:space="preserve"><value>Nova nota em {0}</value></data>
+  <data name="New password" xml:space="preserve"><value>Nova senha</value></data>
+  <data name="New password again..." xml:space="preserve"><value>Repita a nova senha...</value></data>
+  <data name="New password..." xml:space="preserve"><value>Nova senha...</value></data>
+  <data name="New study room" xml:space="preserve"><value>Nova sala de estudo</value></data>
+  <data name="New timer" xml:space="preserve"><value>Novo temporizador</value></data>
+  <data name="New to-do item for {0}" xml:space="preserve"><value>Nova tarefa para {0}</value></data>
+  <data name="New tracker" xml:space="preserve"><value>Novo acompanhamento</value></data>
+  <data name="New tracker in {0}" xml:space="preserve"><value>Novo acompanhamento em {0}</value></data>
+  <data name="Next" xml:space="preserve"><value>Próximo</value></data>
+  <data name="Next song" xml:space="preserve"><value>Próxima música</value></data>
+  <data name="No cards yet. Add a question and its answer above." xml:space="preserve"><value>Ainda não há cartões. Adicione uma pergunta e a resposta acima.</value></data>
+  <data name="No decks yet. Make your first one above, then add cards to it." xml:space="preserve"><value>Ainda não há baralhos. Crie o primeiro acima e depois adicione cartões.</value></data>
+  <data name="No files in this room yet." xml:space="preserve"><value>Ainda não há arquivos nesta sala.</value></data>
+  <data name="No flashcard decks in this room yet." xml:space="preserve"><value>Ainda não há baralhos nesta sala.</value></data>
+  <data name="No music saved yet. Paste a link above and it will start in the music bar." xml:space="preserve"><value>Ainda não há músicas salvas. Cole um link acima e ele vai começar na barra de música.</value></data>
+  <data name="No notes have been created for this room yet." xml:space="preserve"><value>Ainda não foram criadas notas para esta sala.</value></data>
+  <data name="No notes have been created yet." xml:space="preserve"><value>Ainda não foram criadas notas.</value></data>
+  <data name="No notes in this room yet." xml:space="preserve"><value>Ainda não há notas nesta sala.</value></data>
+  <data name="No notes match. Try another room or search." xml:space="preserve"><value>Nenhuma nota encontrada. Tente outra sala ou outra busca.</value></data>
+  <data name="No room" xml:space="preserve"><value>Sem sala</value></data>
+  <data name="No study rooms have been created yet." xml:space="preserve"><value>Nenhuma sala de estudo foi criada ainda.</value></data>
+  <data name="No study rooms have been created yet. Make your first one above." xml:space="preserve"><value>Ainda não foram criadas salas de estudo. Crie a primeira acima.</value></data>
+  <data name="No timers have been created yet. Save one above or start from a quick pick." xml:space="preserve"><value>Ainda não foram criados temporizadores. Salve um acima ou comece com uma opção rápida.</value></data>
+  <data name="No timers in this room yet." xml:space="preserve"><value>Ainda não há temporizadores nesta sala.</value></data>
+  <data name="No trackers have been created yet. Add an assignment above to start tracking it." xml:space="preserve"><value>Ainda não foram criados acompanhamentos. Adicione um trabalho acima para começar a acompanhá-lo.</value></data>
+  <data name="No trackers in this room yet. Add an assignment above to start tracking it." xml:space="preserve"><value>Ainda não há acompanhamentos nesta sala. Adicione um trabalho acima para começar a acompanhá-lo.</value></data>
+  <data name="No trackers yet" xml:space="preserve"><value>Ainda não há acompanhamentos</value></data>
+  <data name="Not in a room" xml:space="preserve"><value>Sem sala</value></data>
+  <data name="not in a room" xml:space="preserve"><value>sem sala</value></data>
+  <data name="Not in any study room yet." xml:space="preserve"><value>Ainda não está em nenhuma sala de estudo.</value></data>
+  <data name="Not quite" xml:space="preserve"><value>Quase</value></data>
+  <data name="Not quizzed yet" xml:space="preserve"><value>Ainda sem testes</value></data>
+  <data name="not quizzed yet" xml:space="preserve"><value>ainda sem testes</value></data>
+  <data name="Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="note" xml:space="preserve"><value>nota</value></data>
+  <data name="Note not found" xml:space="preserve"><value>Nota não encontrada</value></data>
+  <data name="Note saved" xml:space="preserve"><value>Nota salva</value></data>
+  <data name="Notes" xml:space="preserve"><value>Anotações</value></data>
+  <data name="notes" xml:space="preserve"><value>notas</value></data>
+  <data name="Nothing needs extra study right now. Nice work!" xml:space="preserve"><value>Nada precisa de estudo extra agora. Bom trabalho!</value></data>
+  <data name="of {0} cards" xml:space="preserve"><value>de {0} cartões</value></data>
+  <data name="Only Spotify, Apple Music, Audiomack and YouTube Music links can be played here." xml:space="preserve"><value>Aqui só é possível tocar links do Spotify, Apple Music, Audiomack e YouTube Music.</value></data>
+  <data name="Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="open" xml:space="preserve"><value>abertos</value></data>
+  <data name="Open in {0}" xml:space="preserve"><value>Abrir no {0}</value></data>
+  <data name="Otherwise the player may only play short previews. Audiomack and YouTube Music are free (YouTube may show ads, and a few songs can only be played on YouTube itself)." xml:space="preserve"><value>Caso contrário, o player pode tocar só prévias curtas. Audiomack e YouTube Music são gratuitos (o YouTube pode mostrar anúncios, e algumas músicas só tocam no próprio YouTube).</value></data>
+  <data name="Overdue · {0}" xml:space="preserve"><value>Atrasado · {0}</value></data>
+  <data name="Password" xml:space="preserve"><value>Senha</value></data>
+  <data name="Password again..." xml:space="preserve"><value>Repita a senha...</value></data>
+  <data name="Password..." xml:space="preserve"><value>Senha...</value></data>
+  <data name="Passwords are 8 to 100 characters." xml:space="preserve"><value>A senha deve ter de 8 a 100 caracteres.</value></data>
+  <data name="Passwords must be at least {0} characters." xml:space="preserve"><value>A senha deve ter pelo menos {0} caracteres.</value></data>
+  <data name="Passwords must have at least one lowercase letter (a-z)." xml:space="preserve"><value>A senha deve ter pelo menos uma letra minúscula (a-z).</value></data>
+  <data name="Passwords must have at least one number (0-9)." xml:space="preserve"><value>A senha deve ter pelo menos um número (0-9).</value></data>
+  <data name="Passwords must have at least one uppercase letter (A-Z)." xml:space="preserve"><value>A senha deve ter pelo menos uma letra maiúscula (A-Z).</value></data>
+  <data name="Paste a link from Spotify, Apple Music, Audiomack or YouTube Music." xml:space="preserve"><value>Cole um link do Spotify, Apple Music, Audiomack ou YouTube Music.</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pausar</value></data>
+  <data name="Paused" xml:space="preserve"><value>Pausado</value></data>
+  <data name="PDF" xml:space="preserve"><value>PDF</value></data>
+  <data name="PDF, Word (.doc, .docx) or .txt · up to {0} each · {1} at a time" xml:space="preserve"><value>PDF, Word (.doc, .docx) ou .txt · até {0} cada · {1} por vez</value></data>
+  <data name="Pick a due date between {0} and {1}." xml:space="preserve"><value>Escolha uma data de entrega entre {0} e {1}.</value></data>
+  <data name="Pick a length from 1 to 600 minutes." xml:space="preserve"><value>Escolha uma duração de 1 a 600 minutos.</value></data>
+  <data name="Pick a username." xml:space="preserve"><value>Escolha um nome de usuário.</value></data>
+  <data name="Play" xml:space="preserve"><value>Tocar</value></data>
+  <data name="playlist" xml:space="preserve"><value>playlist</value></data>
+  <data name="Please login here!" xml:space="preserve"><value>Entre aqui!</value></data>
+  <data name="Please register here!" xml:space="preserve"><value>Cadastre-se aqui!</value></data>
+  <data name="Plum" xml:space="preserve"><value>Ameixa</value></data>
+  <data name="podcast" xml:space="preserve"><value>podcast</value></data>
+  <data name="Pomodoro focus" xml:space="preserve"><value>Pomodoro de foco</value></data>
+  <data name="Press Enter to check." xml:space="preserve"><value>Pressione Enter para verificar.</value></data>
+  <data name="Press Enter to continue." xml:space="preserve"><value>Pressione Enter para continuar.</value></data>
+  <data name="Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Previous song" xml:space="preserve"><value>Música anterior</value></data>
+  <data name="Progress through the deck" xml:space="preserve"><value>Progresso no baralho</value></data>
+  <data name="Progress Tracker" xml:space="preserve"><value>Acompanhamento de progresso</value></data>
+  <data name="Question" xml:space="preserve"><value>Pergunta</value></data>
+  <data name="Quick picks" xml:space="preserve"><value>Opções rápidas</value></data>
+  <data name="Quiz" xml:space="preserve"><value>Teste</value></data>
+  <data name="Quiz again" xml:space="preserve"><value>Refazer o teste</value></data>
+  <data name="Quiz instead" xml:space="preserve"><value>Fazer o teste</value></data>
+  <data name="Ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Ready!" xml:space="preserve"><value>Pronto!</value></data>
+  <data name="Register" xml:space="preserve"><value>Cadastrar</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recarregar</value></data>
+  <data name="Remove from room" xml:space="preserve"><value>Remover da sala</value></data>
+  <data name="Remove from {0}" xml:space="preserve"><value>Remover de {0}</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>Remover {0}</value></data>
+  <data name="Removed with the room" xml:space="preserve"><value>Excluídas com a sala</value></data>
+  <data name="Removed with the rooms" xml:space="preserve"><value>Excluídas com as salas</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renomear</value></data>
+  <data name="Replace with a new version (optional)" xml:space="preserve"><value>Substituir por uma nova versão (opcional)</value></data>
+  <data name="Request ID:" xml:space="preserve"><value>ID da solicitação:</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="Resume" xml:space="preserve"><value>Retomar</value></data>
+  <data name="Retry missed ({0})" xml:space="preserve"><value>Refazer as erradas ({0})</value></data>
+  <data name="Review" xml:space="preserve"><value>Revisar</value></data>
+  <data name="Review instead" xml:space="preserve"><value>Revisar em vez disso</value></data>
+  <data name="Room not found" xml:space="preserve"><value>Sala não encontrada</value></data>
+  <data name="Room notes" xml:space="preserve"><value>Notas da sala</value></data>
+  <data name="Room summary" xml:space="preserve"><value>Resumo da sala</value></data>
+  <data name="Rose" xml:space="preserve"><value>Rosa</value></data>
+  <data name="Running" xml:space="preserve"><value>Rodando</value></data>
+  <data name="running or paused" xml:space="preserve"><value>rodando ou pausados</value></data>
+  <data name="Running timers" xml:space="preserve"><value>Temporizadores rodando</value></data>
+  <data name="Save" xml:space="preserve"><value>Salvar</value></data>
+  <data name="Save and play" xml:space="preserve"><value>Salvar e tocar</value></data>
+  <data name="Save changes" xml:space="preserve"><value>Salvar alterações</value></data>
+  <data name="Save note" xml:space="preserve"><value>Salvar nota</value></data>
+  <data name="Save timer" xml:space="preserve"><value>Salvar temporizador</value></data>
+  <data name="Save timers with a title and length, then reuse them whenever you study." xml:space="preserve"><value>Salve temporizadores com um título e uma duração e use-os de novo sempre que estudar.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Salvo</value></data>
+  <data name="Saved at {0}" xml:space="preserve"><value>Salva às {0}</value></data>
+  <data name="Saving…" xml:space="preserve"><value>Salvando…</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Search titles and text…" xml:space="preserve"><value>Buscar em títulos e texto…</value></data>
+  <data name="See all {0}" xml:space="preserve"><value>Ver todos os {0}</value></data>
+  <data name="See results" xml:space="preserve"><value>Ver resultados</value></data>
+  <data name="Send a new code" xml:space="preserve"><value>Enviar um novo código</value></data>
+  <data name="Send code" xml:space="preserve"><value>Enviar código</value></data>
+  <data name="Set a new password" xml:space="preserve"><value>Crie uma nova senha</value></data>
+  <data name="Short break" xml:space="preserve"><value>Pausa curta</value></data>
+  <data name="Show answer" xml:space="preserve"><value>Mostrar resposta</value></data>
+  <data name="Show question" xml:space="preserve"><value>Mostrar pergunta</value></data>
+  <data name="Shuffle" xml:space="preserve"><value>Embaralhar</value></data>
+  <data name="Something changed at the same time. Please try again." xml:space="preserve"><value>Algo mudou ao mesmo tempo. Tente novamente.</value></data>
+  <data name="Something went wrong. Please try again." xml:space="preserve"><value>Algo deu errado. Tente novamente.</value></data>
+  <data name="song" xml:space="preserve"><value>música</value></data>
+  <data name="Start" xml:space="preserve"><value>Iniciar</value></data>
+  <data name="Start again" xml:space="preserve"><value>Começar de novo</value></data>
+  <data name='Start from "Forgot your password?" so we know which account to reset.' xml:space="preserve"><value>Comece por "Esqueceu sua senha?" para sabermos qual conta redefinir.</value></data>
+  <data name="Start working" xml:space="preserve"><value>Começar a trabalhar</value></data>
+  <data name="station" xml:space="preserve"><value>estação</value></data>
+  <data name="Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="Stop music" xml:space="preserve"><value>Parar a música</value></data>
+  <data name="Stop music and close the player" xml:space="preserve"><value>Parar a música e fechar o player</value></data>
+  <data name="Study Room" xml:space="preserve"><value>Sala de estudo</value></data>
+  <data name="Study room" xml:space="preserve"><value>Sala de estudo</value></data>
+  <data name="study room" xml:space="preserve"><value>sala de estudo</value></data>
+  <data name="Study Room Dashboard" xml:space="preserve"><value>Painel de salas de estudo</value></data>
+  <data name="Study Rooms" xml:space="preserve"><value>Salas de estudo</value></data>
+  <data name="study rooms" xml:space="preserve"><value>salas de estudo</value></data>
+  <data name="Switch to dark mode" xml:space="preserve"><value>Mudar para o modo escuro</value></data>
+  <data name="Switch to light mode" xml:space="preserve"><value>Mudar para o modo claro</value></data>
+  <data name="Take a quiz to see your score and which cards need more study." xml:space="preserve"><value>Faça um teste para ver sua pontuação e quais cartões precisam de mais estudo.</value></data>
+  <data name="Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="That Apple Music link isn't a song, album or playlist." xml:space="preserve"><value>Esse link do Apple Music não é uma música, um álbum nem uma playlist.</value></data>
+  <data name="That Audiomack link isn't a song, album or playlist." xml:space="preserve"><value>Esse link do Audiomack não é uma música, um álbum nem uma playlist.</value></data>
+  <data name="That card was deleted." xml:space="preserve"><value>Esse cartão foi excluído.</value></data>
+  <data name="That code isn't right or has expired. Check the newest email, or send a new code." xml:space="preserve"><value>Esse código não está certo ou expirou. Confira o e-mail mais recente ou envie um novo código.</value></data>
+  <data name="That deck was deleted." xml:space="preserve"><value>Esse baralho foi excluído.</value></data>
+  <data name="That doesn't look like an email address." xml:space="preserve"><value>Isso não parece um endereço de e-mail.</value></data>
+  <data name="That isn't a web link. In your music app, use Share → Copy link, then paste it here." xml:space="preserve"><value>Isso não é um link da web. No seu app de música, use Compartilhar → Copiar link e cole aqui.</value></data>
+  <data name="That link is too long." xml:space="preserve"><value>Esse link é longo demais.</value></data>
+  <data name="That Spotify link isn't a song, album, playlist, artist or podcast." xml:space="preserve"><value>Esse link do Spotify não é uma música, um álbum, uma playlist, um artista nem um podcast.</value></data>
+  <data name="That username or email is already taken." xml:space="preserve"><value>Esse nome de usuário ou e-mail já está em uso.</value></data>
+  <data name="That YouTube Music link isn't a song, album or playlist. Use Share → Copy link on one." xml:space="preserve"><value>Esse link do YouTube Music não é uma música, um álbum nem uma playlist. Use Compartilhar → Copiar link em um deles.</value></data>
+  <data name="The answer can be up to {0} characters." xml:space="preserve"><value>A resposta pode ter até {0} caracteres.</value></data>
+  <data name="The card needs a question." xml:space="preserve"><value>O cartão precisa de uma pergunta.</value></data>
+  <data name="The card needs an answer." xml:space="preserve"><value>O cartão precisa de uma resposta.</value></data>
+  <data name="The code is 6 numbers." xml:space="preserve"><value>O código tem 6 números.</value></data>
+  <data name="The description can be up to {0} characters." xml:space="preserve"><value>A descrição pode ter até {0} caracteres.</value></data>
+  <data name="The email {0} is already used by another account." xml:space="preserve"><value>O e-mail {0} já é usado por outra conta.</value></data>
+  <data name="The passwords don't match." xml:space="preserve"><value>As senhas não coincidem.</value></data>
+  <data name="The question can be up to {0} characters." xml:space="preserve"><value>A pergunta pode ter até {0} caracteres.</value></data>
+  <data name="The title can be up to {0} characters." xml:space="preserve"><value>O título pode ter até {0} caracteres.</value></data>
+  <data name="The username {0} is already taken." xml:space="preserve"><value>O nome de usuário {0} já está em uso.</value></data>
+  <data name="There are {0} notes in these rooms. What should happen to them?" xml:space="preserve"><value>Há {0} notas nessas salas. O que deve acontecer com elas?</value></data>
+  <data name="There is 1 note in these rooms. What should happen to it?" xml:space="preserve"><value>Há 1 nota nessas salas. O que deve acontecer com ela?</value></data>
+  <data name='They stay under Notes as "No room"' xml:space="preserve"><value>Elas ficam em Notas como "Sem sala"</value></data>
+  <data name="This can't be undone." xml:space="preserve"><value>Isso não pode ser desfeito.</value></data>
+  <data name="This deck already has that question." xml:space="preserve"><value>Este baralho já tem essa pergunta.</value></data>
+  <data name="This deck doesn't exist or was deleted." xml:space="preserve"><value>Este baralho não existe ou foi excluído.</value></data>
+  <data name="This deck has no cards yet." xml:space="preserve"><value>Este baralho ainda não tem cartões.</value></data>
+  <data name="This deck is full ({0} cards). Delete a card to add another." xml:space="preserve"><value>Este baralho está cheio ({0} cartões). Exclua um cartão para adicionar outro.</value></data>
+  <data name="This doesn't look like a real {0} file." xml:space="preserve"><value>Isso não parece um arquivo {0} de verdade.</value></data>
+  <data name="This email is already confirmed. You can log in." xml:space="preserve"><value>Este e-mail já está confirmado. Você pode entrar.</value></data>
+  <data name="This note doesn't exist or was deleted." xml:space="preserve"><value>Esta nota não existe ou foi excluída.</value></data>
+  <data name="This page needs the email you signed up with. Log in and we'll send you a new code." xml:space="preserve"><value>Esta página precisa do e-mail com que você se cadastrou. Entre e enviaremos um novo código.</value></data>
+  <data name="This permanently deletes every note, in every study room, not just the ones shown." xml:space="preserve"><value>Isso exclui para sempre todas as notas, de todas as salas de estudo, não só as mostradas.</value></data>
+  <data name="This permanently deletes every saved timer, in every study room, including any that are running." xml:space="preserve"><value>Isso exclui para sempre todos os temporizadores salvos, de todas as salas de estudo, inclusive os que estão rodando.</value></data>
+  <data name="This permanently deletes every study room and everything in them." xml:space="preserve"><value>Isso exclui para sempre todas as salas de estudo e tudo o que há nelas.</value></data>
+  <data name="This permanently deletes every tracker, in every study room, with their to-do lists and time worked." xml:space="preserve"><value>Isso exclui para sempre todos os acompanhamentos, de todas as salas de estudo, com suas listas de tarefas e o tempo trabalhado.</value></data>
+  <data name="This permanently deletes the study room and everything below. This can't be undone." xml:space="preserve"><value>Isso exclui para sempre a sala de estudo e tudo o que aparece abaixo. Isso não pode ser desfeito.</value></data>
+  <data name="This permanently deletes the study room." xml:space="preserve"><value>Isso exclui para sempre a sala de estudo.</value></data>
+  <data name="This room has 1 note. What should happen to it?" xml:space="preserve"><value>Esta sala tem 1 nota. O que deve acontecer com ela?</value></data>
+  <data name="This room has {0} notes. What should happen to them?" xml:space="preserve"><value>Esta sala tem {0} notas. O que deve acontecer com elas?</value></data>
+  <data name="This study room doesn't exist or was deleted." xml:space="preserve"><value>Esta sala de estudo não existe ou foi excluída.</value></data>
+  <data name="Time spent:" xml:space="preserve"><value>Tempo dedicado:</value></data>
+  <data name="time worked" xml:space="preserve"><value>tempo trabalhado</value></data>
+  <data name="Time's up!" xml:space="preserve"><value>O tempo acabou!</value></data>
+  <data name="Time's up: {0}" xml:space="preserve"><value>O tempo acabou: {0}</value></data>
+  <data name="timer" xml:space="preserve"><value>temporizador</value></data>
+  <data name="Timers" xml:space="preserve"><value>Temporizadores</value></data>
+  <data name="timers" xml:space="preserve"><value>temporizadores</value></data>
+  <data name="Title" xml:space="preserve"><value>Título</value></data>
+  <data name="To study" xml:space="preserve"><value>Para estudar</value></data>
+  <data name="To-do list" xml:space="preserve"><value>Lista de tarefas</value></data>
+  <data name="Too many wrong codes. Wait {0} minutes, then send a new code." xml:space="preserve"><value>Muitos códigos errados. Aguarde {0} minutos e envie um novo código.</value></data>
+  <data name="Track each assignment on its own: a goal, a to-do list and the time you put in." xml:space="preserve"><value>Acompanhe cada trabalho separadamente: uma meta, uma lista de tarefas e o tempo que você dedica.</value></data>
+  <data name="tracker" xml:space="preserve"><value>acompanhamento</value></data>
+  <data name="trackers" xml:space="preserve"><value>acompanhamentos</value></data>
+  <data name="Type it below to finish. The code expires after a few minutes." xml:space="preserve"><value>Digite-o abaixo para concluir. O código expira em poucos minutos.</value></data>
+  <data name="Type it on the confirmation page to finish setting up your account. It expires after a few minutes." xml:space="preserve"><value>Digite-o na página de confirmação para concluir sua conta. Ele expira em poucos minutos.</value></data>
+  <data name="Type it on the reset page along with your new password. It expires after a few minutes." xml:space="preserve"><value>Digite-o na página de redefinição junto com sua nova senha. Ele expira em poucos minutos.</value></data>
+  <data name="Type your new password again." xml:space="preserve"><value>Digite sua nova senha novamente.</value></data>
+  <data name="Type your password again." xml:space="preserve"><value>Digite sua senha novamente.</value></data>
+  <data name="Unsaved changes" xml:space="preserve"><value>Alterações não salvas</value></data>
+  <data name="Untitled" xml:space="preserve"><value>Sem título</value></data>
+  <data name="Untitled note" xml:space="preserve"><value>Nota sem título</value></data>
+  <data name="updated {0}" xml:space="preserve"><value>atualizado em {0}</value></data>
+  <data name="Uploading {0}…" xml:space="preserve"><value>Enviando {0}…</value></data>
+  <data name="Use only letters, numbers, dots, dashes and underscores." xml:space="preserve"><value>Use apenas letras, números, pontos, hífens e sublinhados.</value></data>
+  <data name="Used once" xml:space="preserve"><value>Usado uma vez</value></data>
+  <data name="Used {0} times" xml:space="preserve"><value>Usado {0} vezes</value></data>
+  <data name="Username" xml:space="preserve"><value>Nome de usuário</value></data>
+  <data name="Username or email" xml:space="preserve"><value>Nome de usuário ou e-mail</value></data>
+  <data name="Username..." xml:space="preserve"><value>Nome de usuário...</value></data>
+  <data name="Username/Email..." xml:space="preserve"><value>Usuário/e-mail...</value></data>
+  <data name="Usernames are 3 to 30 characters." xml:space="preserve"><value>O nome de usuário deve ter de 3 a 30 caracteres.</value></data>
+  <data name="We couldn't send the email right now. Try again in a few minutes." xml:space="preserve"><value>Não conseguimos enviar o e-mail agora. Tente novamente em alguns minutos.</value></data>
+  <data name="We just sent a code. Wait a minute before asking for another one." xml:space="preserve"><value>Acabamos de enviar um código. Aguarde um minuto antes de pedir outro.</value></data>
+  <data name="We sent a 6-digit code to" xml:space="preserve"><value>Enviamos um código de 6 dígitos para</value></data>
+  <data name="We sent a new code. Use the newest email; older codes may not work." xml:space="preserve"><value>Enviamos um novo código. Use o e-mail mais recente; códigos anteriores podem não funcionar.</value></data>
+  <data name="Welcome" xml:space="preserve"><value>Boas-vindas</value></data>
+  <data name="Welcome back to StudyMyWay, {0}!" xml:space="preserve"><value>Que bom ver você de novo no StudyMyWay, {0}!</value></data>
+  <data name="Welcome to StudyMyWay!" xml:space="preserve"><value>Boas-vindas ao StudyMyWay!</value></data>
+  <data name="Welcome to StudyMyWay! Your confirmation code is:" xml:space="preserve"><value>Boas-vindas ao StudyMyWay! Seu código de confirmação é:</value></data>
+  <data name="Welcome to StudyMyWay, {0}!" xml:space="preserve"><value>Boas-vindas ao StudyMyWay, {0}!</value></data>
+  <data name='Will replace "{0}" with "{1}" ({2}) when you save.' xml:space="preserve"><value>Ao salvar, "{0}" será substituído por "{1}" ({2}).</value></data>
+  <data name="Word" xml:space="preserve"><value>Word</value></data>
+  <data name="working now" xml:space="preserve"><value>trabalhando agora</value></data>
+  <data name="Write something in the note before saving." xml:space="preserve"><value>Escreva algo na nota antes de salvar.</value></data>
+  <data name="Write your first note" xml:space="preserve"><value>Escreva sua primeira nota</value></data>
+  <data name="Write your note here…" xml:space="preserve"><value>Escreva sua nota aqui…</value></data>
+  <data name="Wrong username/email or password." xml:space="preserve"><value>Usuário/e-mail ou senha incorretos.</value></data>
+  <data name="Yes, delete" xml:space="preserve"><value>Sim, excluir</value></data>
+  <data name='You already have a room called "{0}".' xml:space="preserve"><value>Você já tem uma sala chamada "{0}".</value></data>
+  <data name="You can have up to {0} decks. Delete one first." xml:space="preserve"><value>Você pode ter até {0} baralhos. Exclua um primeiro.</value></data>
+  <data name="You can save up to {0} music links. Delete one first." xml:space="preserve"><value>Você pode salvar até {0} links de música. Exclua um primeiro.</value></data>
+  <data name="You can upload up to {0} files at a time." xml:space="preserve"><value>Você pode enviar até {0} arquivos por vez.</value></data>
+  <data name="You don't have any flashcard decks yet." xml:space="preserve"><value>Você ainda não tem baralhos.</value></data>
+  <data name="You don't have any study rooms yet." xml:space="preserve"><value>Você ainda não tem salas de estudo.</value></data>
+  <data name="You got every card right!" xml:space="preserve"><value>Você acertou todos os cartões!</value></data>
+  <data name="You have unsaved changes." xml:space="preserve"><value>Você tem alterações não salvas.</value></data>
+  <data name="You have {0} decks, the most allowed. Delete one to make another." xml:space="preserve"><value>Você tem {0} baralhos, o máximo permitido. Exclua um para criar outro.</value></data>
+  <data name="You said: {0}" xml:space="preserve"><value>Você disse: {0}</value></data>
+  <data name="You're logged out. See you next time!" xml:space="preserve"><value>Você saiu. Até a próxima!</value></data>
+  <data name="Your answer" xml:space="preserve"><value>Sua resposta</value></data>
+  <data name="Your decks" xml:space="preserve"><value>Seus baralhos</value></data>
+  <data name="Your music" xml:space="preserve"><value>Suas músicas</value></data>
+  <data name="Your password reset code is:" xml:space="preserve"><value>Seu código para redefinir a senha é:</value></data>
+  <data name="Your password was changed. Log in with your new password." xml:space="preserve"><value>Sua senha foi alterada. Entre com a nova senha.</value></data>
+  <data name="Your score couldn't be saved. Is MongoDB running?" xml:space="preserve"><value>Não foi possível salvar sua pontuação. O MongoDB está rodando?</value></data>
+  <data name="Your study rooms" xml:space="preserve"><value>Suas salas de estudo</value></data>
+  <data name="Your study rooms are right where you left them." xml:space="preserve"><value>Suas salas de estudo estão do jeito que você deixou.</value></data>
+  <data name="Your StudyMyWay confirmation code" xml:space="preserve"><value>Seu código de confirmação do StudyMyWay</value></data>
+  <data name="Your StudyMyWay password reset code" xml:space="preserve"><value>Seu código para redefinir a senha do StudyMyWay</value></data>
+  <data name="Your StudyMyWay password was changed" xml:space="preserve"><value>Sua senha do StudyMyWay foi alterada</value></data>
+  <data name="Your StudyMyWay password was just changed." xml:space="preserve"><value>Sua senha do StudyMyWay acabou de ser alterada.</value></data>
+  <data name="Your timers" xml:space="preserve"><value>Seus temporizadores</value></data>
+  <data name="YouTube Music mixes and radios can't be played here. Share a song, album or playlist instead." xml:space="preserve"><value>Mixes e rádios do YouTube Music não tocam aqui. Compartilhe uma música, um álbum ou uma playlist.</value></data>
+  <data name="{0} / {1} characters" xml:space="preserve"><value>{0} / {1} caracteres</value></data>
+  <data name="{0} already has {1} notes. Pick another room or delete a note there first." xml:space="preserve"><value>{0} já tem {1} notas. Escolha outra sala ou exclua uma nota lá primeiro.</value></data>
+  <data name="{0} average progress" xml:space="preserve"><value>{0} progresso médio</value></data>
+  <data name="{0} card hasn't been in a quiz yet." xml:space="preserve"><value>{0} cartão ainda não apareceu em um teste.</value></data>
+  <data name="{0} cards" xml:space="preserve"><value>{0} cartões</value></data>
+  <data name="{0} cards haven't been in a quiz yet." xml:space="preserve"><value>{0} cartões ainda não apareceram em um teste.</value></data>
+  <data name="{0} correct answers" xml:space="preserve"><value>{0}: respostas corretas</value></data>
+  <data name="{0} files uploaded." xml:space="preserve"><value>{0} arquivos enviados.</value></data>
+  <data name="{0} notes" xml:space="preserve"><value>{0} notas</value></data>
+  <data name="{0} of {1}" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="{0} of {1} cards" xml:space="preserve"><value>{0} de {1} cartões</value></data>
+  <data name="{0} of {1} correct" xml:space="preserve"><value>{0} de {1} corretas</value></data>
+  <data name="{0} of {1} left" xml:space="preserve"><value>restam {0} de {1}</value></data>
+  <data name="{0} of {1} right" xml:space="preserve"><value>{0} de {1} certas</value></data>
+  <data name="{0} player: {1}" xml:space="preserve"><value>Player do {0}: {1}</value></data>
+  <data name="{0} progress" xml:space="preserve"><value>Progresso de {0}</value></data>
+  <data name="{0} tracker · {1} open" xml:space="preserve"><value>{0} acompanhamento · {1} abertos</value></data>
+  <data name="{0} trackers · {1} open" xml:space="preserve"><value>{0} acompanhamentos · {1} abertos</value></data>
+  <data name="{0} · last finished {1}" xml:space="preserve"><value>{0} · concluído pela última vez em {1}</value></data>
+  <data name="{0} · {1} min" xml:space="preserve"><value>{0} · {1} min</value></data>
+  <data name="{0}% correct · {1} to study" xml:space="preserve"><value>{0}% corretas · {1} para estudar</value></data>
+  <data name="{0}% correct, {1} to study" xml:space="preserve"><value>{0}% corretas, {1} para estudar</value></data>
+</root>

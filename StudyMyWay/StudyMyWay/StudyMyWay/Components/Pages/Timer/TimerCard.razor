@@ -8,17 +8,17 @@
     {
         <form class="timer-edit" @onsubmit="SaveEditAsync">
             <div class="field">
-                <label for="edit-title-@Timer.Id">Title</label>
+                <label for="edit-title-@Timer.Id">@L["Title"]</label>
                 <input id="edit-title-@Timer.Id" maxlength="@Limits.TextBox" @bind="_editTitle" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="edit-minutes-@Timer.Id">Length (minutes)</label>
+                <label for="edit-minutes-@Timer.Id">@L["Length (minutes)"]</label>
                 <input id="edit-minutes-@Timer.Id" type="number" min="1" max="600" @bind="_editMinutes" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="edit-room-@Timer.Id">Study room</label>
+                <label for="edit-room-@Timer.Id">@L["Study room"]</label>
                 <select id="edit-room-@Timer.Id" @bind="_editRoomId">
-                    <option value="">No room</option>
+                    <option value="">@L["No room"]</option>
                     @foreach (var room in Rooms)
                     {
                         <option value="@room.Id">@room.Name</option>
@@ -27,11 +27,11 @@
             </div>
             @if (Timer.IsRunning || Timer.IsPaused)
             {
-                <p class="hint">Changing the length resets this timer.</p>
+                <p class="hint">@L["Changing the length resets this timer."]</p>
             }
             <div class="timer-actions">
-                <button type="submit" class="btn btn-small" disabled="@(!EditIsValid)">Save</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _editing = false">Cancel</button>
+                <button type="submit" class="btn btn-small" disabled="@(!EditIsValid)">@L["Save"]</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _editing = false">@L["Cancel"]</button>
             </div>
         </form>
     }
@@ -57,15 +57,15 @@
         <div class="timer-actions">
             @if (Timer.IsRunning)
             {
-                <button type="button" class="btn btn-small" @onclick="PauseAsync">Pause</button>
+                <button type="button" class="btn btn-small" @onclick="PauseAsync">@L["Pause"]</button>
             }
             else
             {
-                <button type="button" class="btn btn-small" @onclick="StartAsync">@(Timer.IsPaused ? "Resume" : "Start")</button>
+                <button type="button" class="btn btn-small" @onclick="StartAsync">@(Timer.IsPaused ? L["Resume"] : L["Start"])</button>
             }
             @if (Timer.IsRunning || Timer.IsPaused)
             {
-                <button type="button" class="btn btn-small btn-quiet" @onclick="ResetAsync">Reset</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="ResetAsync">@L["Reset"]</button>
             }
         </div>
 
@@ -76,14 +76,14 @@
             }
             @if (_confirmDelete)
             {
-                <span>Delete this timer?</span>
-                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+                <span>@L["Delete this timer?"]</span>
+                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">@L["Cancel"]</button>
             }
             else
             {
-                <button type="button" class="btn-link" @onclick="BeginEdit">Edit</button>
-                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+                <button type="button" class="btn-link" @onclick="BeginEdit">@L["Edit"]</button>
+                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">@L["Delete"]</button>
             }
         </div>
     }
@@ -119,13 +119,13 @@
     {
         get
         {
-            if (Timer.IsRunning) return "Running";
-            if (Timer.IsPaused) return "Paused";
-            if (_justFinished) return "Time's up!";
-            var used = Timer.TimesCompleted == 1 ? "Used once" : $"Used {Timer.TimesCompleted} times";
+            if (Timer.IsRunning) return L["Running"];
+            if (Timer.IsPaused) return L["Paused"];
+            if (_justFinished) return L["Time's up!"];
+            string used = Timer.TimesCompleted == 1 ? L["Used once"] : L["Used {0} times", Timer.TimesCompleted];
             return Timer.LastFinishedAt is { } last
-                ? $"{used} · last finished {last.ToLocalTime():MMM d, h:mm tt}"
-                : "Ready";
+                ? L["{0} · last finished {1}", used, last.ToLocalTime().ToString("g")]
+                : L["Ready"];
         }
     }
 
@@ -158,7 +158,7 @@
             }
             catch (Exception)
             {
-                _error = "Couldn't save. Is MongoDB running?";
+                _error = L["Couldn't save. Is MongoDB running?"];
             }
             UpdateTicker();
         }
@@ -174,7 +174,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't save. Is MongoDB running?";
+            _error = L["Couldn't save. Is MongoDB running?"];
         }
     }
 
@@ -242,7 +242,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete. Is MongoDB running?";
+            _error = L["Couldn't delete. Is MongoDB running?"];
             _confirmDelete = false;
         }
     }

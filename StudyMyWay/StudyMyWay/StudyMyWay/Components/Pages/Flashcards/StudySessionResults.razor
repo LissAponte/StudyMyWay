@@ -2,7 +2,7 @@
 
 <section class="panel quiz-results">
     <p class="quiz-score">@Percent%</p>
-    <p>@Correct of @Results.Count correct</p>
+    <p>@L["{0} of {1} correct", Correct, Results.Count]</p>
 
     @if (SaveError is not null)
     {
@@ -11,30 +11,30 @@
 
     @if (Missed.Count > 0)
     {
-        <h4 class="panel-title">To study</h4>
+        <h4 class="panel-title">@L["To study"]</h4>
         <ul class="needs-list missed-list">
             @foreach (var r in Missed)
             {
                 <li @key="r.Card.Id">
                     <strong>@r.Card.Question</strong>
-                    <small>You said: @(string.IsNullOrWhiteSpace(r.Given) ? "—" : r.Given)</small>
-                    <small>Answer: @r.Card.Answer</small>
+                    <small>@L["You said: {0}", string.IsNullOrWhiteSpace(r.Given) ? "—" : r.Given]</small>
+                    <small>@L["Answer: {0}", r.Card.Answer]</small>
                 </li>
             }
         </ul>
     }
     else
     {
-        <p>You got every card right!</p>
+        <p>@L["You got every card right!"]</p>
     }
 
     <div class="study-controls">
-        <button type="button" class="btn btn-small" @onclick="OnQuizAgain">Quiz again</button>
+        <button type="button" class="btn btn-small" @onclick="OnQuizAgain">@L["Quiz again"]</button>
         @if (Missed.Count > 0)
         {
-            <button type="button" class="btn btn-small" @onclick="OnRetryMissed">Retry missed (@Missed.Count)</button>
+            <button type="button" class="btn btn-small" @onclick="OnRetryMissed">@L["Retry missed ({0})", Missed.Count]</button>
         }
-        <button type="button" class="btn btn-small btn-quiet" @onclick="OnDone">Done</button>
+        <button type="button" class="btn btn-small btn-quiet" @onclick="OnDone">@L["Done"]</button>
     </div>
 </section>
 

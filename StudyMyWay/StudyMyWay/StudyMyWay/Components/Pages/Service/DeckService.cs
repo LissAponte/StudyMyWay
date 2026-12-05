@@ -59,7 +59,7 @@ namespace StudyMyWay.Components.Pages.Service
             var me = await _user.RequireIdAsync();
 
             if (await _decks.CountDocumentsAsync(d => d.OwnerId == me) >= Limits.DecksPerUser)
-                throw new LimitException($"You can have up to {Limits.DecksPerUser} decks. Delete one first.");
+                throw new LimitException(SharedResource.Get("You can have up to {0} decks. Delete one first.", Limits.DecksPerUser));
 
             var deck = new FlashcardDeck
             {
@@ -99,13 +99,13 @@ namespace StudyMyWay.Components.Pages.Service
             var deck = await RequireAsync(deckId);
 
             if (deck.Cards.Count >= Limits.CardsPerDeck)
-                throw new LimitException($"A deck can hold up to {Limits.CardsPerDeck} cards. Delete one first.");
+                throw new LimitException(SharedResource.Get("A deck can hold up to {0} cards. Delete one first.", Limits.CardsPerDeck));
 
             var q = CleanCardText(question, "question");
             var a = CleanCardText(answer, "answer");
 
             if (deck.Cards.Any(c => Normalize(c.Question) == Normalize(q)))
-                throw new LimitException("This deck already has that question.");
+                throw new LimitException(SharedResource.Get("This deck already has that question."));
 
             deck.Cards.Add(new Flashcard { Question = q, Answer = a });
             await SaveAsync(deck);
@@ -115,13 +115,13 @@ namespace StudyMyWay.Components.Pages.Service
         {
             var deck = await RequireAsync(deckId);
             var card = deck.Cards.FirstOrDefault(c => c.Id == cardId)
-                       ?? throw new LimitException("That card was deleted.");
+                       ?? throw new LimitException(SharedResource.Get("That card was deleted."));
 
             var q = CleanCardText(question, "question");
             var a = CleanCardText(answer, "answer");
 
             if (deck.Cards.Any(c => c.Id != cardId && Normalize(c.Question) == Normalize(q)))
-                throw new LimitException("This deck already has that question.");
+                throw new LimitException(SharedResource.Get("This deck already has that question."));
 
             card.Question = q;
             card.Answer = a;
@@ -223,7 +223,7 @@ namespace StudyMyWay.Components.Pages.Service
         // ---------- Helpers ----------
 
         private async Task<FlashcardDeck> RequireAsync(string id) =>
-            await GetAsync(id) ?? throw new LimitException("That deck was deleted.");
+            await GetAsync(id) ?? throw new LimitException(SharedResource.Get("That deck was deleted."));
 
         private async Task SaveAsync(FlashcardDeck deck)
         {
@@ -234,23 +234,28 @@ namespace StudyMyWay.Components.Pages.Service
         private static string CleanTitle(string? title)
         {
             var t = title?.Trim() ?? "";
-            if (t.Length == 0) throw new LimitException("Give the deck a title.");
-            if (t.Length > Limits.TextBox) throw new LimitException($"The title can be up to {Limits.TextBox} characters.");
+            if (t.Length == 0) throw new LimitException(SharedResource.Get("Give the deck a title."));
+            if (t.Length > Limits.TextBox) throw new LimitException(SharedResource.Get("The title can be up to {0} characters.", Limits.TextBox));
             return t;
         }
 
         private static string? CleanDescription(string? description)
         {
             var d = description?.Trim() ?? "";
-            if (d.Length > Limits.TextBox) throw new LimitException($"The description can be up to {Limits.TextBox} characters.");
+            if (d.Length > Limits.TextBox) throw new LimitException(SharedResource.Get("The description can be up to {0} characters.", Limits.TextBox));
             return d.Length == 0 ? null : d;
         }
 
         private static string CleanCardText(string? text, string what)
         {
             var t = text?.Trim() ?? "";
-            if (t.Length == 0) throw new LimitException($"The card needs a {what}.");
-            if (t.Length > Limits.CardText) throw new LimitException($"The {what} can be up to {Limits.CardText} characters.");
+            var isQuestion = what == "question";
+            if (t.Length == 0)
+                throw new LimitException(isQuestion ? SharedResource.Get("The card needs a question.") : SharedResource.Get("The card needs an answer."));
+            if (t.Length > Limits.CardText)
+                throw new LimitException(isQuestion
+                    ? SharedResource.Get("The question can be up to {0} characters.", Limits.CardText)
+                    : SharedResource.Get("The answer can be up to {0} characters.", Limits.CardText));
             return t;
         }
 

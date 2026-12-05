@@ -84,12 +84,12 @@ namespace StudyMyWay.Components.Model
             var text = pasted?.Trim() ?? "";
             if (text.Length == 0)
             {
-                error = "Paste a link from Spotify, Apple Music, Audiomack or YouTube Music.";
+                error = SharedResource.Get("Paste a link from Spotify, Apple Music, Audiomack or YouTube Music.");
                 return null;
             }
             if (text.Length > MaxUrlLength)
             {
-                error = "That link is too long.";
+                error = SharedResource.Get("That link is too long.");
                 return null;
             }
 
@@ -100,7 +100,7 @@ namespace StudyMyWay.Components.Model
 
             if (!Uri.TryCreate(text, UriKind.Absolute, out var url) || (url.Scheme != "https" && url.Scheme != "http"))
             {
-                error = "That isn't a web link. In your music app, use Share → Copy link, then paste it here.";
+                error = SharedResource.Get("That isn't a web link. In your music app, use Share → Copy link, then paste it here.");
                 return null;
             }
 
@@ -111,7 +111,7 @@ namespace StudyMyWay.Components.Model
             {
                 var m = SpotifyPath.Match(path);
                 if (m.Success) return Spotify(m.Groups[1].Value, m.Groups[2].Value, text);
-                error = "That Spotify link isn't a song, album, playlist, artist or podcast.";
+                error = SharedResource.Get("That Spotify link isn't a song, album, playlist, artist or podcast.");
                 return null;
             }
 
@@ -120,7 +120,7 @@ namespace StudyMyWay.Components.Model
                 var m = ApplePath.Match(path);
                 if (!m.Success)
                 {
-                    error = "That Apple Music link isn't a song, album or playlist.";
+                    error = SharedResource.Get("That Apple Music link isn't a song, album or playlist.");
                     return null;
                 }
                 var country = m.Groups[1].Value.ToLowerInvariant();
@@ -143,7 +143,7 @@ namespace StudyMyWay.Components.Model
                 var m = AudiomackPath.Match(path);
                 if (!m.Success)
                 {
-                    error = "That Audiomack link isn't a song, album or playlist.";
+                    error = SharedResource.Get("That Audiomack link isn't a song, album or playlist.");
                     return null;
                 }
                 // Both audiomack.com/artist/song/name and the older audiomack.com/song/artist/name work.
@@ -162,7 +162,7 @@ namespace StudyMyWay.Components.Model
             if (host == "music.youtube.com")
                 return YouTubeMusic(url, text, out error);
 
-            error = "Only Spotify, Apple Music, Audiomack and YouTube Music links can be played here.";
+            error = SharedResource.Get("Only Spotify, Apple Music, Audiomack and YouTube Music links can be played here.");
             return null;
         }
 
@@ -205,8 +205,8 @@ namespace StudyMyWay.Components.Model
             }
 
             error = list?.StartsWith("RD", StringComparison.Ordinal) == true
-                ? "YouTube Music mixes and radios can't be played here. Share a song, album or playlist instead."
-                : "That YouTube Music link isn't a song, album or playlist. Use Share → Copy link on one.";
+                ? SharedResource.Get("YouTube Music mixes and radios can't be played here. Share a song, album or playlist instead.")
+                : SharedResource.Get("That YouTube Music link isn't a song, album or playlist. Use Share → Copy link on one.");
             return null;
         }
 

@@ -4,27 +4,27 @@
 @inject StudyRoomService Rooms
 @rendermode InteractiveServer
 
-<PageTitle>Notes</PageTitle>
+<PageTitle>@L["Notes"]</PageTitle>
 
 <main>
 
     <header class="title">
-        <h3>Notes</h3>
-        <p class="subtitle">All your notes in one place. Each note shows the study room it belongs to.</p>
+        <h3>@L["Notes"]</h3>
+        <p class="subtitle">@L["All your notes in one place. Each note shows the study room it belongs to."]</p>
     </header>
 
     <ul class="page-nav">
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>Study Rooms</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["Study Rooms"]</button></li>
         <li>
             <a class="btn btn-primary"
                href="https://www.google.com" target="_blank" rel="noopener noreferrer"
                onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
                 if (w) { w.opener = null; return false; }
-                return true;">Browser</a>
+                return true;">@L["Browser"]</a>
         </li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>Progress Tracker</button></li>
-        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>Timers</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Homepage"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>@L["Progress Tracker"]</button></li>
+        <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/timer-dashboard")'>@L["Timers"]</button></li>
     </ul>
 
     @if (_error is not null)
@@ -33,16 +33,16 @@
     }
     else if (_loading)
     {
-        <p class="loading">Loading notes…</p>
+        <p class="loading">@L["Loading notes…"]</p>
     }
     else
     {
         <section class="panel note-toolbar">
             <div class="field">
-                <label for="note-room-filter">Study room</label>
+                <label for="note-room-filter">@L["Study room"]</label>
                 <select id="note-room-filter" @bind="_roomFilter">
-                    <option value="@AllRooms">All rooms</option>
-                    <option value="@NoRoom">Not in a room</option>
+                    <option value="@AllRooms">@L["All rooms"]</option>
+                    <option value="@NoRoom">@L["Not in a room"]</option>
                     @foreach (var room in _rooms)
                     {
                         <option value="@room.Id">@room.Name</option>
@@ -50,11 +50,11 @@
                 </select>
             </div>
             <div class="field">
-                <label for="note-search">Search</label>
-                <input id="note-search" type="search" maxlength="@Limits.TextBox" placeholder="Search titles and text…"
+                <label for="note-search">@L["Search"]</label>
+                <input id="note-search" type="search" maxlength="@Limits.TextBox" placeholder="@L["Search titles and text…"]"
                        @bind="_search" @bind:event="oninput" />
             </div>
-            <button class="btn btn-primary" @onclick="NewNote">New note</button>
+            <button class="btn btn-primary" @onclick="NewNote">@L["New note"]</button>
         </section>
 
         var shown = FilteredNotes();
@@ -62,25 +62,25 @@
         @if (_notes.Count == 0)
         {
             <section class="empty-state">
-                <p>No notes have been created yet.</p>
-                <button class="btn btn-primary" @onclick="NewNote">Write your first note</button>
+                <p>@L["No notes have been created yet."]</p>
+                <button class="btn btn-primary" @onclick="NewNote">@L["Write your first note"]</button>
             </section>
         }
         else if (shown.Count == 0)
         {
             <section class="empty-state">
-                <p>No notes match. Try another room or search.</p>
+                <p>@L["No notes match. Try another room or search."]</p>
             </section>
         }
         else
         {
             <div class="section-head">
                 <h4 class="section-title">
-                    @(_roomFilter == AllRooms ? "All notes" : _roomFilter == NoRoom ? "Not in a room" : RoomFor(_roomFilter)?.Name)
+                    @(_roomFilter == AllRooms ? L["All notes"] : _roomFilter == NoRoom ? L["Not in a room"] : RoomFor(_roomFilter)?.Name)
                     <span class="count">@shown.Count</span>
                 </h4>
                 <div class="section-actions">
-                    <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">Delete all notes</button>
+                    <button type="button" class="btn btn-small btn-danger" @onclick="() => _confirmDeleteAll = true">@L["Delete all notes"]</button>
                 </div>
             </div>
             <div class="note-grid">
@@ -96,10 +96,10 @@
 </main>
 
 <ConfirmDeleteDialog Open="_confirmDeleteAll"
-                     Title="Delete all notes?"
-                     Description="This permanently deletes every note, in every study room, not just the ones shown."
-                     ConfirmText="Delete all notes"
-                     KeepText="Keep notes"
+                     Title="@L["Delete all notes?"]"
+                     Description="@L["This permanently deletes every note, in every study room, not just the ones shown."]"
+                     ConfirmText="@L["Delete all notes"]"
+                     KeepText="@L["Keep notes"]"
                      LoadSummary="CountNotesAsync"
                      OnConfirm="DeleteAllNotesAsync"
                      OnCancel="() => _confirmDeleteAll = false" />
@@ -128,7 +128,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load notes. Please try again in a moment.";
+            _error = L["Couldn't load notes. Please try again in a moment."];
         }
         finally
         {

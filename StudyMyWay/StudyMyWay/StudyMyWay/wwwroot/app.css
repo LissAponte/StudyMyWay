@@ -1731,6 +1731,29 @@ select {
     margin: 0;
 }
 
+/* Language menu (LanguagePicker.razor): sits first in the top bar */
+.language-picker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs, 0.25rem);
+    margin-right: auto;
+}
+
+.language-picker select {
+    font: inherit;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    padding: 0.15rem 0.4rem;
+    cursor: pointer;
+}
+
+.language-picker select option {
+    color: initial;
+    background: initial;
+}
+
 .auth-card form {
     display: flex;
     flex-direction: column;

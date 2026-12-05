@@ -2,17 +2,17 @@
 @inject RoomFileService Files
 
 <article class="file-card @(_editing ? "is-editing" : "")">
-    <span class="file-badge file-@File.Extension.TrimStart('.')" aria-hidden="true">@File.TypeLabel</span>
+    <span class="file-badge file-@File.Extension.TrimStart('.')" aria-hidden="true">@L[File.TypeLabel]</span>
 
     @if (_editing)
     {
         <form class="file-edit" @onsubmit="SaveEditAsync">
             <div class="field">
-                <label for="file-title-@File.Id">Title</label>
+                <label for="file-title-@File.Id">@L["Title"]</label>
                 <input id="file-title-@File.Id" maxlength="@Limits.TextBox" @bind="_title" @bind:event="oninput" />
             </div>
             <div class="field">
-                <label for="file-room-@File.Id">Study room</label>
+                <label for="file-room-@File.Id">@L["Study room"]</label>
                 <select id="file-room-@File.Id" @bind="_roomId">
                     @foreach (var room in Rooms)
                     {
@@ -21,16 +21,16 @@
                 </select>
             </div>
             <div class="field field-wide">
-                <label for="file-replace-@File.Id">Replace with a new version (optional)</label>
+                <label for="file-replace-@File.Id">@L["Replace with a new version (optional)"]</label>
                 <InputFile id="@($"file-replace-{File.Id}")" accept="@RoomFile.AcceptAttribute" OnChange="PickReplacement" />
                 @if (_replacement is not null)
                 {
-                    <span class="hint">Will replace "@File.OriginalFileName" with "@_replacement.Name" (@RoomFile.FormatSize(_replacement.Size)) when you save.</span>
+                    <span class="hint">@L["Will replace \"{0}\" with \"{1}\" ({2}) when you save.", File.OriginalFileName, _replacement.Name, RoomFile.FormatSize(_replacement.Size)]</span>
                 }
             </div>
             <div class="form-actions">
-                <button type="submit" class="btn btn-small" disabled="@(!CanSave)">@(_saving ? "Saving…" : "Save")</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="CancelEdit" disabled="@_saving">Cancel</button>
+                <button type="submit" class="btn btn-small" disabled="@(!CanSave)">@(_saving ? L["Saving…"] : L["Save"])</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="CancelEdit" disabled="@_saving">@L["Cancel"]</button>
                 @if (_error is not null)
                 {
                     <span class="form-error">@_error</span>
@@ -50,30 +50,30 @@
                 <a class="file-title" href="files/@File.Id" download="@File.DownloadName" data-enhance-nav="false">@File.Title</a>
             }
             <span class="file-meta">
-                @File.OriginalFileName · @RoomFile.FormatSize(File.SizeBytes) · updated @File.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")
+                @File.OriginalFileName · @RoomFile.FormatSize(File.SizeBytes) · @L["updated {0}", File.UpdatedAt.ToLocalTime().ToString("g")]
             </span>
             @if (_saved)
             {
-                <span class="saved">Saved</span>
+                <span class="saved">@L["Saved"]</span>
             }
         </div>
 
         <div class="file-actions">
             @if (_confirmDelete)
             {
-                <span>Delete this file?</span>
-                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
-                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+                <span>@L["Delete this file?"]</span>
+                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">@L["Cancel"]</button>
             }
             else
             {
                 @if (File.OpensInBrowser)
                 {
-                    <a class="btn btn-small" href="files/@File.Id" target="_blank" rel="noopener">Open</a>
+                    <a class="btn btn-small" href="files/@File.Id" target="_blank" rel="noopener">@L["Open"]</a>
                 }
-                <a class="btn btn-small btn-quiet" href="files/@File.Id?download=true" download="@File.DownloadName" data-enhance-nav="false">Download</a>
-                <button type="button" class="btn-link" @onclick="BeginEdit">Edit</button>
-                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+                <a class="btn btn-small btn-quiet" href="files/@File.Id?download=true" download="@File.DownloadName" data-enhance-nav="false">@L["Download"]</a>
+                <button type="button" class="btn-link" @onclick="BeginEdit">@L["Edit"]</button>
+                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">@L["Delete"]</button>
             }
             @if (_error is not null)
             {
@@ -162,7 +162,7 @@
         catch (Exception)
         {
             (File.Title, File.StudyRoomId) = before;
-            _error = "Couldn't save. Is MongoDB running?";
+            _error = L["Couldn't save. Is MongoDB running?"];
         }
         finally
         {
@@ -179,7 +179,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete. Is MongoDB running?";
+            _error = L["Couldn't delete. Is MongoDB running?"];
             _confirmDelete = false;
         }
     }

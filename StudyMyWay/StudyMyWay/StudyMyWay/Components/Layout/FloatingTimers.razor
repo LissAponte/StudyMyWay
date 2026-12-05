@@ -9,13 +9,13 @@
 @if (VisibleActive.Count > 0 || VisibleFinished.Count > 0)
 {
     <aside class="floating-timers @(_collapsed ? "is-collapsed" : "") @(VisibleFinished.Count > 0 ? "has-finished" : "")"
-           aria-label="Running timers">
+           aria-label="@L["Running timers"]">
         <div class="ft-head">
             <button type="button" class="ft-toggle" aria-expanded="@(_collapsed ? "false" : "true")" @onclick="() => _collapsed = !_collapsed">
                 <span class="ft-icon" aria-hidden="true">⏱</span>
                 @if (_collapsed && VisibleFinished.Count > 0)
                 {
-                    <span>Time's up: @VisibleFinished[0].Title</span>
+                    <span>@L["Time's up: {0}", VisibleFinished[0].Title]</span>
                 }
                 else if (_collapsed && VisibleActive.Count > 0)
                 {
@@ -23,11 +23,11 @@
                 }
                 else
                 {
-                    <span>Timers</span>
+                    <span>@L["Timers"]</span>
                 }
                 <span class="ft-chevron" aria-hidden="true">@(_collapsed ? "▴" : "▾")</span>
             </button>
-            <a class="ft-all" href="timer-dashboard">All timers</a>
+            <a class="ft-all" href="timer-dashboard">@L["All timers"]</a>
         </div>
 
         @if (!_collapsed)
@@ -38,11 +38,11 @@
                     <li class="ft-item is-finished" @key='timer.Id + "-done"'>
                         <div class="ft-info">
                             <span class="ft-title">@timer.Title</span>
-                            <span class="ft-done" role="alert">Time's up!</span>
+                            <span class="ft-done" role="alert">@L["Time's up!"]</span>
                         </div>
                         <div class="ft-buttons">
-                            <button type="button" class="btn btn-small" @onclick="() => StartAgainAsync(timer)">Start again</button>
-                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => DismissAsync(timer)">Dismiss</button>
+                            <button type="button" class="btn btn-small" @onclick="() => StartAgainAsync(timer)">@L["Start again"]</button>
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => DismissAsync(timer)">@L["Dismiss"]</button>
                         </div>
                     </li>
                 }
@@ -54,19 +54,19 @@
                             <span class="ft-clock" role="timer">@StudyTimer.FormatClock(timer.Remaining(DateTime.UtcNow))</span>
                             @if (timer.IsPaused)
                             {
-                                <span class="ft-paused">Paused</span>
+                                <span class="ft-paused">@L["Paused"]</span>
                             }
                         </div>
                         <div class="ft-buttons">
                             @if (timer.IsRunning)
                             {
-                                <button type="button" class="btn btn-small" @onclick="() => PauseAsync(timer)">Pause</button>
+                                <button type="button" class="btn btn-small" @onclick="() => PauseAsync(timer)">@L["Pause"]</button>
                             }
                             else
                             {
-                                <button type="button" class="btn btn-small" @onclick="() => ResumeAsync(timer)">Resume</button>
+                                <button type="button" class="btn btn-small" @onclick="() => ResumeAsync(timer)">@L["Resume"]</button>
                             }
-                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => ResetAsync(timer)">Reset</button>
+                            <button type="button" class="btn btn-small btn-quiet" @onclick="() => ResetAsync(timer)">@L["Reset"]</button>
                         </div>
                     </li>
                 }

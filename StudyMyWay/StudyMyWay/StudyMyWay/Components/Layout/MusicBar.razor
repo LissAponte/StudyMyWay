@@ -9,7 +9,7 @@
 
 @if (_current is { } link)
 {
-    <aside class="music-bar @(_collapsed ? "is-collapsed" : "")" aria-label="Background music">
+    <aside class="music-bar @(_collapsed ? "is-collapsed" : "")" aria-label="@L["Background music"]">
         <div class="music-head">
             <button type="button" class="music-toggle" aria-expanded="@(_collapsed ? "false" : "true")"
                     @onclick="() => _collapsed = !_collapsed">
@@ -20,18 +20,18 @@
 
             @if (CanSkip)
             {
-                <button type="button" class="music-skip" aria-label="Previous song" title="Previous song"
+                <button type="button" class="music-skip" aria-label="@L["Previous song"]" title="@L["Previous song"]"
                         @onclick="() => SkipAsync(-1)">
                     ⏮
                 </button>
-                <button type="button" class="music-skip" aria-label="Next song" title="Next song"
+                <button type="button" class="music-skip" aria-label="@L["Next song"]" title="@L["Next song"]"
                         @onclick="() => SkipAsync(1)">
                     ⏭
                 </button>
             }
 
-            <a class="music-change" href="music">Change</a>
-            <button type="button" class="music-close" aria-label="Stop music and close the player" title="Stop music"
+            <a class="music-change" href="music">@L["Change"]</a>
+            <button type="button" class="music-close" aria-label="@L["Stop music and close the player"]" title="@L["Stop music"]"
                     @onclick="StopAsync">
                 ✕
             </button>
@@ -39,7 +39,7 @@
         <div class="music-frame" style="height: @(_collapsed ? 0 : link.PlayerHeight)px">
             @if (link.Provider == MusicProvider.AppleMusic)
             {
-                <iframe @key="link.Id" src="@link.EmbedUrl" title="Apple Music player: @link.Title" height="@link.PlayerHeight"
+                <iframe @key="link.Id" src="@link.EmbedUrl" title="@L["{0} player: {1}", "Apple Music", link.Title]" height="@link.PlayerHeight"
                         allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
                         sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
                         loading="lazy"></iframe>
@@ -47,14 +47,14 @@
             else if (link.Provider == MusicProvider.YouTubeMusic)
             {
                 @* YouTube's player needs to know which site it's on (the referrer), or it refuses to play. *@
-                <iframe @key="link.Id" src="@link.EmbedUrl" title="YouTube Music player: @link.Title" height="@link.PlayerHeight"
+                <iframe @key="link.Id" src="@link.EmbedUrl" title="@L["{0} player: {1}", "YouTube Music", link.Title]" height="@link.PlayerHeight"
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                         referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
                         loading="lazy"></iframe>
             }
             else
             {
-                <iframe @key="link.Id" src="@link.EmbedUrl" title="@link.ProviderName player: @link.Title" height="@link.PlayerHeight"
+                <iframe @key="link.Id" src="@link.EmbedUrl" title="@L["{0} player: {1}", link.ProviderName, link.Title]" height="@link.PlayerHeight"
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                         loading="lazy"></iframe>
             }

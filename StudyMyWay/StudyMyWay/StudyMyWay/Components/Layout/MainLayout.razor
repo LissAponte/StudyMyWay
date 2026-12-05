@@ -1,17 +1,21 @@
 ﻿@inherits LayoutComponentBase
 
-@* Top bar on every page: light/dark toggle (wwwroot/theme.js), music, and who's logged in. *@
+@* Top bar on every page: language, light/dark toggle (wwwroot/theme.js), music, and who's logged in.
+   theme.js swaps the toggle's words, so they're passed to it in the user's language (data-*). *@
 <div class="user-bar">
-    <button type="button" class="btn btn-small btn-quiet theme-toggle" title="Switch to dark mode">
+    <LanguagePicker />
+    <button type="button" class="btn btn-small btn-quiet theme-toggle" title="@L["Switch to dark mode"]"
+            data-label-dark="@L["Dark mode"]" data-label-light="@L["Light mode"]"
+            data-title-dark="@L["Switch to dark mode"]" data-title-light="@L["Switch to light mode"]">
         <span class="theme-toggle-icon" aria-hidden="true">&#x263E;</span>
-        <span class="theme-toggle-label">Dark mode</span>
+        <span class="theme-toggle-label">@L["Dark mode"]</span>
     </button>
     <AuthorizeView>
-        <a class="btn btn-small btn-quiet" href="music"><span aria-hidden="true">♪</span> Music</a>
-        <span>Logged in as <strong>@context.User.Identity?.Name</strong></span>
+        <a class="btn btn-small btn-quiet" href="music"><span aria-hidden="true">♪</span> @L["Music"]</a>
+        <span>@L["Logged in as"] <strong>@context.User.Identity?.Name</strong></span>
         <form method="post" action="logout">
             <AntiforgeryToken />
-            <button type="submit" class="btn btn-small btn-quiet">Log out</button>
+            <button type="submit" class="btn btn-small btn-quiet">@L["Log out"]</button>
         </form>
     </AuthorizeView>
 </div>
@@ -25,7 +29,7 @@
 <FloatingTimers @rendermode="InteractiveServer" />
 
 <div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
+    @L["An unhandled error has occurred."]
+    <a href="" class="reload">@L["Reload"]</a>
     <a class="dismiss">🗙</a>
 </div>

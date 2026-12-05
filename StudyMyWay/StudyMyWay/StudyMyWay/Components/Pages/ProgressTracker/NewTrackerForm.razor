@@ -3,17 +3,17 @@
 
 <form class="form-grid" @onsubmit="AddAsync">
     <div class="field field-wide">
-        <label for="tracker-title">Assignment or task</label>
-        <input id="tracker-title" maxlength="@Limits.TextBox" placeholder="e.g. Chapter 4 problem set"
+        <label for="tracker-title">@L["Assignment or task"]</label>
+        <input id="tracker-title" maxlength="@Limits.TextBox" placeholder="@L["e.g. Chapter 4 problem set"]"
                @bind="_title" @bind:event="oninput" />
     </div>
 
     @if (FixedRoomId is null)
     {
         <div class="field">
-            <label for="tracker-room">Study room</label>
+            <label for="tracker-room">@L["Study room"]</label>
             <select id="tracker-room" @bind="_roomId">
-                <option value="">No room</option>
+                <option value="">@L["No room"]</option>
                 @foreach (var room in Rooms)
                 {
                     <option value="@room.Id">@room.Name</option>
@@ -23,18 +23,18 @@
     }
 
     <div class="field">
-        <label for="tracker-due">Due date (optional)</label>
+        <label for="tracker-due">@L["Due date (optional)"]</label>
         <input id="tracker-due" type="date" min="@Earliest" max="@Latest" @bind="_due" />
     </div>
 
     <div class="field field-wide">
-        <label for="tracker-goal">Goal (optional)</label>
-        <input id="tracker-goal" maxlength="@Limits.TextBox" placeholder="e.g. Check all answers"
+        <label for="tracker-goal">@L["Goal (optional)"]</label>
+        <input id="tracker-goal" maxlength="@Limits.TextBox" placeholder="@L["e.g. Check all answers"]"
                @bind="_goal" />
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(_title) || DueDateProblem is not null || _saving)">Add tracker</button>
+        <button type="submit" class="btn btn-primary" disabled="@(string.IsNullOrWhiteSpace(_title) || DueDateProblem is not null || _saving)">@L["Add tracker"]</button>
         @if (DueDateProblem is not null)
         {
             <span class="form-error">@DueDateProblem</span>
@@ -94,7 +94,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't save the tracker. Is MongoDB running?";
+            _error = L["Couldn't save the tracker. Is MongoDB running?"];
         }
         finally
         {

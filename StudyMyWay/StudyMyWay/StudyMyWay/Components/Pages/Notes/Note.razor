@@ -6,34 +6,34 @@
 
 @* Add a note (/note/new, or /note/new?room=<roomId> to start it in a room) or edit one (/note/<id>). *@
 
-<PageTitle>@(_isNew ? "New note" : _note?.DisplayTitle ?? "Note")</PageTitle>
+<PageTitle>@(_isNew ? L["New note"] : _note?.DisplayTitle ?? L["Note"])</PageTitle>
 
 <main>
     @if (_error is not null)
     {
-        <header class="title"><h3>Note</h3></header>
+        <header class="title"><h3>@L["Note"]</h3></header>
         <p class="form-error panel">@_error</p>
     }
     else if (_loading)
     {
-        <p class="loading">Loading note…</p>
+        <p class="loading">@L["Loading note…"]</p>
     }
     else if (_note is null)
     {
-        <header class="title"><h3>Note not found</h3></header>
+        <header class="title"><h3>@L["Note not found"]</h3></header>
         <section class="empty-state">
-            <p>This note doesn't exist or was deleted.</p>
-            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>All notes</button>
+            <p>@L["This note doesn't exist or was deleted."]</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["All notes"]</button>
         </section>
     }
     else
     {
         <header class="title">
-            <h3>@(_isNew ? "New note" : "Edit note")</h3>
+            <h3>@(_isNew ? L["New note"] : L["Edit note"])</h3>
             @if (CurrentRoom is { } room)
             {
                 <p class="subtitle">
-                    In <a class="room-chip" href="study-room/@room.Id/notes"
+                    @L["In"] <a class="room-chip" href="study-room/@room.Id/notes"
                           style="--room-color: @StudyRoomColors.Safe(room.Color)">@room.Name</a>
                 </p>
             }
@@ -43,9 +43,9 @@
             @if (_confirmLeave)
             {
                 <li class="confirm-inline">
-                    <span>You have unsaved changes.</span>
-                    <button type="button" class="btn btn-small btn-danger" @onclick="Leave">Leave without saving</button>
-                    <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmLeave = false">Keep editing</button>
+                    <span>@L["You have unsaved changes."]</span>
+                    <button type="button" class="btn btn-small btn-danger" @onclick="Leave">@L["Leave without saving"]</button>
+                    <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmLeave = false">@L["Keep editing"]</button>
                 </li>
             }
             else
@@ -58,14 +58,14 @@
             <form class="note-editor" @onsubmit="SaveAsync">
                 <div class="form-grid">
                     <div class="field">
-                        <label for="note-title">Title</label>
-                        <input id="note-title" maxlength="@Limits.TextBox" placeholder="e.g. Lecture 7 derivatives"
+                        <label for="note-title">@L["Title"]</label>
+                        <input id="note-title" maxlength="@Limits.TextBox" placeholder="@L["e.g. Lecture 7 derivatives"]"
                                @bind="_title" @bind:event="oninput" />
                     </div>
                     <div class="field">
-                        <label for="note-room">Study room</label>
+                        <label for="note-room">@L["Study room"]</label>
                         <select id="note-room" @bind="_roomId">
-                            <option value="">No room</option>
+                            <option value="">@L["No room"]</option>
                             @foreach (var r in _rooms)
                             {
                                 <option value="@r.Id">@r.Name</option>
@@ -73,43 +73,43 @@
                         </select>
                         @if (RoomIsFull)
                         {
-                            <span class="form-error">@CurrentRoom!.Name already has @Limits.NotesPerRoom notes. Pick another room or delete a note there first.</span>
+                            <span class="form-error">@L["{0} already has {1} notes. Pick another room or delete a note there first.", CurrentRoom!.Name, Limits.NotesPerRoom]</span>
                         }
                     </div>
                     <div class="field field-wide">
-                        <label for="note-content">Note</label>
-                        <textarea id="note-content" rows="12" maxlength="@Limits.NoteContent" placeholder="Write your note here…"
+                        <label for="note-content">@L["Note"]</label>
+                        <textarea id="note-content" rows="12" maxlength="@Limits.NoteContent" placeholder="@L["Write your note here…"]"
                                   aria-describedby="note-count" @bind="_content" @bind:event="oninput"></textarea>
                         <span id="note-count" class="char-count @(_content.Length >= Limits.NoteContent ? "is-full" : "")">
-                            @_content.Length / @Limits.NoteContent characters
+                            @L["{0} / {1} characters", _content.Length, Limits.NoteContent]
                         </span>
                     </div>
                 </div>
 
                 <div class="form-actions editor-actions">
                     <button type="submit" class="btn btn-primary" disabled="@(!CanSave)">
-                        @(_isNew ? "Save note" : "Save changes")
+                        @(_isNew ? L["Save note"] : L["Save changes"])
                     </button>
 
                     @if (_saving)
                     {
-                        <span class="muted">Saving…</span>
+                        <span class="muted">@L["Saving…"]</span>
                     }
                     else if (IsDirty)
                     {
-                        <span class="unsaved">Unsaved changes</span>
+                        <span class="unsaved">@L["Unsaved changes"]</span>
                     }
                     else if (_savedAt is { } saved)
                     {
-                        <span class="saved">Saved at @saved.ToLocalTime().ToString("h:mm tt")</span>
+                        <span class="saved">@L["Saved at {0}", saved.ToLocalTime().ToString("t")]</span>
                     }
                     else if (JustCreated)
                     {
-                        <span class="saved">Note saved</span>
+                        <span class="saved">@L["Note saved"]</span>
                     }
                     else if (!_isNew)
                     {
-                        <span class="muted">Last edited @_note.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+                        <span class="muted">@L["Last edited {0}", _note.UpdatedAt.ToLocalTime().ToString("g")]</span>
                     }
 
                     @if (MissingPart is not null && (_isNew || IsDirty))
@@ -127,13 +127,13 @@
                         <span class="editor-delete">
                             @if (_confirmDelete)
                             {
-                                <span>Delete this note?</span>
-                                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
-                                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+                                <span>@L["Delete this note?"]</span>
+                                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+                                <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">@L["Cancel"]</button>
                             }
                             else
                             {
-                                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete note</button>
+                                <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">@L["Delete note"]</button>
                             }
                         </span>
                     }
@@ -187,7 +187,7 @@
     private bool CanSave => !_saving && MissingPart is null && !RoomIsFull && (_isNew || IsDirty);
 
     private string BackUrl => CurrentRoom is { } room ? $"/study-room/{room.Id}/notes" : "/note-dashboard";
-    private string BackLabel => CurrentRoom is { } room ? $"Back to {room.Name} notes" : "Back to notes";
+    private string BackLabel => CurrentRoom is { } room ? L["Back to {0} notes", room.Name] : L["Back to notes"];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -224,7 +224,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load this note. Please try again in a moment.";
+            _error = L["Couldn't load this note. Please try again in a moment."];
         }
         finally
         {
@@ -268,7 +268,7 @@
         catch (Exception)
         {
             (_note.Title, _note.Content, _note.StudyRoomId) = before;
-            _saveError = "Couldn't save. Is MongoDB running?";
+            _saveError = L["Couldn't save. Is MongoDB running?"];
         }
         finally
         {
@@ -287,7 +287,7 @@
         }
         catch (Exception)
         {
-            _saveError = "Couldn't delete. Is MongoDB running?";
+            _saveError = L["Couldn't delete. Is MongoDB running?"];
             _confirmDelete = false;
         }
     }

@@ -8,24 +8,24 @@
 @inject TimerService Timers
 @rendermode InteractiveServer
 
-<PageTitle>@(_room?.Name ?? "Study Room")</PageTitle>
+<PageTitle>@(_room?.Name ?? L["Study Room"])</PageTitle>
 
 <main>
     @if (_error is not null)
     {
-        <header class="title"><h3>Study Room</h3></header>
+        <header class="title"><h3>@L["Study Room"]</h3></header>
         <p class="form-error panel">@_error</p>
     }
     else if (_loading)
     {
-        <p class="loading">Loading room…</p>
+        <p class="loading">@L["Loading room…"]</p>
     }
     else if (_room is null)
     {
-        <header class="title"><h3>Room not found</h3></header>
+        <header class="title"><h3>@L["Room not found"]</h3></header>
         <section class="empty-state">
-            <p>This study room doesn't exist or was deleted.</p>
-            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>All study rooms</button>
+            <p>@L["This study room doesn't exist or was deleted."]</p>
+            <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["All study rooms"]</button>
         </section>
     }
     else
@@ -40,41 +40,41 @@
         </header>
 
         <ul class="page-nav">
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>All study rooms</button></li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>Homepage</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/study-room-dashboard")'>@L["All study rooms"]</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/")'>@L["Homepage"]</button></li>
             <li>
                 <a class="btn btn-primary"
                    href="https://www.google.com" target="_blank" rel="noopener noreferrer"
                    onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
                     if (w) { w.opener = null; return false; }
-                    return true;">Browser</a>
+                    return true;">@L["Browser"]</a>
             </li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/study-room/{_room.Id}/notes")'>Notes (@_notes.Count)</button></li>
-            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/timer-dashboard?room={_room.Id}")'>Timers (@_timers.Count)</button></li>
-            <li><button class="btn btn-primary btn-danger" @onclick="() => _confirmDelete = true">Delete room</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/study-room/{_room.Id}/notes")'>@L["Notes"] (@_notes.Count)</button></li>
+            <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo($"/timer-dashboard?room={_room.Id}")'>@L["Timers"] (@_timers.Count)</button></li>
+            <li><button class="btn btn-primary btn-danger" @onclick="() => _confirmDelete = true">@L["Delete room"]</button></li>
         </ul>
 
-        <section class="stats" aria-label="Room summary">
-            <div class="stat"><span class="stat-value">@_trackers.Count(t => !t.IsComplete)</span><span class="stat-label">open</span></div>
-            <div class="stat"><span class="stat-value">@_trackers.Count(t => t.IsComplete)</span><span class="stat-label">done</span></div>
-            <div class="stat"><span class="stat-value">@AverageProgress%</span><span class="stat-label">average progress</span></div>
-            <div class="stat"><span class="stat-value">@TotalTime</span><span class="stat-label">time worked</span></div>
+        <section class="stats" aria-label="@L["Room summary"]">
+            <div class="stat"><span class="stat-value">@_trackers.Count(t => !t.IsComplete)</span><span class="stat-label">@L["open"]</span></div>
+            <div class="stat"><span class="stat-value">@_trackers.Count(t => t.IsComplete)</span><span class="stat-label">@L["done"]</span></div>
+            <div class="stat"><span class="stat-value">@AverageProgress%</span><span class="stat-label">@L["average progress"]</span></div>
+            <div class="stat"><span class="stat-value">@TotalTime</span><span class="stat-label">@L["time worked"]</span></div>
         </section>
 
         <section class="panel">
-            <h4 class="panel-title">New tracker in @_room.Name</h4>
+            <h4 class="panel-title">@L["New tracker in {0}", _room.Name]</h4>
             <NewTrackerForm FixedRoomId="@_room.Id" OnCreated="OnCreated" />
         </section>
 
         @if (_trackers.Count == 0)
         {
             <section class="empty-state">
-                <p>No trackers in this room yet. Add an assignment above to start tracking it.</p>
+                <p>@L["No trackers in this room yet. Add an assignment above to start tracking it."]</p>
             </section>
         }
         else
         {
-            <h4 class="section-title">Assignments <span class="count">@_trackers.Count</span></h4>
+            <h4 class="section-title">@L["Assignments"] <span class="count">@_trackers.Count</span></h4>
             <div class="tracker-list">
                 @foreach (var t in _trackers)
                 {
@@ -88,15 +88,15 @@
         <RoomDecks RoomId="@_room.Id" />
 
         <div class="section-head">
-            <h4 class="section-title">Timers <span class="count">@_timers.Count</span></h4>
+            <h4 class="section-title">@L["Timers"] <span class="count">@_timers.Count</span></h4>
             <div class="section-actions">
-                <a class="btn btn-small" href="timer-dashboard?room=@_room.Id">New timer</a>
+                <a class="btn btn-small" href="timer-dashboard?room=@_room.Id">@L["New timer"]</a>
             </div>
         </div>
         @if (_timers.Count == 0)
         {
             <section class="empty-state">
-                <p>No timers in this room yet.</p>
+                <p>@L["No timers in this room yet."]</p>
             </section>
         }
         else
@@ -112,19 +112,19 @@
         }
 
         <div class="section-head">
-            <h4 class="section-title">Notes <span class="count">@_notes.Count</span></h4>
+            <h4 class="section-title">@L["Notes"] <span class="count">@_notes.Count</span></h4>
             <div class="section-actions">
-                <a class="btn btn-small" href="note/new?room=@_room.Id">New note</a>
+                <a class="btn btn-small" href="note/new?room=@_room.Id">@L["New note"]</a>
                 @if (_notes.Count > RecentNoteCount)
                 {
-                    <a class="btn btn-small btn-quiet" href="study-room/@_room.Id/notes">See all @_notes.Count</a>
+                    <a class="btn btn-small btn-quiet" href="study-room/@_room.Id/notes">@L["See all {0}", _notes.Count]</a>
                 }
             </div>
         </div>
         @if (_notes.Count == 0)
         {
             <section class="empty-state">
-                <p>No notes in this room yet.</p>
+                <p>@L["No notes in this room yet."]</p>
             </section>
         }
         else
@@ -181,7 +181,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't load this room. Please try again in a moment.";
+            _error = L["Couldn't load this room. Please try again in a moment."];
         }
         finally
         {

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
+using StudyMyWay;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity;
 using StudyMyWay.Components.Model;
@@ -83,6 +85,7 @@ builder.Services.AddIdentityCore<AppUser>(options =>
         options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
     })
     .AddUserStore<MongoUserStore>()
+    .AddErrorDescriber<LocalizedIdentityErrors>()   // Identity's messages in the user's language
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
@@ -120,6 +123,24 @@ builder.Services.AddScoped<RoomFileService>();
 builder.Services.AddScoped<MusicService>();
 builder.Services.AddScoped<DeckService>();
 
+// ---------- Languages: English, Spanish, Brazilian Portuguese ----------
+// Pages use @L["English text"]; translations live in Resources/SharedResource.*.resx (see Localization/Languages.cs).
+// The language comes from the cookie set by /language, otherwise from the browser's own language.
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.SetDefaultCulture(Languages.Default)
+        .AddSupportedCultures(Languages.Codes)
+        .AddSupportedUICultures(Languages.Codes);
+    options.FallBackToParentCultures = true;     // es-MX → es
+    options.FallBackToParentUICultures = true;
+    options.RequestCultureProviders = new List<IRequestCultureProvider>
+    {
+        new CookieRequestCultureProvider(),
+        new AcceptLanguageHeaderRequestCultureProvider(),
+    };
+});
+
 var app = builder.Build();
 
 // Says in the log which way emails go out, so a missing or misspelled setting is easy to spot.
@@ -148,6 +169,7 @@ else
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+app.UseRequestLocalization();   // picks the language before any page is drawn
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
@@ -156,6 +178,22 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(StudyMyWay.Client._Imports).Assembly);
+
+// Switch language: the picker in the top bar sends ?code=es&returnUrl=/current-page.
+// The choice is kept in a cookie for a year, then the same page reloads in the new language.
+app.MapGet("/language", (string? code, string? returnUrl, HttpContext http) =>
+{
+    var language = Languages.Match(code) ?? Languages.Default;
+    http.Response.Cookies.Append(
+        CookieRequestCultureProvider.DefaultCookieName,
+        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language)),
+        new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, SameSite = SameSiteMode.Lax, HttpOnly = true });
+
+    // Only go back to a page on this site, never to another site.
+    var back = returnUrl is { Length: > 0 } && returnUrl[0] == '/' && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\")
+        ? returnUrl : "/";
+    return Results.LocalRedirect(back);
+}).AllowAnonymous();
 
 // Open or download a study room file (bytes stored in MongoDB GridFS).
 // PDFs and .txt open in the browser; Word files (and ?download=true) download.

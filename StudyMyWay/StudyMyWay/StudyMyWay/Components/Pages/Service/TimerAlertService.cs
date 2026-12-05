@@ -16,7 +16,8 @@ namespace StudyMyWay.Components.Pages.Service
             try
             {
                 _module ??= await _js.InvokeAsync<IJSObjectReference>("import", "./js/timer-alert.js");
-                await _module.InvokeVoidAsync("alertTimeUp", timerTitle);
+                // The tab title is passed in the user's language.
+                await _module.InvokeVoidAsync("alertTimeUp", SharedResource.Get("Time's up: {0}", timerTitle));
             }
             catch (Exception)
             {

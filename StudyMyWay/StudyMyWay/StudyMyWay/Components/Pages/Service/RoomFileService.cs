@@ -41,11 +41,11 @@ namespace StudyMyWay.Components.Pages.Service
         {
             var ext = Path.GetExtension(fileName);
             if (!RoomFile.Types.ContainsKey(ext))
-                return $"\"{fileName}\" isn't a PDF, Word (.doc/.docx) or .txt file.";
+                return SharedResource.Get("\"{0}\" isn't a PDF, Word (.doc/.docx) or .txt file.", fileName);
             if (size <= 0)
-                return $"\"{fileName}\" is empty.";
+                return SharedResource.Get("\"{0}\" is empty.", fileName);
             if (size > RoomFile.MaxSizeBytes)
-                return $"\"{fileName}\" is {RoomFile.FormatSize(size)}; the limit is {RoomFile.FormatSize(RoomFile.MaxSizeBytes)}.";
+                return SharedResource.Get("\"{0}\" is {1}; the limit is {2}.", fileName, RoomFile.FormatSize(size), RoomFile.FormatSize(RoomFile.MaxSizeBytes));
             return null;
         }
 
@@ -63,7 +63,7 @@ namespace StudyMyWay.Components.Pages.Service
                 SizeBytes = size,
                 GridFsId = gridFsId,
             };
-            if (file.Title.Length == 0) file.Title = "Untitled";
+            if (file.Title.Length == 0) file.Title = SharedResource.Get("Untitled");
             await _files.InsertOneAsync(file);
             return file;
         }
@@ -145,7 +145,7 @@ namespace StudyMyWay.Components.Pages.Service
                           || !bytes.Take((int)Math.Min(length, 8000)).Contains((byte)0), // otherwise: no binary data
                 _ => false,
             };
-            return ok ? null : $"This doesn't look like a real {ext} file.";
+            return ok ? null : SharedResource.Get("This doesn't look like a real {0} file.", ext);
         }
 
         private async Task DeleteContentAsync(string gridFsId)

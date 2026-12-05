@@ -1,0 +1,22 @@
+@* Language menu in the top bar. Picking a language goes to /language (Program.cs), which saves
+   the choice in a cookie and reloads the same page in that language.
+   A plain form, so it works on every page; the small script submits it as soon as a language is picked. *@
+@inject NavigationManager Nav
+
+<form class="language-picker" method="get" action="language" data-enhance="false">
+    <label for="language-select" class="visually-hidden">@L["Language"]</label>
+    <span aria-hidden="true">🌐</span>
+    <select id="language-select" name="code" onchange="this.form.submit()" title="@L["Language"]">
+        @foreach (var language in Languages.All)
+        {
+            <option value="@language.Code" lang="@language.Code" selected="@(language.Code == Languages.Current)">@language.Name</option>
+        }
+    </select>
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    <noscript><button type="submit" class="btn btn-small btn-quiet">@L["Change"]</button></noscript>
+</form>
+
+@code {
+    // The current page, as a path on this site (e.g. /study-room/123?tab=notes).
+    private string ReturnUrl => "/" + Nav.ToBaseRelativePath(Nav.Uri);
+}

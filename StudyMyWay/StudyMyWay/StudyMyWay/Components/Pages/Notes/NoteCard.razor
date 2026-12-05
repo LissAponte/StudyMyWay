@@ -18,9 +18,9 @@
         }
         else if (ShowNoRoom)
         {
-            <span class="due-chip">No room</span>
+            <span class="due-chip">@L["No room"]</span>
         }
-        <span class="note-date">Edited @Note.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt")</span>
+        <span class="note-date">@L["Edited {0}", Note.UpdatedAt.ToLocalTime().ToString("g")]</span>
     </div>
 
     <div class="note-actions">
@@ -30,14 +30,14 @@
         }
         @if (_confirmDelete)
         {
-            <span>Delete this note?</span>
-            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">Yes, delete</button>
-            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">Cancel</button>
+            <span>@L["Delete this note?"]</span>
+            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">@L["Yes, delete"]</button>
+            <button type="button" class="btn btn-small btn-quiet" @onclick="() => _confirmDelete = false">@L["Cancel"]</button>
         }
         else
         {
-            <a class="btn btn-small" href="note/@Note.Id">Edit</a>
-            <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">Delete</button>
+            <a class="btn btn-small" href="note/@Note.Id">@L["Edit"]</a>
+            <button type="button" class="btn-link" @onclick="() => _confirmDelete = true">@L["Delete"]</button>
         }
     </div>
 </article>
@@ -66,7 +66,7 @@
         }
         catch (Exception)
         {
-            _error = "Couldn't delete. Is MongoDB running?";
+            _error = L["Couldn't delete. Is MongoDB running?"];
             _confirmDelete = false;
         }
     }

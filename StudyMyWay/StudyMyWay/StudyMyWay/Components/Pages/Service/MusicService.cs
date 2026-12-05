@@ -43,7 +43,7 @@ namespace StudyMyWay.Components.Pages.Service
             var link = MusicLink.Parse(pasted, out var error) ?? throw new LimitException(error!);
 
             if (await _links.CountDocumentsAsync(l => l.OwnerId == me) >= MusicLink.MaxPerUser)
-                throw new LimitException($"You can save up to {MusicLink.MaxPerUser} music links. Delete one first.");
+                throw new LimitException(SharedResource.Get("You can save up to {0} music links. Delete one first.", MusicLink.MaxPerUser));
 
             link.OwnerId = me;
             link.Title = string.IsNullOrWhiteSpace(title)
@@ -56,7 +56,7 @@ namespace StudyMyWay.Components.Pages.Service
         public async Task RenameAsync(string id, string title)
         {
             var me = await _user.RequireIdAsync();
-            if (string.IsNullOrWhiteSpace(title)) throw new LimitException("Give it a name.");
+            if (string.IsNullOrWhiteSpace(title)) throw new LimitException(SharedResource.Get("Give it a name."));
             var link = await _links.Find(l => l.Id == id && l.OwnerId == me).FirstOrDefaultAsync();
             if (link is null) return;
             link.Title = Limits.Clip(title);
