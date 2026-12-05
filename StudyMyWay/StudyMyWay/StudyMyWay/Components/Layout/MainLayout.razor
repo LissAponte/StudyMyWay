@@ -25,16 +25,18 @@
 
 @Body
 
-@* Browser panel, opened by the Browser buttons (wwwroot/js/browser-panel.js). It stays on screen when you
-   click or touch the rest of the app and while you move between pages; only its ✕ button closes it.
+@* Browser panel, opened by the Browser buttons (wwwroot/js/browser-panel.js). It pops up at the top of the
+   screen and stays there when you click or touch the rest of the app and while you move between pages;
+   only its ✕ button closes it. Drag its top bar to move it; drag the corner grip (or use arrow keys on it) to resize.
    Google's ?igu=1 address is the one Google allows inside another site. *@
 <aside id="browser-panel" class="browser-panel" data-permanent aria-label="@L["Browser"]" hidden>
-    <div class="browser-head">
+    <div class="browser-head" title="@L["Drag to move"]">
         <span class="browser-title">@L["Browser"]</span>
         <a class="browser-newtab" href="https://www.google.com" target="_blank" rel="noopener noreferrer">@L["Open in new tab"]</a>
         <button type="button" class="browser-close" aria-label="@L["Close the browser"]" title="@L["Close the browser"]">✕</button>
     </div>
     <iframe title="@L["Browser"]" data-src="https://www.google.com/webhp?igu=1"></iframe>
+    <button type="button" class="browser-resize" aria-label="@L["Resize the browser"]" title="@L["Drag to resize"]"></button>
 </aside>
 
 @* Timers stay visible on every page; see FloatingTimers.razor *@
