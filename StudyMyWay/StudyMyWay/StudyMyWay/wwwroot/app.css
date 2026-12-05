@@ -1,4 +1,4 @@
-h1:focus {
+﻿h1:focus {
     outline: none;
 }
 
@@ -1964,22 +1964,20 @@ body:has(.music-bar) {
 }
 
 /* ---------- Browser panel ----------
-   Floats over the page under the top bar. It has no backdrop and ignores clicks/taps
-   outside it, so only its ✕ closes it. Drag the bottom-right corner to resize. */
+   Pops up at the top center of the screen, over everything. It has no backdrop and ignores
+   clicks/taps outside it, so only its ✕ closes it. Drag the top bar to move it and the
+   corner grip to resize it (wwwroot/js/browser-panel.js); after that it stays where you put it. */
 .browser-panel {
     position: fixed;
-    top: 4.5rem;
-    right: var(--space-md);
-    z-index: 950;
+    top: var(--space-sm);
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    z-index: 1100;
     display: flex;
     flex-direction: column;
-    width: min(500px, calc(100vw - 2 * var(--space-md)));
-    height: min(440px, calc(100vh - 6rem));
-    min-width: 280px;
-    min-height: 200px;
-    max-width: calc(100vw - 2 * var(--space-md));
-    max-height: calc(100vh - 5.5rem);
-    resize: both;
+    width: min(560px, calc(100vw - 2 * var(--space-sm)));
+    height: min(460px, calc(100vh - 2 * var(--space-sm)));
     overflow: hidden;
     background: var(--muted);
     border: 2px solid var(--border);
@@ -1998,7 +1996,14 @@ body:has(.music-bar) {
     padding: var(--space-xs) var(--space-sm);
     background: var(--accent-strong);
     color: var(--on-accent);
+    cursor: grab;
+    touch-action: none;      /* dragging with a finger moves the panel, not the page */
+    user-select: none;
 }
+
+    .browser-panel.is-dragging .browser-head {
+        cursor: grabbing;
+    }
 
 .browser-title {
     flex: 1;
@@ -2033,17 +2038,30 @@ body:has(.music-bar) {
     background: #fff;
 }
 
-/* Phones: full width under the top bar */
-@media (max-width: 760px) {
-    .browser-panel {
-        left: var(--space-sm);
-        right: var(--space-sm);
-        width: auto;
-        max-width: none;
-        height: 60vh;
-        resize: vertical;
-    }
+/* While moving or resizing, the page inside mustn't catch the mouse/finger */
+.browser-panel.is-dragging iframe {
+    pointer-events: none;
 }
+
+.browser-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-top-left-radius: var(--radius-sm);
+    background:
+        linear-gradient(135deg, transparent 45%, var(--accent-strong) 45%, var(--accent-strong) 55%, transparent 55%, transparent 70%, var(--accent-strong) 70%, var(--accent-strong) 80%, transparent 80%),
+        var(--muted);
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+    .browser-resize:focus-visible {
+        outline: 3px solid var(--accent-strong);
+    }
 
 /* ---------- Dark mode ----------
    Dark mode is on when the user picks it with the toggle in the top bar (theme.js sets
