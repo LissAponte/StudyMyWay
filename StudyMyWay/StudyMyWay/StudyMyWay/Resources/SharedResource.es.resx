@@ -539,9 +539,4 @@
   <data name="{0} · {1} min" xml:space="preserve"><value>{0} · {1} min</value></data>
   <data name="{0}% correct · {1} to study" xml:space="preserve"><value>{0}% correctas · {1} por estudiar</value></data>
   <data name="{0}% correct, {1} to study" xml:space="preserve"><value>{0}% correctas, {1} por estudiar</value></data>
-  <data name="Open in new tab" xml:space="preserve"><value>Abrir en una pestaña nueva</value></data>
-  <data name="Close the browser" xml:space="preserve"><value>Cerrar el navegador</value></data>
-  <data name="Drag to move" xml:space="preserve"><value>Arrastra para mover</value></data>
-  <data name="Drag to resize" xml:space="preserve"><value>Arrastra para cambiar el tamaño</value></data>
-  <data name="Resize the browser" xml:space="preserve"><value>Cambiar el tamaño del navegador</value></data>
 </root>

@@ -19,7 +19,9 @@
             <li>
                 <a class="btn btn-primary"
                    href="https://www.google.com" target="_blank" rel="noopener noreferrer"
-                   onclick="return !(window.studyMyWayBrowser && window.studyMyWayBrowser.open());">@L["Browser"]</a>
+                   onclick="var w = window.open(this.href, 'studyMyWayBrowser', 'popup=yes,width=500,height=400');
+                            if (w) { w.opener = null; return false; }
+                            return true;">@L["Browser"]</a>
             </li>
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/note-dashboard")'>@L["Notes"]</button></li>
             <li><button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/progress-tracker-dashboard")'>@L["Progress Tracker"]</button></li>

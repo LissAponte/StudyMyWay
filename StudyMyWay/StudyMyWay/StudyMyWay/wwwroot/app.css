@@ -1,4 +1,4 @@
-﻿h1:focus {
+h1:focus {
     outline: none;
 }
 
@@ -1962,106 +1962,6 @@ body:has(.music-bar) {
         padding-bottom: 7rem;
     }
 }
-
-/* ---------- Browser panel ----------
-   Pops up at the top center of the screen, over everything. It has no backdrop and ignores
-   clicks/taps outside it, so only its ✕ closes it. Drag the top bar to move it and the
-   corner grip to resize it (wwwroot/js/browser-panel.js); after that it stays where you put it. */
-.browser-panel {
-    position: fixed;
-    top: var(--space-sm);
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    z-index: 1100;
-    display: flex;
-    flex-direction: column;
-    width: min(560px, calc(100vw - 2 * var(--space-sm)));
-    height: min(460px, calc(100vh - 2 * var(--space-sm)));
-    overflow: hidden;
-    background: var(--muted);
-    border: 2px solid var(--border);
-    border-radius: var(--radius-md);
-    box-shadow: 0 10px 30px rgba(44, 31, 27, 0.3);
-}
-
-    .browser-panel[hidden] {
-        display: none;
-    }
-
-.browser-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-xs) var(--space-sm);
-    background: var(--accent-strong);
-    color: var(--on-accent);
-    cursor: grab;
-    touch-action: none;      /* dragging with a finger moves the panel, not the page */
-    user-select: none;
-}
-
-    .browser-panel.is-dragging .browser-head {
-        cursor: grabbing;
-    }
-
-.browser-title {
-    flex: 1;
-    font-weight: 600;
-}
-
-.browser-newtab {
-    color: inherit;
-    font-size: 0.85rem;
-}
-
-.browser-close {
-    background: none;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    padding: var(--space-xs);
-    border-radius: var(--radius-sm);
-}
-
-    .browser-newtab:focus-visible,
-    .browser-close:focus-visible {
-        outline: 3px solid #fff;
-        outline-offset: 1px;
-    }
-
-.browser-panel iframe {
-    flex: 1;
-    width: 100%;
-    border: 0;
-    background: #fff;
-}
-
-/* While moving or resizing, the page inside mustn't catch the mouse/finger */
-.browser-panel.is-dragging iframe {
-    pointer-events: none;
-}
-
-.browser-resize {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-    border: 0;
-    border-top-left-radius: var(--radius-sm);
-    background:
-        linear-gradient(135deg, transparent 45%, var(--accent-strong) 45%, var(--accent-strong) 55%, transparent 55%, transparent 70%, var(--accent-strong) 70%, var(--accent-strong) 80%, transparent 80%),
-        var(--muted);
-    cursor: nwse-resize;
-    touch-action: none;
-}
-
-    .browser-resize:focus-visible {
-        outline: 3px solid var(--accent-strong);
-    }
 
 /* ---------- Dark mode ----------
    Dark mode is on when the user picks it with the toggle in the top bar (theme.js sets
