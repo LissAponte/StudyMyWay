@@ -15,7 +15,9 @@ Built with **ASP.NET Core 8 Blazor** (interactive server + WebAssembly), **Mongo
 - **Study timers:** run timers that stay visible while you move between pages and alert you when they finish.
 - **Music:** paste a Spotify, Apple Music, Audiomack or YouTube Music link (song, album or playlist) to play music while you study.
 - **Languages:** use the 🌐 menu in the top bar to switch between English, Spanish and Brazilian Portuguese. The choice is saved in a cookie, a first visit follows the browser's language, and account emails are sent in the language the user picked.
+- **Browser:** the Browser button opens Google in a pop-up window so you can look things up while you study.
 - **Dark mode.**
+- **Windows desktop app:** StudyMyWay can also run as a desktop app. Its Browser pop-up stays in front of every other window until you close it, and every site loads in it. See [Desktop app (Windows)](#desktop-app-windows).
 
 ## Project layout
 
@@ -32,6 +34,7 @@ StudyMyWay/
       Localization/         Language list and translated sign-in errors
       Resources/            Translations: SharedResource.es.resx and SharedResource.pt-BR.resx
     StudyMyWay.Client/      WebAssembly client project
+    StudyMyWay.Desktop/     Windows desktop app (WPF + WebView2) that opens the website
     StudyMyWay.Tests/       MSTest unit tests
     DemoFiles/              Sample files for trying out uploads
 ```
@@ -73,6 +76,34 @@ dotnet test StudyMyWay/StudyMyWay.sln
 ```
 
 Or use **Test > Test Explorer** in Visual Studio.
+
+## Desktop app (Windows)
+
+`StudyMyWay.Desktop` is a small Windows app (WPF + WebView2, the Edge browser engine) that shows the StudyMyWay website in its own window. It doesn't contain a copy of the website: it loads the live site, so website updates reach the desktop app as soon as Render deploys them.
+
+What it adds is the **Browser pop-up**. When the site opens a new window, the app opens it as a real window that stays in front of all other windows until its ✕ is clicked. It can be dragged anywhere on screen and resized, and it has Back, Forward and Reload buttons. Because it's a real window, sites like LinkedIn load in it; most sites refuse to be shown inside another web page.
+
+### Download
+
+Get the latest zip from the repository's **Releases** page, extract it, and run `StudyMyWay.Desktop.exe`. The first time, Windows may show "Windows protected your PC" because the app isn't signed; click **More info → Run anyway**. It needs Windows 10 or 11 and an internet connection; .NET is built in.
+
+### Which site it opens
+
+The address is `SiteUrl` in `StudyMyWay.Desktop/desktopsettings.json` (the live Render site). To try it against the website running on your computer, set it to `http://localhost:5153`, or pass an address when starting it: `StudyMyWay.Desktop.exe http://localhost:5153`.
+
+To run both from Visual Studio, right-click the solution → **Configure Startup Projects** → **Multiple startup projects**, and set **StudyMyWay** (launch profile `http` or `https`) and **StudyMyWay.Desktop** to **Start**.
+
+### Building a release
+
+From the `StudyMyWay` folder (next to `StudyMyWay.sln`):
+
+```powershell
+dotnet publish StudyMyWay\StudyMyWay.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish\StudyMyWay
+```
+
+This makes `publish\StudyMyWay` with `StudyMyWay.Desktop.exe` and `desktopsettings.json`. Zip that folder and attach it to a GitHub Release. Don't commit the `publish` folder.
+
+Render never builds the desktop app (the Dockerfile builds only the server and client projects), so it doesn't change how the website deploys. The desktop project only builds on Windows.
 
 ## Translations
 
